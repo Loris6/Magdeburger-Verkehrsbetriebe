@@ -7,10 +7,10 @@
 :root {
   /* ---------- MVB-Hauptfarbe (ersetzt das BVG-Gelb #F0D722) ----------
      Falls das Grün nicht stimmt: nur diese Zeilen ändern. */
-  --mvb-green: #00A04B;            /* Hauptfarbe (Buttons, Kacheln, Marker) */
+  --mvb-green: #018e4a;            /* Hauptfarbe (Buttons, Kacheln, Marker) */
   --mvb-green-hover: #B9E4C9;      /* helle Fläche beim Überfahren von Kacheln (BVG: #F1E48E) */
   --mvb-green-dark: #00703A;       /* Übergangs-Animation, dunkle Flächen */
-  --on-green: #252525;             /* Schrift auf Grün (wie bei der BVG: dunkel auf Akzent) */
+  --on-green: #ffffff;             /* Schrift auf Grün (wie bei der BVG: dunkel auf Akzent) */
 
   /* ---------- Graustufen & Grundfarben (BVG-Palette) ---------- */
   --white: #FFFFFF;
@@ -110,8 +110,8 @@
    DARK MODE
    ===================================================================== */
 :root[data-theme="dark"] {
-  --white: #1B1F1D;
-  --bg: #121614;
+  --white: #131418;
+  --bg: #131418;
   --bg-subtle: #1D2321;
   --fg: #EEF1EF;
   --fg-subtle: #B5BCB8;
