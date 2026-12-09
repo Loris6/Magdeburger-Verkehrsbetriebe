@@ -4,7 +4,7 @@
 
    WAS IST DAS?
    Hier stehen „CSS-Variablen“ (Fachwort: Custom Properties). Eine Variable
-   ist ein Name für einen Wert, z. B.  --farbe-mvb-gruen: #00A04B;
+   ist ein Name für einen Wert, z. B.  --farbe-mvb-gruen: #018E4A;
    In style.css wird die Farbe dann so benutzt:  color: var(--farbe-mvb-gruen);
 
    WARUM?
@@ -94,7 +94,7 @@
 	--scrollbar-breite: 12px;                /* wie breit der Balken ist */
 	--scrollbar-rundung: 10px;               /* wie rund die Ecken des Schiebers sind */
 	--scrollbar-schiene: #F3F4F3;            /* Farbe der Schiene, in der der Schieber läuft */
-	--scrollbar-schieber: #00A04B;           /* Farbe des Schiebers, den man mit der Maus zieht */
+	--scrollbar-schieber: #018E4A;           /* Farbe des Schiebers, den man mit der Maus zieht */
 	--scrollbar-schieber-darueber: #00703A;  /* Farbe des Schiebers, wenn die Maus darüber ist */
 }
 
@@ -104,7 +104,7 @@
    seite.js), gelten diese Werte statt der oberen. Alles, was hier nicht
    steht, bleibt wie oben. */
 :root[data-farbschema="dunkel"] {
-	--farbe-hintergrund: #121614;            /* fast schwarzer Seitenhintergrund */
+	--farbe-hintergrund: #131418;            /* fast schwarzer Seitenhintergrund */
 	--farbe-hintergrund-grau: #1B211E;       /* etwas hellere Bereiche */
 	--farbe-kachel: #1E2522;                 /* Kacheln heben sich leicht vom Hintergrund ab */
 	--farbe-text: #EEF1EF;                   /* helle Schrift auf dunklem Grund */
