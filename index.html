@@ -55,43 +55,53 @@
 	<link rel="stylesheet" href="assets/css/style.css">
 </head>
 
-<!-- data-bereich sagt seite.js, welcher Menüpunkt markiert wird. "start" gibt es im Menü nicht → keiner markiert. -->
+<!-- data-bereich sagt seite.js, welcher Menüpunkt unterstrichen wird („start“ = Startseite). -->
 <body data-bereich="start">
 
 	<!-- Unsichtbarer Link für Tastatur-Nutzer: springt direkt zum Inhalt. -->
 	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
 
-	<!-- ===================== 2. KOPFBEREICH ===================== -->
-	<!-- <header> = Kopfbereich. Klasse „kopfbereich“: weiß, klebt oben (style.css 4). -->
-	<header class="kopfbereich">
-		<!-- „seitenbreite“ begrenzt die Breite und zentriert, „kopfbereich-zeile“ stellt alles nebeneinander. -->
-		<div class="seitenbreite kopfbereich-zeile">
-			<!-- Logo: ein Link zur Startseite. -->
-			<a class="logo" href="index.html">
-				<!-- alt="" weil der Text daneben schon sagt, was es ist. -->
-				<img class="logo-zeichen" src="assets/img/logo.svg" alt="">
-				<!-- <br> = Zeilenumbruch. -->
-				<span class="logo-schrift">Magdeburger<br>Verkehrsbetriebe</span>
-			</a>
-			<!-- <nav> = Navigation. aria-label nennt sie für Bildschirmleser. -->
+	<!-- ===================== 2. KOPFBEREICH (auf allen Seiten gleich) ===================== -->
+	<!-- <header> = Kopfbereich. Klasse „kopfbereich“: bleibt oben stehen, blendet sich beim Herunterscrollen aus (style.css 4, seite.js 2). -->
+	<header class="kopfbereich" id="kopfbereich">
+		<!-- Die weiße, abgerundete Leiste. Sie „schwebt“ mit Abstand zum Rand (style.css 4). -->
+		<div class="kopfbereich-leiste">
+			<!-- Logo: grüne Sprechblase, ein Link zur Startseite. alt="MVB Startseite" wird vorgelesen. -->
+			<a class="logo" href="index.html"><img class="logo-zeichen" src="assets/img/logo.svg" alt="MVB Startseite"></a>
+			<!-- Links in der Leiste (auf schmalen Bildschirmen ausgeblendet). data-bereich muss zum <body data-bereich="…"> der Zielseite passen – dann unterstreicht seite.js den Link. -->
 			<nav class="hauptnavigation" aria-label="Hauptmenü">
-				<!-- data-bereich muss zum data-bereich am <body> der Zielseite passen. -->
+				<a href="index.html" data-bereich="start">Startseite</a>
 				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
-				<a href="karte.html" data-bereich="karte">Liniennetz</a>
-				<a href="stoerungen.html" data-bereich="stoerungen">Störungen</a>
-				<a href="tickets.html" data-bereich="tickets">Tickets</a>
-				<a href="service.html" data-bereich="service">Service</a>
-				<a href="karriere.html" data-bereich="karriere">Karriere</a>
+				<a href="tickets.html" data-bereich="tickets">Abos &amp; Tickets</a>
+				<a href="service.html" data-bereich="service">Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto">MVB-Konto</a>
 				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
 			</nav>
-			<!-- Knöpfe rechts. Die Symbole setzt seite.js ein. -->
+			<!-- Drei Knöpfe rechts. aria-expanded="false" heißt: die zugehörige Karte ist zu (seite.js ändert das). -->
 			<div class="kopfbereich-knoepfe">
-				<!-- <span data-symbol="person"> wird von seite.js durch das Personen-Symbol ersetzt. -->
-				<a class="symbol-knopf" href="konto.html" aria-label="Mein Konto"><span data-symbol="person"></span></a>
-				<!-- type="button": ein normaler Knopf, der kein Formular abschickt. -->
-				<button class="symbol-knopf" id="farbschema-knopf" type="button" aria-label="Dunkler Modus"></button>
-				<!-- Menü-Knopf: nur auf schmalen Bildschirmen sichtbar (style.css 22). -->
-				<button class="symbol-knopf menue-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"></button>
+				<button class="symbol-knopf" id="darstellung-knopf" type="button" aria-label="Barrierefreiheit und Darstellung" aria-expanded="false"><span data-symbol="barrierefreiheit"></span></button>
+				<button class="symbol-knopf" id="suche-knopf" type="button" aria-label="Suche"><span data-symbol="suche"></span></button>
+				<button class="symbol-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"><span data-symbol="menue"></span></button>
+			</div>
+			<!-- Menü-Karte: klappt unter dem Menü-Knopf auf. hidden = am Anfang unsichtbar. -->
+			<nav class="menue-karte" id="menue" aria-label="Alle Seiten" hidden>
+				<a href="index.html" data-bereich="start"><span data-symbol="haus"></span>Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen"><span data-symbol="karte"></span>Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Abos &amp; Tickets</a>
+				<a href="service.html" data-bereich="service"><span data-symbol="info"></span>Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto"><span data-symbol="person"></span>MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen"><span data-symbol="herz"></span>Unternehmen</a>
+				<a href="linien.html" data-bereich="linien"><span data-symbol="ebenen"></span>Netz &amp; Linien</a>
+				<a href="karriere.html" data-bereich="karriere"><span data-symbol="rakete"></span>Karriere</a>
+				<a href="neuigkeiten.html" data-bereich="neuigkeiten"><span data-symbol="zeitung"></span>Neuigkeiten</a>
+				<!-- <hr> = waagerechte Trennlinie. -->
+				<hr>
+				<a href="https://www.mvbnet.de/" target="_blank" rel="noopener"><span data-symbol="welt"></span>mvbnet.de</a>
+			</nav>
+			<!-- Darstellungs-Karte: klappt unter dem Barrierefreiheits-Knopf auf. Inhalt der Knöpfe setzt seite.js. -->
+			<div class="menue-karte" id="darstellung" hidden>
+				<button id="farbschema-knopf" type="button">Dunkler Modus</button>
+				<button id="bewegung-knopf" type="button">Bewegungen reduzieren</button>
 			</div>
 		</div>
 	</header>

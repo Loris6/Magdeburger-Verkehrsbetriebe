@@ -19,31 +19,44 @@
 	<link rel="stylesheet" href="assets/css/style.css">
 </head>
 
-<!-- data-bereich="karte" → seite.js markiert diesen Menüpunkt. -->
-<body data-bereich="karte">
+<!-- data-bereich="linien" → seite.js markiert diesen Menüpunkt. -->
+<body data-bereich="linien">
 
 	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
 
 	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
-	<header class="kopfbereich">
-		<div class="seitenbreite kopfbereich-zeile">
-			<a class="logo" href="index.html">
-				<img class="logo-zeichen" src="assets/img/logo.svg" alt="">
-				<span class="logo-schrift">Magdeburger<br>Verkehrsbetriebe</span>
-			</a>
+	<header class="kopfbereich" id="kopfbereich">
+		<div class="kopfbereich-leiste">
+			<a class="logo" href="index.html"><img class="logo-zeichen" src="assets/img/logo.svg" alt="MVB Startseite"></a>
 			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="index.html" data-bereich="start">Startseite</a>
 				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
-				<a href="karte.html" data-bereich="karte">Liniennetz</a>
-				<a href="stoerungen.html" data-bereich="stoerungen">Störungen</a>
-				<a href="tickets.html" data-bereich="tickets">Tickets</a>
-				<a href="service.html" data-bereich="service">Service</a>
-				<a href="karriere.html" data-bereich="karriere">Karriere</a>
+				<a href="tickets.html" data-bereich="tickets">Abos &amp; Tickets</a>
+				<a href="service.html" data-bereich="service">Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto">MVB-Konto</a>
 				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
 			</nav>
 			<div class="kopfbereich-knoepfe">
-				<a class="symbol-knopf" href="konto.html" aria-label="Mein Konto"><span data-symbol="person"></span></a>
-				<button class="symbol-knopf" id="farbschema-knopf" type="button" aria-label="Dunkler Modus"></button>
-				<button class="symbol-knopf menue-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"></button>
+				<button class="symbol-knopf" id="darstellung-knopf" type="button" aria-label="Barrierefreiheit und Darstellung" aria-expanded="false"><span data-symbol="barrierefreiheit"></span></button>
+				<button class="symbol-knopf" id="suche-knopf" type="button" aria-label="Suche"><span data-symbol="suche"></span></button>
+				<button class="symbol-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"><span data-symbol="menue"></span></button>
+			</div>
+			<nav class="menue-karte" id="menue" aria-label="Alle Seiten" hidden>
+				<a href="index.html" data-bereich="start"><span data-symbol="haus"></span>Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen"><span data-symbol="karte"></span>Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Abos &amp; Tickets</a>
+				<a href="service.html" data-bereich="service"><span data-symbol="info"></span>Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto"><span data-symbol="person"></span>MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen"><span data-symbol="herz"></span>Unternehmen</a>
+				<a href="linien.html" data-bereich="linien"><span data-symbol="ebenen"></span>Netz &amp; Linien</a>
+				<a href="karriere.html" data-bereich="karriere"><span data-symbol="rakete"></span>Karriere</a>
+				<a href="neuigkeiten.html" data-bereich="neuigkeiten"><span data-symbol="zeitung"></span>Neuigkeiten</a>
+				<hr>
+				<a href="https://www.mvbnet.de/" target="_blank" rel="noopener"><span data-symbol="welt"></span>mvbnet.de</a>
+			</nav>
+			<div class="menue-karte" id="darstellung" hidden>
+				<button id="farbschema-knopf" type="button">Dunkler Modus</button>
+				<button id="bewegung-knopf" type="button">Bewegungen reduzieren</button>
 			</div>
 		</div>
 	</header>

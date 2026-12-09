@@ -3,17 +3,18 @@
    Wird auf jeder Seite nach grundlagen.js geladen.
 
    LEGENDE
-     1. Dunkler Modus (an/aus, merken)
-     2. Menü auf dem Handy öffnen/schließen
+     1. Dunkler Modus und „Bewegungen reduzieren“ (an/aus, merken)
+     2. Kopfleiste: Menü-Karte, Darstellungs-Karte, Ein-/Ausblenden beim Scrollen
      3. Aktuelle Seite im Menü markieren
      4. Kein Hineinzoomen
      5. Hilfe-Knopf
      6. Fenster (Dialog) öffnen und schließen
+     7. Suche (Haltestellen, Linien, Seiten, Neuigkeiten)
    ===================================================================== */
 
 
 /* ---------------------------------------------------------------------
-   1. DUNKLER MODUS
+   1. DUNKLER MODUS UND „BEWEGUNGEN REDUZIEREN“
    Das Farbschema steht als Attribut am <html>-Element:
    data-farbschema="hell" oder "dunkel". variables.css reagiert darauf.
    --------------------------------------------------------------------- */
@@ -26,18 +27,28 @@ function setzeFarbschema() {
 	const dunkel = eigeneWahl ? eigeneWahl === "dunkel" : systemIstDunkel;
 	// Attribut setzen → variables.css schaltet die Farben um.
 	document.documentElement.dataset.farbschema = dunkel ? "dunkel" : "hell";
-	// Symbol im Knopf anpassen: im Dunkeln eine Sonne (zum Hellmachen), im Hellen einen Mond.
+	// Knopf in der Darstellungs-Karte: Symbol und Text passend setzen.
 	const knopf = document.querySelector("#farbschema-knopf");
 	if (knopf) {
-		knopf.innerHTML = symbol(dunkel ? "sonne" : "mond");
-		knopf.setAttribute("aria-label", dunkel ? "Heller Modus" : "Dunkler Modus");
+		knopf.innerHTML = symbol(dunkel ? "sonne" : "mond") + "<span>" + (dunkel ? "Heller Modus" : "Dunkler Modus") + "</span>";
 	}
 	// Anderen Dateien Bescheid geben (z. B. damit die Karte ihr Aussehen wechselt).
 	document.dispatchEvent(new Event("farbschema-geaendert"));
 }
 
+function setzeBewegung() {
+	const reduziert = lade("bewegung-reduziert", false);
+	// Klasse am <html>: style.css schaltet dann alle Übergänge aus (Abschnitt 4).
+	document.documentElement.classList.toggle("bewegung-reduziert", reduziert);
+	const knopf = document.querySelector("#bewegung-knopf");
+	if (knopf) {
+		knopf.innerHTML = symbol("auge") + "<span>" + (reduziert ? "Bewegungen wieder anzeigen" : "Bewegungen reduzieren") + "</span>";
+	}
+}
+
 // Sofort ausführen, damit die Seite gleich in der richtigen Farbe erscheint.
 setzeFarbschema();
+setzeBewegung();
 
 
 /* ---------------------------------------------------------------------
@@ -46,9 +57,6 @@ setzeFarbschema();
    --------------------------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", function () {
 
-	// Symbol im Farbschema-Knopf richtig setzen (jetzt gibt es den Knopf).
-	setzeFarbschema();
-
 	// Symbole im HTML einsetzen: Aus <span data-symbol="uhr"></span>
 	// wird das passende Bild aus grundlagen.js (Abschnitt 8).
 	// So muss im HTML kein langer SVG-Code stehen.
@@ -56,44 +64,100 @@ document.addEventListener("DOMContentLoaded", function () {
 		platzhalter.outerHTML = symbol(platzhalter.dataset.symbol, platzhalter.className);
 	});
 
-	// Klick auf den Farbschema-Knopf: umschalten und merken.
-	const farbschemaKnopf = document.querySelector("#farbschema-knopf");
-	if (farbschemaKnopf) {
-		farbschemaKnopf.addEventListener("click", function () {
-			const jetztDunkel = document.documentElement.dataset.farbschema === "dunkel";
-			speichere("farbschema", jetztDunkel ? "hell" : "dunkel");
-			setzeFarbschema();
-		});
-	}
+	// Knöpfe in der Darstellungs-Karte beschriften (jetzt gibt es sie).
+	setzeFarbschema();
+	setzeBewegung();
 
 
 	/* -----------------------------------------------------------------
-	   2. MENÜ AUF DEM HANDY
-	   Die Klasse „offen“ an der Navigation macht sie sichtbar (style.css 22).
+	   2. KOPFLEISTE
+	   Zwei Karten klappen unter ihren Knöpfen auf:
+	     #menue-knopf       → #menue        (alle Seiten)
+	     #darstellung-knopf → #darstellung  (Dunkler Modus …)
+	   Es ist immer höchstens eine Karte offen.
 	   ----------------------------------------------------------------- */
+	const kopfbereich = document.querySelector("#kopfbereich");
 	const menueKnopf = document.querySelector("#menue-knopf");
-	const navigation = document.querySelector(".hauptnavigation");
-	if (menueKnopf && navigation) {
-		// Symbol „drei Striche“ in den Knopf setzen (das HTML lässt ihn leer).
-		menueKnopf.innerHTML = symbol("menue");
-		menueKnopf.addEventListener("click", function () {
-			// toggle = an, wenn aus – aus, wenn an. Gibt zurück, ob jetzt an.
-			const offen = navigation.classList.toggle("offen");
-			// aria-expanded sagt Bildschirmlesern, ob das Menü offen ist.
-			menueKnopf.setAttribute("aria-expanded", offen);
-			// Symbol wechseln: offen → Kreuz zum Schließen, zu → drei Striche.
-			menueKnopf.innerHTML = symbol(offen ? "schliessen" : "menue");
-		});
+	const menue = document.querySelector("#menue");
+	const darstellungKnopf = document.querySelector("#darstellung-knopf");
+	const darstellung = document.querySelector("#darstellung");
+
+	// Eine Karte öffnen oder schließen. „offen“ ist true oder false.
+	function setzeKarte(karte, knopf, offen) {
+		karte.hidden = !offen;
+		// aria-expanded sagt Bildschirmlesern, ob die Karte offen ist (und färbt den Knopf grau, style.css 4).
+		knopf.setAttribute("aria-expanded", offen);
+		// Der Menü-Knopf zeigt ein Kreuz, solange das Menü offen ist.
+		if (knopf === menueKnopf) {
+			knopf.innerHTML = symbol(offen ? "schliessen" : "menue");
+		}
 	}
+
+	function schliesseKarten() {
+		setzeKarte(menue, menueKnopf, false);
+		setzeKarte(darstellung, darstellungKnopf, false);
+	}
+
+	menueKnopf.addEventListener("click", function (ereignis) {
+		// stopPropagation: Der Klick soll nicht weiter zum „Klick daneben schließt“-Zuhörer unten wandern.
+		ereignis.stopPropagation();
+		const offen = menue.hidden;   // war zu → wird jetzt geöffnet
+		schliesseKarten();
+		setzeKarte(menue, menueKnopf, offen);
+	});
+
+	darstellungKnopf.addEventListener("click", function (ereignis) {
+		ereignis.stopPropagation();
+		const offen = darstellung.hidden;
+		schliesseKarten();
+		setzeKarte(darstellung, darstellungKnopf, offen);
+	});
+
+	// Klick irgendwo anders auf der Seite schließt die Karten.
+	document.addEventListener("click", function (ereignis) {
+		if (!ereignis.target.closest(".menue-karte")) {
+			schliesseKarten();
+		}
+	});
+
+	// Knöpfe in der Darstellungs-Karte.
+	document.querySelector("#farbschema-knopf").addEventListener("click", function () {
+		const jetztDunkel = document.documentElement.dataset.farbschema === "dunkel";
+		speichere("farbschema", jetztDunkel ? "hell" : "dunkel");
+		setzeFarbschema();
+	});
+	document.querySelector("#bewegung-knopf").addEventListener("click", function () {
+		speichere("bewegung-reduziert", !lade("bewegung-reduziert", false));
+		setzeBewegung();
+	});
+
+	// Leiste beim Herunterscrollen ausblenden, beim Hochscrollen wieder zeigen.
+	let letzteScrollPosition = window.scrollY;
+	window.addEventListener("scroll", function () {
+		const position = window.scrollY;
+		// Nur reagieren, wenn mehr als 4 Pixel gescrollt wurde (sonst flackert es).
+		if (Math.abs(position - letzteScrollPosition) < 5) {
+			return;
+		}
+		const nachUnten = position > letzteScrollPosition;
+		const karteOffen = !menue.hidden || !darstellung.hidden;
+		// Verstecken nur, wenn nach unten gescrollt, nicht ganz oben und keine Karte offen ist.
+		kopfbereich.classList.toggle("versteckt", nachUnten && position > 120 && !karteOffen);
+		letzteScrollPosition = position;
+	});
+
+	// Lupe öffnet die Suche (Abschnitt 7).
+	document.querySelector("#suche-knopf").addEventListener("click", oeffneSuche);
 
 
 	/* -----------------------------------------------------------------
 	   3. AKTUELLE SEITE IM MENÜ MARKIEREN
 	   Jede Seite hat am <body> z. B. data-bereich="verbindungen".
-	   Der Menü-Link mit demselben data-bereich bekommt aria-current="page".
+	   Jeder Link mit demselben data-bereich bekommt aria-current="page"
+	   und wird dadurch unterstrichen (style.css 4).
 	   ----------------------------------------------------------------- */
 	const bereich = document.body.dataset.bereich;
-	document.querySelectorAll(".hauptnavigation a").forEach(function (link) {
+	document.querySelectorAll(".hauptnavigation a, .menue-karte a").forEach(function (link) {
 		if (link.dataset.bereich === bereich) {
 			link.setAttribute("aria-current", "page");
 		}
@@ -192,9 +256,112 @@ function schliesseFenster() {
 	}
 }
 
-// Escape-Taste schließt das Fenster.
+// Escape-Taste schließt Fenster und Karten in der Kopfleiste.
 document.addEventListener("keydown", function (ereignis) {
 	if (ereignis.key === "Escape") {
 		schliesseFenster();
+		document.querySelectorAll(".menue-karte").forEach(function (karte) { karte.hidden = true; });
+		document.querySelectorAll("#menue-knopf, #darstellung-knopf").forEach(function (knopf) { knopf.setAttribute("aria-expanded", "false"); });
+		const menueKnopf = document.querySelector("#menue-knopf");
+		if (menueKnopf) {
+			menueKnopf.innerHTML = symbol("menue");
+		}
 	}
 });
+
+
+/* ---------------------------------------------------------------------
+   7. SUCHE
+   Öffnet ein Fenster mit Suchfeld. Beim Tippen werden vier Gruppen
+   durchsucht: Linien, Haltestellen, Seiten und Neuigkeiten.
+   --------------------------------------------------------------------- */
+// Alle Seiten, die man über die Suche finden kann: [Titel, Datei, Symbol]
+const SEITEN_FUER_SUCHE = [
+	["Startseite", "index.html", "haus"],
+	["Verbindungen", "verbindungen.html", "route"],
+	["Abfahrten", "abfahrten.html", "uhr"],
+	["Interaktive Karte", "karte.html", "karte"],
+	["Störungen und Baumaßnahmen", "stoerungen.html", "warnung"],
+	["Abos und Tickets", "tickets.html", "fahrkarte"],
+	["Service und Kontakt", "service.html", "info"],
+	["MVB-Konto", "konto.html", "person"],
+	["Unternehmen", "unternehmen.html", "herz"],
+	["Netz und Linien", "linien.html", "ebenen"],
+	["Karriere", "karriere.html", "rakete"],
+	["Bewerbung", "bewerbung.html", "brief"],
+	["Neuigkeiten", "neuigkeiten.html", "zeitung"]
+];
+
+function oeffneSuche() {
+	const inhalt = oeffneFenster("Suche",
+		'<label class="feld"><span class="feld-beschriftung">Suchbegriff</span>' +
+		'<input class="feld-eingabe" id="suchbegriff" type="search" autocomplete="off" placeholder="Haltestelle, Linie, Seite …"></label>' +
+		'<div class="such-ergebnisse" id="such-ergebnisse"></div>');
+	const eingabe = inhalt.querySelector("#suchbegriff");
+	const ergebnisse = inhalt.querySelector("#such-ergebnisse");
+	eingabe.focus();   // Cursor gleich ins Feld setzen
+
+	// Eine Gruppe als Überschrift + Pfeil-Liste. Leere Gruppen fallen weg.
+	function gruppe(titel, eintraege) {
+		if (!eintraege.length) {
+			return "";
+		}
+		return "<h3>" + titel + '</h3><ul class="pfeil-liste">' + eintraege.join("") + "</ul>";
+	}
+
+	// Jede Suche bekommt eine Nummer. Kommt eine ältere, langsamere Suche
+	// erst nach einer neueren zurück, wird sie verworfen.
+	let suchNummer = 0;
+
+	// verzoegert: erst suchen, wenn 150 ms lang nicht getippt wurde.
+	eingabe.addEventListener("input", verzoegert(async function () {
+		const meineNummer = ++suchNummer;
+		const text = eingabe.value.trim();
+		if (!text) {
+			ergebnisse.innerHTML = "";
+			return;
+		}
+		// Liniennetz und Neuigkeiten laden (beim zweiten Mal kommen sie sofort aus dem Speicher).
+		await ladeLiniennetz().catch(function () { return null; });
+		const meldungen = await ladeNeuigkeiten().catch(function () { return []; });
+		// Inzwischen weitergetippt? Dann ist dieses Ergebnis veraltet.
+		if (meineNummer !== suchNummer) {
+			return;
+		}
+		const gesucht = suchform(text);
+
+		// Linien: „9“, „Linie 9“, „Tram 9“ oder „Bus 73“ findet die Linie.
+		const nummer = text.toLowerCase().replace(/^(linie|tram|bus|straßenbahn)\s*/, "");
+		const linien = (liniennetz ? liniennetz.linien : []).filter(function (linie) {
+			return linie.nummer.toLowerCase() === nummer;
+		}).map(function (linie) {
+			return '<li><a href="karte.html?linie=' + encodeURIComponent(linie.kennung) + '"><span>' + linienZeichen(linie) + " Richtung " +
+				sichererText(linie.varianten[0].ziel) + "</span>" + symbol("pfeil") + "</a></li>";
+		});
+
+		// Haltestellen: führen zur Abfahrtstafel.
+		const haltestellen = sucheHaltestellen(text, 6).map(function (halt) {
+			return '<li><a href="abfahrten.html?haltestelle=' + encodeURIComponent(halt.id) + '"><span>' + sichererText(halt.name) +
+				"<small>Abfahrten anzeigen</small></span>" + symbol("pfeil") + "</a></li>";
+		});
+
+		// Seiten: Titel enthält den Suchtext.
+		const seiten = SEITEN_FUER_SUCHE.filter(function (seite) {
+			return suchform(seite[0]).includes(gesucht);
+		}).map(function (seite) {
+			return '<li><a href="' + seite[1] + '"><span>' + sichererText(seite[0]) + "</span>" + symbol("pfeil") + "</a></li>";
+		});
+
+		// Neuigkeiten: Titel enthält den Suchtext (höchstens 5).
+		const neuigkeiten = meldungen.filter(function (meldung) {
+			return suchform(meldung.titel).includes(gesucht);
+		}).slice(0, 5).map(function (meldung) {
+			return '<li><a href="meldung.html?id=' + encodeURIComponent(meldung.kurzname) + '"><span>' + sichererText(meldung.titel) +
+				"<small>" + datumKurz(meldung.datum) + "</small></span>" + symbol("pfeil") + "</a></li>";
+		});
+
+		ergebnisse.innerHTML = gruppe("Linien", linien) + gruppe("Haltestellen", haltestellen) +
+			gruppe("Seiten", seiten) + gruppe("Neuigkeiten", neuigkeiten) ||
+			'<p class="leer-hinweis">Nichts gefunden.</p>';
+	}, 150));
+}

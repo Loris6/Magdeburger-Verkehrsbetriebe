@@ -27,7 +27,7 @@ assets/css/variables.css   ALLE Farben (hell und dunkel), Scrollbar
 assets/css/style.css       Aussehen – Legende mit 22 Abschnitten oben in der Datei
 
 assets/js/grundlagen.js    Einstellungen (Adressen!) und kleine Helfer – wird zuerst geladen
-assets/js/seite.js         Auf jeder Seite: dunkler Modus, Handy-Menü, Symbole, kein Zoom, Fenster
+assets/js/seite.js         Auf jeder Seite: Kopfleiste (Menü-Karte, Darstellung, Suche, Ausblenden beim Scrollen), dunkler Modus, Symbole, kein Zoom, Fenster
 assets/js/linien.js        Linien-Zeichen im Muvit-Stil [Tram][9] und Status-Farben
 assets/js/liniennetz.js    Liniennetz laden, Haltestellen suchen, schnellsten Weg berechnen
 assets/js/fahrplan.js      Verbindungen und Abfahrten mit Echtzeit holen
@@ -70,6 +70,7 @@ Die Skripte werden auf jeder Seite in dieser Reihenfolge geladen – jede Datei 
 - **Interaktive Karte** – *Ebene 1*: ganzes Liniennetz, Straßenbahn / Bus / Nacht umschaltbar, Linie antippen zeigt Verlauf mit allen Haltestellen. *Ebene 2*: Start und Ziel wählen → schnellster Weg mit Umstiegen und Fußwegen, jeder Abschnitt in seiner Linienfarbe, dazu live die nächste erreichbare Abfahrt je Abschnitt.
 - **Störungen** – gefiltert nach Linie, Art und Zeitraum; jede Meldung hat eine Karte: gesperrter Abschnitt grau, rotes Kreuz, neuer Fahrweg bzw. Ersatzverkehr eingezeichnet.
 - **Bewerbung bleibt auf der Seite** – 5 Schritte: Persönliche Daten → Qualifikation → Unterlagen (Lebenslauf, **Zeugnis 1 und 2 je Vorder- und Rückseite**, Führerschein, Sonstiges) → Motivation (mind. 200 Zeichen oder Anschreiben) → Prüfen und Absenden. Entwurf wird automatisch gespeichert.
+- Schwebende Kopfleiste wie zuvor: Logo als grüne Sprechblase, Links Startseite · Verbindungen · Abos & Tickets · Service & Kontakt · MVB-Konto · Unternehmen, rechts Darstellung (dunkler Modus, Bewegungen reduzieren), Suche und Menü-Karte; blendet sich beim Herunterscrollen aus.
 - Dunkler Modus, kein elastisches Scrollen, kein Hineinzoomen, Schrift **Rubik**, keine Animation beim Seitenwechsel.
 
 ## Daten – echt und automatisch aktuell

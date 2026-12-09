@@ -14,7 +14,7 @@
       1. Grundeinstellungen (gilt für alles)
       2. Scrollbar
       3. Seitenbreite und Abschnitte
-      4. Kopfbereich (Logo und Menü oben)
+      4. Kopfbereich (schwebende Leiste, Menü-Karte, Suche)
       5. Knöpfe
       6. Startseite: Bühne (großes Bild oben)
       7. Suchkasten (Start / Ziel)
@@ -54,6 +54,13 @@
 /* Elemente mit dem Attribut hidden sollen IMMER unsichtbar sein. */
 [hidden] {
 	display: none !important;        /* !important gewinnt gegen jede andere Regel. */
+}
+
+/* Eigene Variable für den Abstand der schwebenden Kopfleiste vom oberen Rand.
+   (Steht hier und nicht in variables.css, weil es keine Farbe ist.)
+   In Abschnitt 22 wird sie für Tablets und Handys kleiner. */
+:root {
+	--kopfbereich-abstand-oben: 32px;
 }
 
 html {
@@ -270,74 +277,125 @@ html {
 
 
 /* =====================================================================
-   4. KOPFBEREICH (Logo und Menü oben)
+   4. KOPFBEREICH (schwebende Leiste mit Logo, Menü und Knöpfen)
+   Aufbau im HTML:
+     header.kopfbereich              ← klebt oben, durchsichtig
+       div.kopfbereich-leiste        ← die weiße, abgerundete Leiste
+         a.logo                      ← grüne MVB-Sprechblase
+         nav.hauptnavigation         ← Links (nur auf großen Bildschirmen)
+         div.kopfbereich-knoepfe     ← Darstellung, Suche, Menü
+         nav.menue-karte#menue       ← aufklappende Karte mit allen Seiten
+         div.menue-karte#darstellung ← aufklappende Karte „Dunkler Modus …“
    ===================================================================== */
 
+/* Der Kopfbereich selbst ist unsichtbar – er hält nur die Leiste fest. */
 .kopfbereich {
-	position: sticky;                /* „Klebt“ oben, wenn man nach unten scrollt. */
-	top: 0;                          /* Klebt ganz oben am Bildschirmrand. */
-	z-index: 100;                    /* Liegt über allem anderen (höhere Zahl = weiter vorne). */
-	background: var(--farbe-kachel); /* Weißer Hintergrund, damit darunter scrollender Inhalt nicht durchscheint. */
-	box-shadow: 0 2px 12px var(--farbe-schatten); /* Leichter Schatten nach unten trennt den Kopf vom Inhalt. */
+	position: fixed;                 /* Bleibt beim Scrollen immer an derselben Stelle im Fenster. */
+	top: 0;                          /* Ganz oben … */
+	left: 0;                         /* … über die ganze Breite (links bis rechts). */
+	right: 0;                        /* (siehe oben) */
+	z-index: 400;                    /* Liegt über allem anderen (höhere Zahl = weiter vorne). */
+	padding: var(--kopfbereich-abstand-oben) 16px 0; /* Abstand der Leiste zum Fensterrand: oben (aus :root unten), links/rechts 16px. */
+	pointer-events: none;            /* Klicks gehen durch die leere Fläche hindurch auf die Seite darunter … */
+	transition: transform 0.3s ease-in-out; /* Ein- und Ausblenden beim Scrollen weich bewegen. */
 }
 
-/* Innere Zeile: Logo – Menü – Knöpfe */
-.kopfbereich-zeile {
-	display: flex;                   /* Alles nebeneinander. */
+/* Ein Streifen in Hintergrundfarbe ÜBER der Leiste, damit Inhalt,
+   der nach oben wegscrollt, nicht im Spalt über der Leiste zu sehen ist. */
+.kopfbereich::before {
+	content: "";                     /* ::before braucht immer content, sonst erscheint es nicht. */
+	position: absolute;              /* Frei platziert … */
+	top: 0;                          /* … ganz oben, */
+	left: 0;                         /* über die ganze Breite */
+	right: 0;                        /* (siehe oben) */
+	height: var(--kopfbereich-abstand-oben); /* genau so hoch wie der Spalt über der Leiste. */
+	background: var(--farbe-hintergrund); /* Farbe des Seitenhintergrunds. */
+}
+
+/* Beim Herunterscrollen setzt seite.js die Klasse „versteckt“: Leiste fährt nach oben weg. */
+.kopfbereich.versteckt {
+	transform: translateY(-130%);    /* 130 % der eigenen Höhe nach oben schieben = ganz aus dem Bild. */
+}
+
+/* Die weiße Leiste */
+.kopfbereich-leiste {
+	position: relative;              /* Die Menü-Karten richten sich an der Leiste aus. */
+	display: flex;                   /* Logo, Links und Knöpfe nebeneinander. */
 	align-items: center;             /* Senkrecht mittig. */
-	gap: 24px;                       /* Abstand zwischen Logo, Menü und Knöpfen. */
-	height: 76px;                    /* Feste Höhe des Kopfbereichs. */
+	gap: 24px;                       /* Abstand zwischen Logo, Links und Knöpfen. */
+	max-width: 1440px;               /* Nie breiter als 1440px … */
+	min-height: 80px;                /* Mindesthöhe der Leiste. */
+	margin: 0 auto;                  /* … und mittig. */
+	padding: 12px 24px;              /* Innenabstand: oben/unten 12px, links/rechts 24px. */
+	border-radius: 12px;             /* Abgerundete Ecken. */
+	background: var(--farbe-kachel); /* Weiß (im dunklen Modus dunkelgrau). */
+	box-shadow: 0 4px 20px var(--farbe-schatten); /* Weicher Schatten: Die Leiste „schwebt“. */
+	pointer-events: auto;            /* … aber die Leiste selbst ist klickbar. */
 }
 
+/* Logo: die grüne Sprechblase mit „MVB“ */
 .logo {
-	display: flex;                   /* Zeichen und Schrift nebeneinander. */
+	display: flex;                   /* Damit das Bild sauber mittig sitzt. */
 	align-items: center;             /* Senkrecht mittig. */
-	gap: 12px;                       /* Abstand zwischen Zeichen und Schriftzug. */
-	text-decoration: none;           /* Kein Unterstrich unter dem Logo-Link. */
-	color: var(--farbe-text);        /* Schriftfarbe statt Linkfarbe. */
 	margin-right: auto;              /* Schiebt alles Folgende nach rechts. */
+	border-radius: 4px;              /* Runder Fokus-Rahmen bei Tastaturbedienung. */
 }
 
 .logo-zeichen {
-	width: 52px;                     /* Breite des grünen MVB-Zeichens. */
-	height: 48px;                    /* Höhe des Zeichens. */
+	width: auto;                     /* Breite ergibt sich aus der Höhe (Seitenverhältnis bleibt). */
+	height: 54px;                    /* Höhe des Logos. */
+	transform: scale(0.97);          /* Etwas kleiner … */
+	transition: transform 0.1s ease; /* (weich) */
 }
 
-.logo-schrift {
-	font-size: 14px;                 /* Kleine Schrift neben dem Zeichen. */
-	font-weight: 700;                /* fett */
-	line-height: 1.15;               /* Zwei Zeilen eng untereinander. */
+.logo:hover .logo-zeichen {
+	transform: scale(1);             /* … und beim Überfahren auf volle Größe – wirkt lebendig. */
 }
 
-/* Die Links im Kopfbereich */
+/* Die Links in der Leiste (nur auf großen Bildschirmen, siehe Abschnitt 22) */
 .hauptnavigation {
 	display: flex;                   /* Links nebeneinander. */
-	gap: 4px;                        /* Kleiner Abstand zwischen den Links. */
+	gap: 12px;                       /* Abstand zwischen den Links. */
 }
 
-.hauptnavigation a {
-	padding: 8px 12px;               /* Innenabstand: oben/unten 8px, links/rechts 12px → größere Klickfläche. */
-	border-radius: 6px;              /* Leicht abgerundete Ecken beim Überfahren. */
-	color: var(--farbe-text);        /* Normale Schriftfarbe. */
-	font-size: 15px;                 /* Etwas kleiner als Fließtext. */
-	font-weight: 500;                /* 500 = halbfett. */
+/* Gemeinsames Aussehen der Links in Leiste UND Menü-Karte */
+.hauptnavigation a,
+.menue-karte a,
+.menue-karte button {
+	display: flex;                   /* Symbol und Text nebeneinander. */
+	align-items: center;             /* Senkrecht mittig. */
+	gap: 12px;                       /* Abstand zwischen Symbol und Text. */
+	min-height: 40px;                /* Gut zu treffen. */
+	padding: 0 12px;                 /* Innenabstand links/rechts. */
+	border: 0;                       /* <button> hat sonst einen Rahmen. */
+	border-radius: 4px;              /* Leicht abgerundet beim Überfahren. */
+	background: transparent;         /* Kein Hintergrund. */
+	color: var(--farbe-text);        /* Schriftfarbe. */
+	font-size: 14px;                 /* Kleine Schrift. */
+	font-weight: 700;                /* Fett. */
+	text-align: left;                /* <button> zentriert sonst. */
 	text-decoration: none;           /* Kein Unterstrich. */
+	transition: background 0.18s ease-out; /* Hintergrund weich wechseln. */
 }
 
-.hauptnavigation a:hover {
-	background: var(--farbe-hintergrund-grau); /* Grauer Hintergrund beim Überfahren. */
+.hauptnavigation a:hover,
+.menue-karte a:hover,
+.menue-karte button:hover {
+	background: var(--farbe-hintergrund-grau); /* Grau beim Überfahren. */
 }
 
-/* Der Link der Seite, auf der man gerade ist. aria-current setzt seite.js. */
-.hauptnavigation a[aria-current="page"] {
-	color: var(--farbe-link);        /* Grüne Schrift … */
-	box-shadow: inset 0 -3px 0 var(--farbe-mvb-gruen); /* … und ein grüner Strich unten („inset“ = nach innen). */
+/* Der Link der aktuellen Seite: unterstrichen (aria-current setzt seite.js). */
+.hauptnavigation a[aria-current="page"],
+.menue-karte a[aria-current="page"] {
+	text-decoration: underline;      /* Unterstrich zeigt: hier bist du. */
+	text-underline-offset: 4px;      /* Strich etwas unter der Schrift. */
 }
 
-/* Rechte Knöpfe: Dunkler Modus, Menü */
+/* Rechte Knöpfe: Darstellung, Suche, Menü */
 .kopfbereich-knoepfe {
 	display: flex;                   /* Nebeneinander. */
-	gap: 8px;                        /* Kleiner Abstand. */
+	align-items: center;             /* Senkrecht mittig. */
+	gap: 12px;                       /* Abstand. */
 }
 
 /* Ein Knopf nur mit Symbol */
@@ -351,15 +409,71 @@ html {
 	border-radius: 8px;              /* Leicht abgerundet. */
 	background: transparent;         /* Durchsichtig. */
 	color: var(--farbe-text);        /* Symbol in Schriftfarbe. */
+	transition: background 0.18s ease-out; /* Hintergrund weich wechseln. */
 }
 
-.symbol-knopf:hover {
-	background: var(--farbe-hintergrund-grau); /* Grau beim Überfahren. */
+/* Grau beim Überfahren – und solange seine Karte offen ist (aria-expanded="true"). */
+.symbol-knopf:hover,
+.symbol-knopf[aria-expanded="true"] {
+	background: var(--farbe-hintergrund-grau);
 }
 
-/* Der Menü-Knopf erscheint nur auf schmalen Bildschirmen (siehe Abschnitt 22). */
-.menue-knopf {
-	display: none;                   /* Auf großen Bildschirmen versteckt. */
+/* Aufklappende Karte unter den Knöpfen (Menü und Darstellung) */
+.menue-karte {
+	position: absolute;              /* Frei platziert, an der Leiste ausgerichtet. */
+	top: calc(100% + 20px);          /* 20px unter der Leiste („100 %“ = Höhe der Leiste). */
+	right: 24px;                     /* Rechts bündig mit den Knöpfen. */
+	display: flex;                   /* Einträge … */
+	flex-direction: column;          /* … untereinander. */
+	gap: 4px;                        /* Kleiner Abstand zwischen den Einträgen. */
+	width: 352px;                    /* Breite der Karte. */
+	max-height: calc(100vh - 140px); /* Nie höher als das Fenster – sonst wird darin gescrollt. */
+	overflow: auto;                  /* Scrollbalken, falls es zu viele Einträge sind. */
+	overscroll-behavior: contain;    /* Scrollen in der Karte scrollt nicht die Seite mit. */
+	padding: 20px;                   /* Innenabstand. */
+	border: 1px solid var(--farbe-rahmen); /* Feiner Rahmen. */
+	border-radius: 12px;             /* Abgerundet. */
+	background: var(--farbe-kachel); /* Weiß. */
+	box-shadow: 0 8px 24px var(--farbe-schatten); /* Schatten. */
+}
+
+/* Trennlinie in der Menü-Karte (<hr>) */
+.menue-karte hr {
+	width: 100%;                     /* Über die ganze Breite. */
+	margin: 8px 0;                   /* Abstand oben und unten. */
+	border: 0;                       /* Browser-Rahmen entfernen … */
+	border-top: 1px solid var(--farbe-rahmen); /* … und nur eine feine Linie oben zeichnen. */
+}
+
+/* Abstand für den Inhalt, damit er nicht unter der schwebenden Leiste verschwindet. */
+main {
+	padding-top: calc(var(--kopfbereich-abstand-oben) + 96px); /* Spalt oben + Leiste (80px) + 16px Luft. */
+}
+
+/* Auf der Startseite liegt die Bühne (großes Bild) direkt hinter der Leiste. */
+body[data-bereich="start"] main {
+	padding-top: 0;                  /* Kein Abstand: Das Bild beginnt ganz oben. */
+}
+
+/* Suche: Ergebnisliste im Such-Fenster */
+.such-ergebnisse {
+	margin-top: 16px;                /* Abstand zum Suchfeld. */
+}
+
+/* Überschrift einer Ergebnisgruppe („Haltestellen“, „Linien“ …) */
+.such-ergebnisse h3 {
+	margin: 16px 0 4px;              /* Abstand. */
+	font-size: 14px;                 /* Klein. */
+	color: var(--farbe-text-grau);   /* Grau. */
+}
+
+/* „Bewegungen reduzieren“ (Darstellungs-Karte): alle Übergänge ausschalten. */
+html.bewegung-reduziert *,
+html.bewegung-reduziert *::before,
+html.bewegung-reduziert *::after {
+	transition: none !important;     /* Keine weichen Übergänge … */
+	animation-duration: 0.01s !important; /* … und Animationen sofort fertig. */
+	scroll-behavior: auto !important; /* Kein weiches Scrollen. */
 }
 
 
@@ -434,7 +548,7 @@ html {
 
 .buehne {
 	position: relative;              /* Damit Bild und Kasten sich daran ausrichten können. */
-	height: 520px;                   /* Höhe des Bildbereichs. */
+	height: 600px;                   /* Höhe des Bildbereichs (inklusive Platz für die schwebende Leiste). */
 	background: var(--farbe-mvb-gruen-dunkel); /* Grün, solange das Foto noch lädt. */
 	overflow: hidden;                /* Alles, was übersteht, abschneiden. */
 }
@@ -460,7 +574,7 @@ html {
 	position: relative;              /* relative + z-index legt den Kasten VOR den Verlauf. */
 	z-index: 1;                      /* (siehe oben) */
 	max-width: 440px;                /* Kasten nicht zu breit. */
-	margin-top: 96px;                /* Abstand vom oberen Rand der Bühne. */
+	margin-top: 160px;               /* Abstand vom oberen Rand der Bühne – die schwebende Leiste liegt darüber. */
 	padding: 28px;                   /* Innenabstand. */
 	border-radius: 16px;             /* Abgerundet. */
 	background: var(--farbe-mvb-gruen); /* Grün. */
@@ -2124,24 +2238,24 @@ textarea.feld-eingabe {
 @media (max-width: 1000px) {
 
 	.hauptnavigation {
-		display: none;               /* Links im Kopf ausblenden … */
+		display: none;               /* Links in der Leiste ausblenden – sie stehen ja auch in der Menü-Karte. */
 	}
 
-	.menue-knopf {
-		display: flex;               /* … und stattdessen den Menü-Knopf zeigen. */
+	:root {
+		--kopfbereich-abstand-oben: 16px; /* Leiste rückt näher an den oberen Rand. */
 	}
 
-	/* Wenn das Menü offen ist (Klasse „offen“ setzt seite.js): Links untereinander unter dem Kopf. */
-	.hauptnavigation.offen {
-		display: flex;               /* wieder sichtbar */
-		flex-direction: column;      /* untereinander */
-		position: absolute;          /* schwebt über dem Inhalt */
-		top: 76px;                   /* Direkt unter dem Kopfbereich. */
-		left: 0;                     /* volle Breite … */
-		right: 0;                    /* … */
-		padding: 12px 24px 20px;     /* Innenabstand */
-		background: var(--farbe-kachel); /* weiß */
-		box-shadow: 0 12px 24px var(--farbe-schatten); /* Schatten */
+	.kopfbereich-leiste {
+		min-height: 64px;            /* Niedrigere Leiste. */
+		padding: 12px 16px;          /* Weniger Innenabstand. */
+	}
+
+	.logo-zeichen {
+		height: 40px;                /* Kleineres Logo. */
+	}
+
+	main {
+		padding-top: calc(var(--kopfbereich-abstand-oben) + 80px); /* Spalt oben + niedrigere Leiste (64px) + 16px Luft. */
 	}
 
 	.zwei-spalten,
@@ -2197,16 +2311,27 @@ textarea.feld-eingabe {
 		padding-right: 16px;         /* (siehe oben) */
 	}
 
-	.logo-schrift {
-		display: none;               /* Nur das Zeichen zeigen, Text braucht zu viel Platz. */
+	:root {
+		--kopfbereich-abstand-oben: 8px; /* Leiste fast ganz oben. */
+	}
+
+	.kopfbereich {
+		padding-left: 8px;           /* Leiste fast bis zum Rand … */
+		padding-right: 8px;          /* (siehe oben) */
+	}
+
+	/* Menü-Karte auf dem Handy: fast so breit wie der Bildschirm. */
+	.menue-karte {
+		right: 0;                    /* rechts bündig mit der Leiste */
+		width: calc(100vw - 16px);   /* ganze Breite minus 8px Rand links und rechts */
 	}
 
 	.buehne {
-		height: 420px;               /* niedrigere Bühne */
+		height: 480px;               /* niedrigere Bühne */
 	}
 
 	.buehne-kasten {
-		margin-top: 56px;            /* weniger Abstand oben */
+		margin-top: 96px;            /* weniger Abstand oben (Leiste ist hier niedriger) */
 		padding: 20px;               /* weniger Innenabstand */
 	}
 
