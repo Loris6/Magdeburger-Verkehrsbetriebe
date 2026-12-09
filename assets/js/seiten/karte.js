@@ -3,17 +3,18 @@
 
    Ebene 1: das komplette Liniennetz. Straßenbahn, Bus und Nacht lassen
             sich ein- und ausschalten. Eine Linie anklicken zeigt ihren Verlauf.
-   Ebene 2: Start und Ziel wählen → schnellster Weg mit allen Umstiegen,
-            jeder Abschnitt in seiner Linienfarbe, dazu die nächste
-            erreichbare Abfahrt live.
+   Ebene 2: Haltestellen (H-Schilder) auf der Karte antippen und als Start,
+            Zwischenhalt oder Ziel wählen. Zwischenhalte bekommen eine
+            Aufenthaltsdauer, dazu eine Abfahrtszeit. Berechnet wird der
+            schnellste Weg mit allen Umstiegen; jede Fahrt mit echter Abfahrt.
 
    LEGENDE
      1. Zustand (was ist gerade eingestellt?)
      2. Karte starten
      3. Ebene wechseln
      4. Seitenleiste Ebene 1 (Linien)
-     5. Seitenleiste Ebene 2 (Route)
-     6. Route berechnen und live Abfahrten holen
+     5. Seitenleiste Ebene 2 (Start, Zwischenhalte, Ziel, Abfahrtszeit)
+     6. Route berechnen (Stück für Stück) und echte Abfahrten holen
      7. Klicks in der Seitenleiste
    ===================================================================== */
 
@@ -30,7 +31,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 		ausgewaehlt: null,      // Kennung der angeklickten Linie, z. B. "strassenbahn-9"
 		richtung: 0,            // welche Variante (Fahrtrichtung) der Linie gezeigt wird
 		start: null,            // Start-Haltestelle (Kennung) für Ebene 2
+		zwischenhalte: [],      // Zwischenhalte: [{ id: Kennung oder null, aufenthalt: Minuten }]
 		ziel: null,             // Ziel-Haltestelle (Kennung) für Ebene 2
+		abfahrtZeit: "",        // gewünschte Abfahrt „HH:MM“ – leer = jetzt
 		route: null,            // berechnete Route
 		abgedunkelt: false      // Netz blass, weil eine Route gezeigt wird
 	};
@@ -38,6 +41,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 	const inhalt = document.querySelector("#seitenleiste-inhalt");    // unterer, scrollbarer Teil
 	let startFeld = null;                                             // Eingabefeld Start (Ebene 2)
 	let zielFeld = null;                                              // Eingabefeld Ziel (Ebene 2)
+	let zwischenFelder = [];                                          // Eingabefelder der Zwischenhalte
 	let berechnungsNummer = 0;                                        // um veraltete Live-Abfragen zu verwerfen
 
 	// Linie aus der Adresse übernehmen (karte.html?linie=strassenbahn-9).
@@ -72,12 +76,14 @@ document.addEventListener("DOMContentLoaded", async function () {
 		const daten = haltestelle(id);
 		const popup = new maplibregl.Popup({ maxWidth: "300px" })
 			.setLngLat(ereignis.lngLat)
-			.setHTML('<div class="haltestellen-popup"><strong>' + sichererText(daten.name) + "</strong>" +
+			.setHTML('<div class="haltestellen-popup"><strong>' + sichererText(daten.name) + barrierefreiheitsZeichen(daten.name) + "</strong>" +
 				linienGruppen(linienAnHaltestelle(id).map(function (linie) { return { nummer: linie.nummer, verkehrsmittel: linie.verkehrsmittel }; })) +
+				// Drei Rollen für diese Haltestelle in der Route – plus die Abfahrtstafel.
 				'<div class="haltestellen-popup-knoepfe">' +
-				'<button class="knopf knopf-gruen knopf-klein" data-aktion="start">Von hier</button>' +
-				'<button class="knopf knopf-umrandet knopf-klein" data-aktion="ziel">Nach hier</button>' +
-				'<a class="knopf knopf-umrandet knopf-klein" href="abfahrten.html?haltestelle=' + encodeURIComponent(id) + '">Abfahrten</a></div></div>')
+				'<button class="knopf knopf-gruen knopf-klein" data-aktion="start">Start</button>' +
+				'<button class="knopf knopf-umrandet knopf-klein" data-aktion="zwischenhalt">Zwischenhalt</button>' +
+				'<button class="knopf knopf-umrandet knopf-klein" data-aktion="ziel">Ziel</button>' +
+				'<a class="knopf knopf-umrandet knopf-klein" href="abfahrten.html?haltestelle=' + encodeURIComponent(id) + '">' + symbol("uhr") + "Abfahrten</a></div></div>")
 			.addTo(karte);
 		// Knöpfe im Popup.
 		popup.getElement().addEventListener("click", function (klick) {
@@ -87,6 +93,18 @@ document.addEventListener("DOMContentLoaded", async function () {
 			}
 			popup.remove();
 			wechsleEbene(2);
+			if (knopf.dataset.aktion === "zwischenhalt") {
+				// Leeren Zwischenhalt füllen oder einen neuen anhängen (5 Minuten Aufenthalt).
+				const leer = zustand.zwischenhalte.find(function (halt) { return !halt.id; });
+				if (leer) {
+					leer.id = id;
+				} else {
+					zustand.zwischenhalte.push({ id: id, aufenthalt: 5 });
+				}
+				seitenleisteEbeneZwei();
+				berechne();
+				return;
+			}
 			setzePunkt(knopf.dataset.aktion, id);
 		});
 	});
@@ -170,7 +188,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 				'<p class="datum-zeile">' + variante.haltestellen.length + " Haltestellen · ca. " + variante.fahrzeiten[variante.fahrzeiten.length - 1] + " Minuten</p>" +
 				// Haltestellen untereinander mit farbiger Linie (--linienfarbe, style.css 17).
 				'<ul class="haltestellen-liste" style="--linienfarbe:' + farbe + '">' + variante.haltestellen.map(function (id, stelle) {
-					return '<li data-haltestelle="' + id + '">' + sichererText(haltestelle(id).name) + (stelle ? ' <small class="datum-zeile">+' + variante.fahrzeiten[stelle] + " Min.</small>" : "") + "</li>";
+					return '<li data-haltestelle="' + id + '">' + sichererText(haltestelle(id).name) + barrierefreiheitsZeichen(haltestelle(id).name) + (stelle ? ' <small class="datum-zeile">+' + variante.fahrzeiten[stelle] + " Min.</small>" : "") + "</li>";
 				}).join("") + "</ul>" +
 				'<p style="margin-top:16px"><button class="knopf knopf-umrandet knopf-klein" data-aktion="alle-linien">' + symbol("pfeilLinks") + "Alle Linien</button></p>";
 			return;
@@ -213,28 +231,89 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
 	/* -----------------------------------------------------------------
-	   5. SEITENLEISTE EBENE 2 – Route
+	   5. SEITENLEISTE EBENE 2 – Start, Zwischenhalte, Ziel und Abfahrtszeit
 	   ----------------------------------------------------------------- */
+	// Ein Eingabefeld für eine Haltestelle (HTML). kennung = id des <label>.
+	function haltestellenFeld(kennung, beschriftung) {
+		return '<label class="feld" id="' + kennung + '"><span class="feld-beschriftung">' + beschriftung + "</span>" +
+			'<input class="feld-eingabe" type="text" autocomplete="off" placeholder="Haltestelle oder auf der Karte antippen"><div class="vorschlaege" hidden></div></label>';
+	}
+
 	function seitenleisteEbeneZwei() {
-		// Zwei Eingabefelder (wie im Suchkasten) und ein Tausch-Knopf.
 		kopf.innerHTML =
-			'<label class="feld" id="karte-start"><span class="feld-beschriftung">Start</span><input class="feld-eingabe" type="text" autocomplete="off" placeholder="Haltestelle"><div class="vorschlaege" hidden></div></label>' +
-			'<label class="feld" id="karte-ziel"><span class="feld-beschriftung">Ziel</span><input class="feld-eingabe" type="text" autocomplete="off" placeholder="Haltestelle"><div class="vorschlaege" hidden></div></label>' +
-			'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
-			'<label class="ankreuzfeld"><input type="checkbox" id="nachtlinien"' + (zustand.nachtlinienErlaubt ? " checked" : "") + '><span>Nachtlinien einbeziehen</span></label>' +
-			'<button class="tausch-knopf" id="karte-tauschen" aria-label="Start und Ziel tauschen">' + symbol("tauschen") + "</button></div>";
+			haltestellenFeld("karte-start", "Start") +
+			// Jeder Zwischenhalt: Haltestelle, Aufenthalt in Minuten, Entfernen-Knopf.
+			zustand.zwischenhalte.map(function (halt, nummer) {
+				return '<div class="zwischenhalt-zeile">' + haltestellenFeld("karte-zwischen-" + nummer, "Zwischenhalt " + (nummer + 1)) +
+					'<label class="feld aufenthalt-feld"><span class="feld-beschriftung">Aufenthalt</span>' +
+					'<span class="aufenthalt-eingabe"><input class="feld-eingabe" type="number" min="0" max="600" step="1" value="' + halt.aufenthalt + '" data-aufenthalt="' + nummer + '"> Min.</span></label>' +
+					'<button class="symbol-knopf" type="button" data-entfernen="' + nummer + '" aria-label="Zwischenhalt entfernen">' + symbol("schliessen") + "</button></div>";
+			}).join("") +
+			'<button class="text-knopf" type="button" id="zwischenhalt-dazu">+ Zwischenhalt hinzufügen</button>' +
+			haltestellenFeld("karte-ziel", "Ziel") +
+			// Abfahrtszeit: leer = jetzt.
+			'<div class="karten-zeit-zeile">' +
+			'<label class="feld"><span class="feld-beschriftung">Abfahrt</span><input class="feld-eingabe" type="time" id="karte-abfahrt" value="' + zustand.abfahrtZeit + '"></label>' +
+			'<button class="text-knopf" type="button" id="karte-jetzt">Jetzt</button>' +
+			'<button class="tausch-knopf" type="button" id="karte-tauschen" aria-label="Start und Ziel tauschen">' + symbol("tauschen") + "</button></div>" +
+			'<label class="ankreuzfeld"><input type="checkbox" id="nachtlinien"' + (zustand.nachtlinienErlaubt ? " checked" : "") + "><span>Nachtlinien einbeziehen</span></label>";
+
+		// Eingabefelder mit Vorschlägen (bausteine.js, Abschnitt 1).
 		startFeld = haltestellenEingabe(kopf.querySelector("#karte-start"), { beiAuswahl: function (ort) { setzePunkt("start", ort.id); } });
 		zielFeld = haltestellenEingabe(kopf.querySelector("#karte-ziel"), { beiAuswahl: function (ort) { setzePunkt("ziel", ort.id); } });
+		zwischenFelder = zustand.zwischenhalte.map(function (halt, nummer) {
+			const feld = haltestellenEingabe(kopf.querySelector("#karte-zwischen-" + nummer), {
+				beiAuswahl: function (ort) {
+					halt.id = ort.id;
+					berechne();
+				}
+			});
+			if (halt.id) {
+				feld.setze({ id: halt.id, name: haltestelle(halt.id).name });
+			}
+			return feld;
+		});
 		if (zustand.start) {
 			startFeld.setze({ id: zustand.start, name: haltestelle(zustand.start).name });
 		}
 		if (zustand.ziel) {
 			zielFeld.setze({ id: zustand.ziel, name: haltestelle(zustand.ziel).name });
 		}
+
+		// Knöpfe und Felder im Kopf.
+		kopf.querySelector("#zwischenhalt-dazu").addEventListener("click", function () {
+			zustand.zwischenhalte.push({ id: null, aufenthalt: 5 });
+			seitenleisteEbeneZwei();
+			kopf.querySelector("#karte-zwischen-" + (zustand.zwischenhalte.length - 1) + " input").focus();
+		});
+		kopf.querySelectorAll("[data-entfernen]").forEach(function (knopf) {
+			knopf.addEventListener("click", function () {
+				// splice(stelle, 1) entfernt genau einen Eintrag aus der Liste.
+				zustand.zwischenhalte.splice(Number(knopf.dataset.entfernen), 1);
+				seitenleisteEbeneZwei();
+				berechne();
+			});
+		});
+		kopf.querySelectorAll("[data-aufenthalt]").forEach(function (feld) {
+			feld.addEventListener("change", function () {
+				zustand.zwischenhalte[Number(feld.dataset.aufenthalt)].aufenthalt = Math.max(0, Number(feld.value) || 0);
+				berechne();
+			});
+		});
+		kopf.querySelector("#karte-abfahrt").addEventListener("change", function (ereignis) {
+			zustand.abfahrtZeit = ereignis.target.value;
+			berechne();
+		});
+		kopf.querySelector("#karte-jetzt").addEventListener("click", function () {
+			zustand.abfahrtZeit = "";
+			kopf.querySelector("#karte-abfahrt").value = "";
+			berechne();
+		});
 		kopf.querySelector("#karte-tauschen").addEventListener("click", function () {
 			const alterStart = zustand.start;
 			zustand.start = zustand.ziel;
 			zustand.ziel = alterStart;
+			zustand.zwischenhalte.reverse();   // Zwischenhalte in umgekehrter Reihenfolge
 			seitenleisteEbeneZwei();
 			berechne();
 		});
@@ -243,7 +322,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 			berechne();
 		});
 		if (!zustand.route) {
-			inhalt.innerHTML = '<p class="datum-zeile">Wähle Start und Ziel – oben eintippen oder auf der Karte eine Haltestelle antippen. Berechnet wird der schnellste Weg mit allen Umstiegen; jeder Abschnitt erscheint in seiner Linienfarbe.</p>';
+			inhalt.innerHTML = '<p class="datum-zeile">Tippe auf der Karte ein H-Schild an und wähle „Start“, „Zwischenhalt“ oder „Ziel“ – oder tippe die Haltestelle oben ein. Berechnet wird der schnellste Weg mit allen Umstiegen und echten Abfahrtszeiten.</p>';
 		}
 	}
 
@@ -257,17 +336,61 @@ document.addEventListener("DOMContentLoaded", async function () {
 		berechne();
 	}
 
+	// Gewünschte Abfahrt als Datum: heute um „HH:MM“ – oder jetzt.
+	function gewuenschteAbfahrt() {
+		if (!zustand.abfahrtZeit) {
+			return new Date();
+		}
+		const [stunden, minuten] = zustand.abfahrtZeit.split(":").map(Number);
+		const zeit = new Date();
+		zeit.setHours(stunden, minuten, 0, 0);
+		// Schon mehr als eine Stunde vorbei? Dann ist morgen gemeint.
+		if (zeit.getTime() < Date.now() - 60 * 60000) {
+			zeit.setDate(zeit.getDate() + 1);
+		}
+		return zeit;
+	}
+
 
 	/* -----------------------------------------------------------------
-	   6. ROUTE BERECHNEN UND LIVE-ABFAHRTEN HOLEN
+	   6. ROUTE BERECHNEN UND ECHTE ABFAHRTEN HOLEN
+	   Mit Zwischenhalten wird Stück für Stück gerechnet:
+	   Start → Zwischenhalt 1 → Zwischenhalt 2 → … → Ziel.
 	   ----------------------------------------------------------------- */
 	async function berechne() {
+		// Nur Zwischenhalte mit gewählter Haltestelle zählen.
+		const zwischenhalte = zustand.zwischenhalte.filter(function (halt) { return halt.id; });
 		if (!zustand.start || !zustand.ziel) {
 			return;
 		}
+		const punkte = [zustand.start].concat(zwischenhalte.map(function (halt) { return halt.id; }), [zustand.ziel]);
 		// Zwischen 23 und 4 Uhr Nachtlinien automatisch einbeziehen.
-		const stunde = new Date().getHours();
-		const route = berechneRoute(zustand.start, zustand.ziel, { nachtlinien: zustand.nachtlinienErlaubt || stunde >= 23 || stunde < 4 });
+		const stunde = gewuenschteAbfahrt().getHours();
+		const nachtlinien = zustand.nachtlinienErlaubt || stunde >= 23 || stunde < 4;
+
+		// Jedes Teilstück einzeln berechnen (schnellster Weg von Punkt zu Punkt).
+		const teilstuecke = [];
+		for (let nummer = 0; nummer < punkte.length - 1; nummer++) {
+			if (punkte[nummer] === punkte[nummer + 1]) {
+				continue;   // gleiche Haltestelle zweimal hintereinander → nichts zu fahren
+			}
+			const teil = berechneRoute(punkte[nummer], punkte[nummer + 1], { nachtlinien: nachtlinien });
+			if (!teil) {
+				teilstuecke.length = 0;
+				break;
+			}
+			teil.zwischenhaltDanach = nummer < zwischenhalte.length ? zwischenhalte[nummer] : null;
+			teilstuecke.push(teil);
+		}
+		const aufenthalte = zwischenhalte.reduce(function (summe, halt) { return summe + halt.aufenthalt; }, 0);
+		// Alles zu EINER Route zusammensetzen (für die Karte).
+		const route = teilstuecke.length ? {
+			abschnitte: teilstuecke.flatMap(function (teil) { return teil.abschnitte; }),
+			gesamtMinuten: teilstuecke.reduce(function (summe, teil) { return summe + teil.gesamtMinuten; }, 0) + aufenthalte,
+			umstiege: teilstuecke.reduce(function (summe, teil) { return summe + teil.umstiege; }, 0),
+			zwischenhalte: zwischenhalte.map(function (halt) { return halt.id; })
+		} : null;
+
 		zustand.route = route;
 		zustand.abgedunkelt = !!route;
 		filtereLiniennetz(karte, zustand);
@@ -279,54 +402,89 @@ document.addEventListener("DOMContentLoaded", async function () {
 		const meineNummer = ++berechnungsNummer;
 		const fahrten = route.abschnitte.filter(function (abschnitt) { return abschnitt.art === "fahrt"; });
 
-		// Zusammenfassung und alle Abschnitte.
-		inhalt.innerHTML = '<div class="routen-zusammenfassung"><span class="datum-zeile">Schnellster Weg</span><br>' +
-			"<strong>ca. " + dauerAlsText(route.gesamtMinuten) + "</strong> · " + (route.umstiege ? route.umstiege + " Umstieg" + (route.umstiege > 1 ? "e" : "") : "ohne Umstieg") +
-			'<div class="verbindung-linien">' + fahrten.map(function (fahrt) { return linienZeichen(fahrt.linie); }).join(symbol("pfeil")) + "</div></div>" +
-			route.abschnitte.map(function (abschnitt, stelle) {
-				const von = sichererText(haltestelle(abschnitt.von).name);
-				const nach = sichererText(haltestelle(abschnitt.nach).name);
-				if (abschnitt.art === "fussweg") {
-					return '<div class="routen-abschnitt"><span class="routen-abschnitt-farbe"></span><div>' +
-						'<div class="routen-abschnitt-titel">' + symbol("fussgaenger") + " Fußweg · " + abschnitt.minuten + " Min. (" + abschnitt.meter + " m)</div>" +
-						'<div class="routen-abschnitt-text">' + von + " → " + nach + "</div></div></div>";
-				}
-				return '<div class="routen-abschnitt" style="--linienfarbe:' + linienfarbeAufKarte(abschnitt.linie) + '"><span class="routen-abschnitt-farbe"></span><div>' +
-					'<div class="routen-abschnitt-titel">' + linienZeichen(abschnitt.linie) + " " + von + " → " + nach + "</div>" +
-					'<div class="routen-abschnitt-text">Richtung ' + sichererText(abschnitt.richtung) + " · " + (abschnitt.haltestellen.length - 1) + " Halte · ca. " + abschnitt.minuten + " Min.</div>" +
-					'<div class="routen-abschnitt-text" id="live-' + stelle + '">Nächste Abfahrt wird gesucht …</div></div></div>';
-			}).join("") +
-			'<p class="datum-zeile" style="margin-top:12px">Fahrzeiten laut Fahrplan; nächste erreichbare Abfahrt live.</p>';
-
-		// Nacheinander: erste Abfahrt ab jetzt, jede weitere erst nach Ankunft am Umstieg.
-		let fruehesteZeit = new Date();
-		for (let stelle = 0; stelle < route.abschnitte.length; stelle++) {
-			const abschnitt = route.abschnitte[stelle];
+		// Ein Abschnitt als HTML. nummer = laufende Nummer über alle Teilstücke (für die Live-Zeile).
+		function abschnittHtml(abschnitt, nummer) {
+			const von = sichererText(haltestelle(abschnitt.von).name);
+			const nach = sichererText(haltestelle(abschnitt.nach).name);
 			if (abschnitt.art === "fussweg") {
-				fruehesteZeit = new Date(fruehesteZeit.getTime() + abschnitt.minuten * 60000);   // Laufzeit dazu
-				continue;
+				return '<div class="routen-abschnitt"><span class="routen-abschnitt-farbe"></span><div>' +
+					'<div class="routen-abschnitt-titel">' + symbol("fussgaenger") + " Fußweg · " + abschnitt.minuten + " Min. (" + abschnitt.meter + " m)</div>" +
+					'<div class="routen-abschnitt-text">' + von + " → " + nach + "</div></div></div>";
 			}
-			const abfahrt = await naechsteAbfahrt(abschnitt.von, abschnitt.linie, abschnitt.richtung, fruehesteZeit);
-			// Hat inzwischen jemand eine neue Route gewählt? Dann aufhören.
-			if (meineNummer !== berechnungsNummer) {
-				return;
+			return '<div class="routen-abschnitt" style="--linienfarbe:' + linienfarbeAufKarte(abschnitt.linie) + '"><span class="routen-abschnitt-farbe"></span><div>' +
+				'<div class="routen-abschnitt-titel">' + linienZeichen(abschnitt.linie) + " " + von + " → " + nach + "</div>" +
+				'<div class="routen-abschnitt-text">Richtung ' + sichererText(abschnitt.richtung) + " · " + (abschnitt.haltestellen.length - 1) + " Halte · ca. " + abschnitt.minuten + " Min.</div>" +
+				'<div class="routen-abschnitt-text" id="live-' + nummer + '">Abfahrt wird gesucht …</div></div></div>';
+		}
+
+		let laufendeNummer = 0;
+		inhalt.innerHTML = '<div class="routen-zusammenfassung"><span class="datum-zeile">Schnellster Weg</span><br>' +
+			'<strong id="routen-zeiten">ca. ' + dauerAlsText(route.gesamtMinuten) + "</strong> · " + (route.umstiege ? route.umstiege + " Umstieg" + (route.umstiege > 1 ? "e" : "") : "ohne Umstieg") +
+			(zwischenhalte.length ? " · " + zwischenhalte.length + " Zwischenhalt" + (zwischenhalte.length > 1 ? "e" : "") : "") +
+			'<div class="verbindung-linien">' + fahrten.map(function (fahrt) { return linienZeichen(fahrt.linie); }).join(symbol("pfeil")) + "</div></div>" +
+			teilstuecke.map(function (teil, teilNummer) {
+				let html = teil.abschnitte.map(function (abschnitt) { return abschnittHtml(abschnitt, laufendeNummer++); }).join("");
+				// Nach jedem Teilstück (außer dem letzten): der Zwischenhalt mit Aufenthalt.
+				if (teil.zwischenhaltDanach) {
+					html += '<div class="routen-zwischenhalt"><span class="karten-h">H</span><div><strong>' + sichererText(haltestelle(teil.zwischenhaltDanach.id).name) + "</strong>" +
+						'<div class="routen-abschnitt-text" id="zwischenhalt-' + teilNummer + '">Aufenthalt ' + teil.zwischenhaltDanach.aufenthalt + " Min.</div></div></div>";
+				}
+				return html;
+			}).join("") +
+			'<p class="datum-zeile quellen-zeile">Weg aus dem Liniennetz; Abfahrten mit Echtzeit, sobald verfügbar.</p>';
+
+		// Nacheinander: erste Abfahrt ab Wunschzeit, jede weitere erst nach Ankunft (bzw. nach dem Aufenthalt).
+		const losZeit = gewuenschteAbfahrt();
+		let fruehesteZeit = losZeit;
+		let ersteAbfahrt = null;
+		let nummer = 0;
+		for (let teilNummer = 0; teilNummer < teilstuecke.length; teilNummer++) {
+			const teil = teilstuecke[teilNummer];
+			for (const abschnitt of teil.abschnitte) {
+				const stelle = nummer++;
+				if (abschnitt.art === "fussweg") {
+					fruehesteZeit = new Date(fruehesteZeit.getTime() + abschnitt.minuten * 60000);   // Laufzeit dazu
+					continue;
+				}
+				const abfahrt = await naechsteAbfahrt(abschnitt.von, abschnitt.linie, abschnitt.richtung, fruehesteZeit);
+				// Hat inzwischen jemand etwas geändert? Dann aufhören.
+				if (meineNummer !== berechnungsNummer) {
+					return;
+				}
+				const zeile = document.querySelector("#live-" + stelle);
+				// Abfahrt der ersten Fahrt = Beginn der Reise (ohne Live-Abfahrt: die Wunschzeit).
+				if (ersteAbfahrt === null) {
+					ersteAbfahrt = abfahrt ? abfahrt.zeit : losZeit;
+				}
+				if (abfahrt) {
+					const status = statusEinerFahrt(abfahrt);
+					// Ankunft am Ende = Abfahrt + Fahrzeit laut Netz.
+					const ankunft = new Date(new Date(abfahrt.zeit).getTime() + abschnitt.minuten * 60000);
+					zeile.innerHTML = "Ab <strong>" + uhrzeitMitStatus(abfahrt.geplant, abfahrt.zeit, abfahrt) + "</strong> · an ca. " + uhrzeit(ankunft) +
+						' · <span class="' + status.klasse + '">' + status.text + "</span>" +
+						(abfahrt.bahnsteig ? ' · <span class="bahnsteig">Bstg. ' + sichererText(abfahrt.bahnsteig) + "</span>" : "") +
+						// Fahrtverlauf dieser Fahrt (bausteine.js, Abschnitt 4).
+						(abfahrt.fahrtId ? ' <button class="fahrtverlauf-knopf" type="button" data-fahrt="' + stelle + '">' + symbol("route") + "Fahrtverlauf</button>" : "");
+					zeile.fahrt = { linie: abschnitt.linie, richtung: abfahrt.richtung, fahrtId: abfahrt.fahrtId, fahrtQuelle: abfahrt.fahrtQuelle, abHaltestelle: haltestelle(abschnitt.von).name };
+					fruehesteZeit = new Date(ankunft.getTime() + 60000);   // 1 Minute zum Umsteigen
+				} else {
+					zeile.textContent = "Keine Abfahrt gefunden – Fahrzeit laut Plan ca. " + abschnitt.minuten + " Min.";
+					fruehesteZeit = new Date(fruehesteZeit.getTime() + (abschnitt.minuten + 5) * 60000);
+				}
 			}
-			const zeile = document.querySelector("#live-" + stelle);
-			if (!zeile) {
-				return;
-			}
-			if (abfahrt) {
-				const status = statusEinerFahrt(abfahrt);
-				zeile.innerHTML = (stelle ? "Nächste erreichbare Fahrt: " : "Nächste Abfahrt: ") +
-					"<strong>" + uhrzeitMitStatus(abfahrt.geplant, abfahrt.zeit, abfahrt) + '</strong> · <span class="' + status.klasse + '">' + status.text + "</span>" +
-					(abfahrt.bahnsteig ? ' · <span class="bahnsteig">Bstg. ' + sichererText(abfahrt.bahnsteig) + "</span>" : "");
-				// Ankunft am Ende dieses Abschnitts = Abfahrt + Fahrzeit + 1 Minute zum Umsteigen.
-				fruehesteZeit = new Date(new Date(abfahrt.zeit).getTime() + (abschnitt.minuten + 1) * 60000);
-			} else {
-				zeile.textContent = "Keine Live-Abfahrt gefunden.";
-				fruehesteZeit = new Date(fruehesteZeit.getTime() + (abschnitt.minuten + 5) * 60000);
+			// Am Zwischenhalt: Ankunft zeigen und den Aufenthalt dazurechnen.
+			if (teil.zwischenhaltDanach) {
+				const ankunftZwischenhalt = new Date(fruehesteZeit.getTime() - 60000);
+				const weiter = new Date(ankunftZwischenhalt.getTime() + teil.zwischenhaltDanach.aufenthalt * 60000);
+				document.querySelector("#zwischenhalt-" + teilNummer).textContent =
+					"An ca. " + uhrzeit(ankunftZwischenhalt) + " · Aufenthalt " + teil.zwischenhaltDanach.aufenthalt + " Min. · weiter ab " + uhrzeit(weiter);
+				fruehesteZeit = weiter;
 			}
 		}
+		// Oben: Abfahrt und Ankunft der ganzen Reise.
+		const ankunftZiel = new Date(fruehesteZeit.getTime() - 60000);
+		const start = ersteAbfahrt ? new Date(ersteAbfahrt) : losZeit;
+		document.querySelector("#routen-zeiten").textContent = uhrzeit(start) + " – " + uhrzeit(ankunftZiel) + " Uhr · " + dauerAlsText(Math.max(1, Math.round((ankunftZiel - start) / 60000)));
 	}
 
 
@@ -347,6 +505,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 	});
 
 	inhalt.addEventListener("click", function (ereignis) {
+		// „Fahrtverlauf“ in Ebene 2.
+		const verlaufKnopf = ereignis.target.closest("[data-fahrt]");
+		if (verlaufKnopf) {
+			zeigeFahrtverlauf(verlaufKnopf.parentElement.fahrt);
+			return;
+		}
 		const linienKnopf = ereignis.target.closest("[data-linie]");
 		if (linienKnopf) {
 			waehleLinie(linienKnopf.dataset.linie);
@@ -373,4 +537,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 	// Los geht's.
 	zeichneSeitenleiste();
+	// Pünktlichkeit im ganzen Netz unter der Karte (bausteine.js, Abschnitt 5).
+	zeigePuenktlichkeit(document.querySelector("#puenktlichkeit"));
+	// Barrierefreiheit kam später (direkt von OpenStreetMap)? Dann Seitenleiste neu zeichnen.
+	document.addEventListener("barrierefreiheit-geladen", function () {
+		if (zustand.ebene === 1) {
+			seitenleisteEbeneEins();
+		}
+	});
 });

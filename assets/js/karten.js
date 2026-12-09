@@ -95,10 +95,12 @@ function fuegeEbeneHinzu(karte, ebene) {
 }
 
 // Ein HTML-Schild an einen Ort auf der Karte setzen (z. B. „Start“).
-function setzeBeschriftung(karte, punkt, html) {
+// mittig = true setzt das Schild genau AUF den Punkt (für Haltestellen-Zeichen),
+// sonst steht es wie ein Fähnchen darüber.
+function setzeBeschriftung(karte, punkt, html, mittig) {
 	const element = document.createElement("div");
 	element.innerHTML = html;
-	const beschriftung = new maplibregl.Marker({ element: element.firstElementChild, anchor: "bottom", offset: [0, -8] })
+	const beschriftung = new maplibregl.Marker({ element: element.firstElementChild, anchor: mittig ? "center" : "bottom", offset: mittig ? [0, 0] : [0, -8] })
 		.setLngLat(punkt)
 		.addTo(karte);
 	karte.beschriftungen.push(beschriftung);
@@ -157,6 +159,10 @@ function zeichneLiniennetz(karte, zustand) {
 		});
 	});
 	setzeQuelle(karte, "haltestellen", geoSammlung(punkte));
+	// Das Haltestellen-Schild (gelber Kreis, grünes H) als Bild bei der Karte anmelden.
+	if (!karte.hasImage("haltestellen-schild")) {
+		karte.addImage("haltestellen-schild", haltestellenSchildBild(), { pixelRatio: 2 });
+	}
 
 	// c) Ebenen: erst ein breiter Rand (weiß), darüber die farbige Linie – so sieht man sie überall.
 	fuegeEbeneHinzu(karte, {
@@ -171,21 +177,47 @@ function zeichneLiniennetz(karte, zustand) {
 		// ["get", "farbe"] nimmt die Farbe aus den Eigenschaften jeder Linie.
 		paint: { "line-color": ["get", "farbe"], "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2, 15, 5] }
 	});
+	// Jede Haltestelle als H-Schild. Es wächst mit dem Zoom (bei Zoom 10 winzig, ab 15 gut zu treffen).
 	fuegeEbeneHinzu(karte, {
-		id: "haltestellen-punkte", type: "circle", source: "haltestellen",
-		paint: {
-			"circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 2.2, 15, 6],
-			"circle-color": "#FFFFFF",
-			"circle-stroke-color": "#1F2421",
-			"circle-stroke-width": 1.5
+		id: "haltestellen-punkte", type: "symbol", source: "haltestellen",
+		layout: {
+			"icon-image": "haltestellen-schild",
+			"icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.3, 13, 0.6, 16, 1],
+			"icon-allow-overlap": true,      // Schilder dürfen sich überlappen (sonst verschwinden welche)
+			"icon-ignore-placement": true    // und verdrängen keine Straßennamen
 		}
 	});
 	fuegeEbeneHinzu(karte, {
 		id: "haltestellen-namen", type: "symbol", source: "haltestellen", minzoom: 13.5,   // Namen erst ab Zoom 13.5
-		layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
+		layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-offset": [0, 1.3], "text-anchor": "top", "text-optional": true },
 		paint: { "text-color": document.documentElement.dataset.farbschema === "dunkel" ? "#EEF1EF" : "#1F2421", "text-halo-color": randfarbe(), "text-halo-width": 1.5 }
 	});
 	filtereLiniennetz(karte, zustand);
+}
+
+// Zeichnet das Haltestellen-Schild auf eine unsichtbare Leinwand (canvas) und gibt die Bildpunkte zurück.
+// 48 × 48 Bildpunkte mit pixelRatio 2 = auf dem Bildschirm 24 × 24.
+function haltestellenSchildBild() {
+	const groesse = 48;
+	const leinwand = document.createElement("canvas");
+	leinwand.width = groesse;
+	leinwand.height = groesse;
+	const stift = leinwand.getContext("2d");
+	// Kreis: gelb gefüllt mit grünem Rand.
+	stift.beginPath();
+	stift.arc(groesse / 2, groesse / 2, groesse / 2 - 3, 0, Math.PI * 2);
+	stift.fillStyle = farbeAusVariablen("--farbe-haltestellen-schild") || "#FFD500";
+	stift.fill();
+	stift.lineWidth = 4;
+	stift.strokeStyle = farbeAusVariablen("--farbe-haltestellen-schild-rand") || "#00703A";
+	stift.stroke();
+	// Grünes „H“ in die Mitte.
+	stift.fillStyle = stift.strokeStyle;
+	stift.font = "bold 26px Rubik, Arial, sans-serif";
+	stift.textAlign = "center";
+	stift.textBaseline = "middle";
+	stift.fillText("H", groesse / 2, groesse / 2 + 1);
+	return stift.getImageData(0, 0, groesse, groesse);
 }
 
 // Nur die gewählten Verkehrsmittel zeigen und eine ausgewählte Linie hervorheben.
@@ -266,8 +298,14 @@ function zeichneRoute(karte, route) {
 	const ziel = haltestelle(route.abschnitte[route.abschnitte.length - 1].nach);
 	setzeBeschriftung(karte, [start.laengengrad, start.breitengrad], '<div class="karten-beschriftung">' + sichererText(start.name) + "</div>");
 	setzeBeschriftung(karte, [ziel.laengengrad, ziel.breitengrad], '<div class="karten-beschriftung ziel">' + sichererText(ziel.name) + "</div>");
+	// Zwischenhalte (falls die Route welche hat): eigenes Schild.
+	(route.zwischenhalte || []).forEach(function (id) {
+		const halt = haltestelle(id);
+		setzeBeschriftung(karte, [halt.laengengrad, halt.breitengrad], '<div class="karten-beschriftung zwischenhalt">' + sichererText(halt.name) + "</div>");
+	});
 	route.abschnitte.forEach(function (abschnitt, stelle) {
-		if (stelle > 0 && abschnitt.art === "fahrt") {
+		// Umstieg = neue Fahrt mitten in der Route (aber nicht am Zwischenhalt, der hat schon ein Schild).
+		if (stelle > 0 && abschnitt.art === "fahrt" && !(route.zwischenhalte || []).includes(abschnitt.von)) {
 			const umstieg = haltestelle(abschnitt.von);
 			setzeBeschriftung(karte, [umstieg.laengengrad, umstieg.breitengrad], '<div class="karten-beschriftung umstieg">Umstieg ' + linienZeichen(abschnitt.linie) + "</div>");
 		}
@@ -284,7 +322,9 @@ function zeichneRoute(karte, route) {
    b) „zwischen X und Y“ in einem Satz über eine Sperrung → Abschnitt X–Y.
    c) Sonst: Straßennamen im Text orten und den nächsten Linienabschnitt sperren.
    d) Neuer Fahrweg: schnellster Weg um die gesperrten Abschnitte herum.
-   Ergebnis „plan“: { linien, gesperrt: [Verläufe], kreuze: [Punkte], umleitungen: [{verlauf, farbe, versetzt}], bereich: [Punkte] }
+   e) Haltestellen: Welche fallen aus (rotes X)? Welche fährt die Umleitung an (H-Schild)?
+   Ergebnis „plan“: { linien, gesperrt: [Verläufe], kreuze: [Punkte], umleitungen: [{verlauf, farbe, versetzt}],
+                      ausfallend: [{punkt, name}], bedient: [{punkt, name}], bereich: [Punkte] }
    --------------------------------------------------------------------- */
 async function stoerungsPlan(meldung) {
 	await ladeLiniennetz();
@@ -294,7 +334,7 @@ async function stoerungsPlan(meldung) {
 	const linien = (meldung.linien || []).map(function (linie) {
 		return liniennetz.linien.find(function (netzlinie) { return netzlinie.nummer === linie.nummer; });
 	}).filter(Boolean);   // filter(Boolean) wirft leere Einträge raus
-	const plan = { linien: linien, gesperrt: [], kreuze: [], umleitungen: [], bereich: [], ersatzverkehr: ersatzverkehr };
+	const plan = { linien: linien, gesperrt: [], kreuze: [], umleitungen: [], ausfallend: [], bedient: [], bereich: [], ersatzverkehr: ersatzverkehr };
 
 	// a) Genauer Eintrag in data/umleitungen.json?
 	const genau = await ladeJson("data/umleitungen.json", 8000).catch(function () { return {}; });
@@ -304,6 +344,8 @@ async function stoerungsPlan(meldung) {
 		plan.kreuze = eintrag.kreuze || [];
 		plan.umleitungen = (eintrag.umleitungen || []).map(function (verlauf) { return { verlauf: verlauf, farbe: farbeAusVariablen("--farbe-mvb-gruen") }; });
 		plan.bereich = plan.gesperrt.flat().concat(plan.umleitungen.flatMap(function (umleitung) { return umleitung.verlauf; }));
+		// Ohne Haltestellen-Angaben: ein X an jede Stelle, an der die Bahn nicht mehr fährt.
+		plan.ausfallend = plan.kreuze.map(function (punkt) { return { punkt: punkt, name: "Hier fährt die Linie nicht" }; });
 		return plan;
 	}
 
@@ -327,7 +369,14 @@ async function stoerungsPlan(meldung) {
 			return (abschnitt.von === nach && abschnitt.nach === von) || (abschnitt.von === von && abschnitt.nach === nach);
 		});
 		if (!schonDa) {
-			gesperrteAbschnitte.push({ linie: linie, von: von, nach: nach, verlauf: verlaufZwischen(linie.kennung, variantenNummer, von, nach) });
+			gesperrteAbschnitte.push({
+				linie: linie,
+				von: von,
+				nach: nach,
+				verlauf: verlaufZwischen(linie.kennung, variantenNummer, von, nach),
+				// Haltestellen ZWISCHEN Anfang und Ende: Hier hält die Linie nicht mehr.
+				zwischenhalte: variante.haltestellen.slice(anfang + 1, ende)
+			});
 		}
 	}
 
@@ -354,7 +403,7 @@ async function stoerungsPlan(meldung) {
 			const a = haltestelle(idA);
 			const b = haltestelle(idB);
 			if (entfernungInMetern(a.breitengrad, a.laengengrad, b.breitengrad, b.laengengrad) < 3000) {
-				gesperrteAbschnitte.push({ linie: linien[0] || null, von: idA, nach: idB, verlauf: [[a.laengengrad, a.breitengrad], [b.laengengrad, b.breitengrad]] });
+				gesperrteAbschnitte.push({ linie: linien[0] || null, von: idA, nach: idB, verlauf: [[a.laengengrad, a.breitengrad], [b.laengengrad, b.breitengrad]], zwischenhalte: [] });
 			}
 		}
 	});
@@ -412,10 +461,16 @@ async function stoerungsPlan(meldung) {
 	});
 
 	// d) Neuer Fahrweg für jeden gesperrten Abschnitt.
+	const ausfallendeIds = new Set();   // Haltestellen, an denen die Linie nicht mehr hält
+	const bedienteIds = new Set();      // Haltestellen, die die Umleitung anfährt
 	gesperrteAbschnitte.forEach(function (abschnitt) {
+		abschnitt.zwischenhalte.forEach(function (id) { ausfallendeIds.add(id); });
 		if (!abschnitt.linie) {
 			return;
 		}
+		// Anfang und Ende des gesperrten Abschnitts werden weiter angefahren.
+		bedienteIds.add(abschnitt.von);
+		bedienteIds.add(abschnitt.nach);
 		// Ersatzverkehr für Straßenbahnen: Busse fahren ungefähr dieselbe Strecke – daneben zeichnen.
 		if (ersatzverkehr && abschnitt.linie.verkehrsmittel === "strassenbahn") {
 			plan.umleitungen.push({ verlauf: abschnitt.verlauf, farbe: farbeAusVariablen("--farbe-linie-ersatzverkehr"), versetzt: true, name: "Ersatzverkehr" });
@@ -428,8 +483,35 @@ async function stoerungsPlan(meldung) {
 				farbe: linienfarbeAufKarte({ nummer: abschnitt.linie.nummer, verkehrsmittel: abschnitt.linie.verkehrsmittel }),
 				name: "Umleitung " + abschnitt.linie.nummer
 			});
+			// Jede Haltestelle auf dem neuen Fahrweg wird bedient.
+			route.abschnitte.forEach(function (teil) {
+				(teil.haltestellen || [teil.von, teil.nach]).forEach(function (id) { bedienteIds.add(id); });
+			});
 		}
 	});
+
+	// e) Haltestellen-Zeichen. Bahnsteige derselben Haltestelle (gleicher Name) nur einmal zeigen.
+	function zeichenListe(ids, ohneNamen) {
+		const schonGezeigt = new Set();
+		const liste = [];
+		ids.forEach(function (id) {
+			const daten = haltestelle(id);
+			const name = daten ? grundname(daten.name) : "";
+			if (!daten || schonGezeigt.has(name) || ohneNamen.has(name)) {
+				return;
+			}
+			schonGezeigt.add(name);
+			liste.push({ punkt: [daten.laengengrad, daten.breitengrad], name: name });
+		});
+		return liste;
+	}
+	plan.bedient = zeichenListe(bedienteIds, new Set());
+	// Was die Umleitung anfährt, fällt nicht aus – also kein X.
+	plan.ausfallend = zeichenListe(ausfallendeIds, new Set(plan.bedient.map(function (eintrag) { return eintrag.name; })));
+	// Kein Zwischenhalt fällt aus (z. B. nur ein Stück Straße gesperrt)? Dann ein X an die Sperrstelle.
+	if (!plan.ausfallend.length) {
+		plan.ausfallend = plan.kreuze.map(function (punkt) { return { punkt: punkt, name: "Hier fährt die Linie nicht" }; });
+	}
 
 	// Bereich, den die Karte zeigen soll.
 	plan.bereich = plan.gesperrt.flat().concat(plan.umleitungen.flatMap(function (umleitung) { return umleitung.verlauf; }));
@@ -521,7 +603,7 @@ function mittelpunkt(verlauf) {
    --------------------------------------------------------------------- */
 function zeichneStoerung(karte, plan) {
 	const dunkel = document.documentElement.dataset.farbschema === "dunkel";
-	// Betroffene Linien im Hintergrund (normal farbig).
+	// Betroffene Linien blass im Hintergrund – zur Orientierung.
 	const hintergrund = [];
 	plan.linien.forEach(function (linie) {
 		linie.varianten.forEach(function (variante) {
@@ -529,28 +611,26 @@ function zeichneStoerung(karte, plan) {
 		});
 	});
 	setzeQuelle(karte, "stoerung-linien", geoSammlung(hintergrund));
-	setzeQuelle(karte, "stoerung-gesperrt", geoSammlung(plan.gesperrt.map(function (verlauf) { return geoLinie(verlauf); })));
 	setzeQuelle(karte, "stoerung-umleitung", geoSammlung(plan.umleitungen.map(function (umleitung) {
 		return geoLinie(umleitung.verlauf, { farbe: umleitung.farbe, versetzt: umleitung.versetzt ? 1 : 0, name: umleitung.name || "Umleitung" });
 	})));
-	// Linien der betroffenen Linien.
-	fuegeEbeneHinzu(karte, { id: "stoerung-linien", type: "line", source: "stoerung-linien", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": ["get", "farbe"], "line-width": 4 } });
-	// Gesperrt: dicker weißer Rand + grau gestrichelt darüber („ausgegraut“).
-	fuegeEbeneHinzu(karte, { id: "stoerung-gesperrt-rand", type: "line", source: "stoerung-gesperrt", layout: { "line-join": "round" }, paint: { "line-color": randfarbe(), "line-width": 12 } });
-	fuegeEbeneHinzu(karte, { id: "stoerung-gesperrt", type: "line", source: "stoerung-gesperrt", paint: { "line-color": farbeAusVariablen("--farbe-gesperrt"), "line-width": 7, "line-dasharray": [1.4, 0.9] } });
+	fuegeEbeneHinzu(karte, { id: "stoerung-linien", type: "line", source: "stoerung-linien", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": ["get", "farbe"], "line-width": 4, "line-opacity": 0.35 } });
 	// Neuer Fahrweg: farbig gestrichelt, bei Ersatzverkehr um 11 Pixel versetzt neben der Strecke.
-	fuegeEbeneHinzu(karte, { id: "stoerung-umleitung-rand", type: "line", source: "stoerung-umleitung", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#FFFFFF", "line-width": 11, "line-offset": ["*", ["get", "versetzt"], 11] } });
+	fuegeEbeneHinzu(karte, { id: "stoerung-umleitung-rand", type: "line", source: "stoerung-umleitung", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": randfarbe(), "line-width": 11, "line-offset": ["*", ["get", "versetzt"], 11] } });
 	fuegeEbeneHinzu(karte, { id: "stoerung-umleitung", type: "line", source: "stoerung-umleitung", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": ["get", "farbe"], "line-width": 6, "line-dasharray": [2.2, 1.1], "line-offset": ["*", ["get", "versetzt"], 11] } });
 	// Beschriftung entlang des neuen Fahrwegs.
 	fuegeEbeneHinzu(karte, { id: "stoerung-umleitung-name", type: "symbol", source: "stoerung-umleitung", layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 12 }, paint: { "text-color": dunkel ? "#EEF1EF" : "#1F2421", "text-halo-color": randfarbe(), "text-halo-width": 2 } });
-	// Rote Kreuze.
+	// Nur zwei Zeichen: rotes X = Linie hält hier nicht mehr, H-Schild = Haltestelle wird angefahren.
 	entferneBeschriftungen(karte);
-	plan.kreuze.forEach(function (kreuz) {
-		setzeBeschriftung(karte, kreuz, '<div class="karten-kreuz" title="Gesperrt">×</div>');
+	plan.ausfallend.forEach(function (eintrag) {
+		setzeBeschriftung(karte, eintrag.punkt, '<div class="karten-x" title="' + sichererText(eintrag.name) + ' – entfällt">✕</div>', true);
+	});
+	plan.bedient.forEach(function (eintrag) {
+		setzeBeschriftung(karte, eintrag.punkt, '<div class="karten-h" title="' + sichererText(eintrag.name) + ' – wird angefahren">H</div>', true);
 	});
 	// Nur beim ersten Mal auf den Bereich zoomen (nicht nach Hell/Dunkel-Wechsel).
 	if (!karte.schonGezoomt) {
-		zeigeAllePunkte(karte, plan.bereich);
+		zeigeAllePunkte(karte, plan.bereich.concat(plan.ausfallend.map(function (eintrag) { return eintrag.punkt; })));
 		karte.schonGezoomt = true;
 	}
 }

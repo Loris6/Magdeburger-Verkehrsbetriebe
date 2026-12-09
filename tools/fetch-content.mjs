@@ -39,6 +39,32 @@ for (const [slug, kind] of [['stellenangebote', 'Stellenangebot'], ['ausbildung'
     }
   } catch (e) { console.warn(e.message); }
 }
+// Alle Seiten von mvbnet.de (Zukunftsprojekte, Service, Fahrkarten, Rechtliches …).
+// Sie werden auf seite.html?id=<kurzname> angezeigt – ohne Verweis auf die offizielle Seite.
+const AUSLASSEN = new Set(['start', 'test', 'fahrplanauskunft-test', 'fahrplanauskunft-testbereich', 'fahrplanauskunft-insa', 'fahrplanauskunft',
+  'netz-fahrplaene-test', 'buslinie-45-2', 'ubahn_hassel', 'neue-seite-unternehmen', 'instagram', 'umfrage-flexity', 'onlinebewerbung',
+  'bewerbung', 'anfrage-formular', 'stellenangebote', 'ausbildung', 'karriere', 'verkehrsmeldungen', 'baustellen', 'aktuelles']);
+const seiten = {};
+for (const nummer of [1, 2, 3]) {
+  let liste = [];
+  try { liste = await get(`${WP}/pages?per_page=100&page=${nummer}&_fields=id,slug,title,parent,link,content,modified`); } catch (e) { break; }
+  for (const seite of liste) {
+    if (AUSLASSEN.has(seite.slug)) continue;
+    const html = seite.content.rendered || '';
+    // Gibt es denselben Kurznamen doppelt, die längere (vollständigere) Seite behalten.
+    if (seiten[seite.slug] && seiten[seite.slug].html.length >= html.length) continue;
+    seiten[seite.slug] = { nummer: seite.id, kurzname: seite.slug, titel: strip(seite.title.rendered), elternNummer: seite.parent,
+      pfad: seite.link.replace('https://www.mvbnet.de', ''), geaendert: seite.modified, html };
+  }
+  if (liste.length < 100) break;
+}
+// Eltern-Kurznamen eintragen (für die Brotkrumen).
+const nachNummer = {};
+Object.values(seiten).forEach((seite) => { nachNummer[seite.nummer] = seite.kurzname; });
+Object.values(seiten).forEach((seite) => { seite.eltern = nachNummer[seite.elternNummer] || ''; delete seite.elternNummer; });
+
 await mkdir(join(ROOT, 'data'), { recursive: true });
+await writeFile(join(ROOT, 'data', 'seiten.json'), JSON.stringify({ erstellt: new Date().toISOString(), quelle: 'mvbnet.de', seiten: Object.values(seiten) }));
+console.log('Gesichert:', Object.keys(seiten).length, 'Seiten');
 await writeFile(join(ROOT, 'data', 'neuigkeiten.json'), JSON.stringify({ erstellt: new Date().toISOString(), quelle: 'mvbnet.de', meldungen: out, stellen: jobs }));
 console.log('Gesichert:', out.length, 'Meldungen,', jobs.length, 'Stellen');

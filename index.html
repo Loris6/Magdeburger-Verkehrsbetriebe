@@ -66,13 +66,13 @@
 	<header class="kopfbereich" id="kopfbereich">
 		<!-- Die weiße, abgerundete Leiste. Sie „schwebt“ mit Abstand zum Rand (style.css 4). -->
 		<div class="kopfbereich-leiste">
-			<!-- Logo: grüne Sprechblase, ein Link zur Startseite. alt="MVB Startseite" wird vorgelesen. -->
-			<a class="logo" href="index.html"><img class="logo-zeichen" src="assets/img/logo.svg" alt="MVB Startseite"></a>
+			<!-- Logo: das echte MVB-Logo, ein Link zur Startseite. Zwei Bilder: grün für den hellen, weiß für den dunklen Modus – CSS zeigt immer nur eines (Abschnitt 4). alt="MVB Startseite" wird vorgelesen. -->
+			<a class="logo" href="index.html"><img class="logo-zeichen logo-hell" src="assets/img/mvb-logo.png" alt="MVB Startseite"><img class="logo-zeichen logo-dunkel" src="assets/img/mvb-logo-weiss.png" alt=""></a>
 			<!-- Links in der Leiste (auf schmalen Bildschirmen ausgeblendet). data-bereich muss zum <body data-bereich="…"> der Zielseite passen – dann unterstreicht seite.js den Link. -->
 			<nav class="hauptnavigation" aria-label="Hauptmenü">
 				<a href="index.html" data-bereich="start">Startseite</a>
 				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
-				<a href="tickets.html" data-bereich="tickets">Abos &amp; Tickets</a>
+				<a href="tickets.html" data-bereich="tickets">Fahrpreise</a>
 				<a href="service.html" data-bereich="service">Service &amp; Kontakt</a>
 				<a href="konto.html" data-bereich="konto">MVB-Konto</a>
 				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
@@ -87,7 +87,7 @@
 			<nav class="menue-karte" id="menue" aria-label="Alle Seiten" hidden>
 				<a href="index.html" data-bereich="start"><span data-symbol="haus"></span>Startseite</a>
 				<a href="verbindungen.html" data-bereich="verbindungen"><span data-symbol="karte"></span>Verbindungen</a>
-				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Abos &amp; Tickets</a>
+				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Fahrpreise</a>
 				<a href="service.html" data-bereich="service"><span data-symbol="info"></span>Service &amp; Kontakt</a>
 				<a href="konto.html" data-bereich="konto"><span data-symbol="person"></span>MVB-Konto</a>
 				<a href="unternehmen.html" data-bereich="unternehmen"><span data-symbol="herz"></span>Unternehmen</a>
@@ -95,8 +95,7 @@
 				<a href="karriere.html" data-bereich="karriere"><span data-symbol="rakete"></span>Karriere</a>
 				<a href="neuigkeiten.html" data-bereich="neuigkeiten"><span data-symbol="zeitung"></span>Neuigkeiten</a>
 				<!-- <hr> = waagerechte Trennlinie. -->
-				<hr>
-				<a href="https://www.mvbnet.de/" target="_blank" rel="noopener"><span data-symbol="welt"></span>mvbnet.de</a>
+				<a href="zukunft.html" data-bereich="zukunft"><span data-symbol="stern"></span>Zukunftsprojekte</a>
 			</nav>
 			<!-- Darstellungs-Karte: klappt unter dem Barrierefreiheits-Knopf auf. Inhalt der Knöpfe setzt seite.js. -->
 			<div class="menue-karte" id="darstellung" hidden>
@@ -220,13 +219,21 @@
 						<li class="lade-kreisel"></li>
 					</ul>
 				</div>
-				<!-- <aside> = Nebeninhalt. -->
-				<aside class="hinweis-kasten">
-					<h2><span data-symbol="info"></span> Wichtige Hinweise</h2>
-					<ul id="hinweise">
-						<li class="lade-kreisel"></li>
-					</ul>
-				</aside>
+				<!-- Rechte Spalte: zwei Kästen untereinander. -->
+				<div class="spalten-stapel">
+					<!-- <aside> = Nebeninhalt. -->
+					<aside class="hinweis-kasten">
+						<h2><span data-symbol="info"></span> Wichtige Hinweise</h2>
+						<ul id="hinweise">
+							<li class="lade-kreisel"></li>
+						</ul>
+					</aside>
+					<!-- Pünktlichkeit im ganzen Netz in Prozent. bausteine.js (Abschnitt 5) füllt den Kasten. -->
+					<section class="puenktlichkeit-kasten">
+						<h2>Pünktlichkeit jetzt</h2>
+						<div id="puenktlichkeit"></div>
+					</section>
+				</div>
 			</section>
 
 			<!-- ===================== 7. MVB-NEWS ===================== -->
@@ -264,7 +271,7 @@
 					<ul>
 						<li><a href="stoerungen.html">Störungen</a></li>
 						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
-						<li><a href="tickets.html">Tickets</a></li>
+						<li><a href="tickets.html">Fahrpreise</a></li>
 					</ul>
 				</div>
 				<div>
@@ -272,6 +279,7 @@
 					<ul>
 						<li><a href="unternehmen.html">Unternehmen</a></li>
 						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="zukunft.html">Zukunftsprojekte</a></li>
 						<li><a href="service.html">Service und Kontakt</a></li>
 					</ul>
 				</div>
@@ -280,18 +288,19 @@
 					<ul>
 						<!-- tel: öffnet auf dem Handy die Telefon-App. -->
 						<li><a href="tel:+493915480">0391 548-0</a></li>
-						<!-- target="_blank" = in neuem Tab öffnen; rel="noopener" schützt dabei die eigene Seite. -->
-						<li><a href="https://www.mvbnet.de" target="_blank" rel="noopener">mvbnet.de</a></li>
+						<li><a href="tel:+498005481245">Kundenservice 0800 548 1245</a></li>
+						<li><a href="mailto:info@mvbnet.de">info@mvbnet.de</a></li>
 					</ul>
 				</div>
 			</div>
 			<!-- Untere Zeile: Hinweis und rechtliche Links. -->
 			<div class="fussbereich-unten">
 				<!-- &copy; ist das ©-Zeichen. -->
-				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG · Inhalte von mvbnet.de</p>
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG</p>
 				<nav aria-label="Rechtliches">
-					<a href="https://www.mvbnet.de/impressum/" target="_blank" rel="noopener">Impressum</a>
-					<a href="https://www.mvbnet.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+					<a href="seite.html?id=impressum">Impressum</a>
+					<a href="seite.html?id=datenschutzbestimmungen">Datenschutz</a>
+					<a href="seite.html?id=barrierefreiheitserklaerung">Barrierefreiheit</a>
 				</nav>
 			</div>
 		</div>

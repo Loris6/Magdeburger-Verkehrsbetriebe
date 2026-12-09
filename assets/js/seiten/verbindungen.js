@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
 	const wann = document.querySelector("#wann");
 	const zeitFeld = document.querySelector("#zeit-feld");
 	const ergebnisse = document.querySelector("#ergebnisse");
+	let letzteVerbindungen = [];                             // zuletzt gefundene Verbindungen (für „Fahrtverlauf“)
 
 	document.querySelector("#tauschen").addEventListener("click", function () {
 		const alterStart = start.wert();
@@ -110,6 +111,7 @@ document.addEventListener("DOMContentLoaded", function () {
 		// Schnellste Verbindung herausfinden (für das Schild „Schnellste“).
 		const kuerzesteDauer = Math.min(...verbindungen.map(function (verbindung) { return verbindung.minuten; }));
 
+		letzteVerbindungen = verbindungen;
 		ergebnisse.innerHTML = verbindungen.map(function (verbindung, nummer) {
 			const fahrten = verbindung.abschnitte.filter(function (abschnitt) { return abschnitt.art !== "fussweg"; });
 			const ersteFahrt = fahrten[0];
@@ -133,12 +135,19 @@ document.addEventListener("DOMContentLoaded", function () {
 					return '<span style="flex:' + (Math.max(1, abschnitt.minuten) / gesamt) + ";background:" + abschnittsFarbe(abschnitt) + '"></span>';
 				}).join("") + "</div></button>" +
 				// Details (erst versteckt)
-				'<div class="verbindung-details" hidden>' + zeitstrahl(verbindung) + "</div></article>";
+				'<div class="verbindung-details" hidden>' + zeitstrahl(verbindung, nummer) + "</div></article>";
 		}).join("");
 	}
 
 	// Klick auf einen Verbindungs-Kopf → Details auf- oder zuklappen.
+	// Klick auf „Fahrtverlauf“ in den Details → alle Halte dieser Fahrt zeigen.
 	ergebnisse.addEventListener("click", function (ereignis) {
+		const verlaufKnopf = ereignis.target.closest(".fahrtverlauf-knopf");
+		if (verlaufKnopf) {
+			const abschnitt = letzteVerbindungen[Number(verlaufKnopf.dataset.verbindung)].abschnitte[Number(verlaufKnopf.dataset.abschnitt)];
+			zeigeFahrtverlauf({ linie: abschnitt.linie, richtung: abschnitt.richtung || abschnitt.nach, fahrtId: abschnitt.fahrtId, fahrtQuelle: abschnitt.fahrtQuelle, abHaltestelle: abschnitt.von });
+			return;
+		}
 		const kopf = ereignis.target.closest(".verbindung-kopf");
 		if (!kopf) {
 			return;
@@ -152,7 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
 	/* -----------------------------------------------------------------
 	   4. ZEITSTRAHL: jeder Abschnitt mit Uhrzeit, farbiger Linie und Text
 	   ----------------------------------------------------------------- */
-	function zeitstrahl(verbindung) {
+	function zeitstrahl(verbindung, verbindungsNummer) {
 		let html = "";
 		verbindung.abschnitte.forEach(function (abschnitt, stelle) {
 			const letzter = stelle === verbindung.abschnitte.length - 1;
@@ -168,7 +177,10 @@ document.addEventListener("DOMContentLoaded", function () {
 					'<div class="zeitstrahl-linie"><span class="zeitstrahl-punkt"></span></div>' +
 					'<div class="zeitstrahl-text"><strong>' + sichererText(abschnitt.von) + "</strong>" + (abschnitt.gleis ? ' <span class="bahnsteig">Bstg. ' + sichererText(abschnitt.gleis) + "</span>" : "") +
 					'<div class="zeitstrahl-fahrt">' + abschnittsZeichen(abschnitt) + "<span>Richtung " + sichererText(abschnitt.richtung || abschnitt.nach) + '</span><span class="status-punkt ' + status.klasse + '">' + status.text + "</span></div>" +
-					'<span class="datum-zeile">' + abschnitt.zwischenhalte.length + " Zwischenhalte · " + Math.round(abschnitt.minuten) + " Min.</span></div></div>";
+					'<span class="datum-zeile">' + abschnitt.zwischenhalte.length + " Zwischenhalte · " + Math.round(abschnitt.minuten) + " Min.</span>" +
+					// Knopf „Fahrtverlauf“: zeigt alle Halte dieser Fahrt (nur wenn es eine Fahrt-Kennung gibt).
+					(abschnitt.fahrtId && abschnitt.linie ? '<button class="fahrtverlauf-knopf" type="button" data-verbindung="' + verbindungsNummer + '" data-abschnitt="' + stelle + '">' + symbol("route") + "Fahrtverlauf</button>" : "") +
+					"</div></div>";
 			}
 			// Nach dem letzten Abschnitt (oder vor einem Fußweg) die Ankunft zeigen.
 			if (letzter) {

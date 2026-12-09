@@ -83,8 +83,9 @@
 	--farbe-fussweg: #7A7A7E;                /* gepunktete Linie für Fußwege */
 
 	/* ---------- 6. Karte ---------- */
-	--farbe-gesperrt: #9AA19D;               /* ausgegrauter, gesperrter Abschnitt in der Störungskarte */
-	--farbe-sperr-kreuz: #D7261E;            /* rotes Kreuz an der Sperrung */
+	--farbe-sperr-kreuz: #D7261E;            /* rotes X: Haltestelle entfällt */
+	--farbe-haltestellen-schild: #FFD500;    /* gelbes Haltestellen-Schild („H“) */
+	--farbe-haltestellen-schild-rand: #00703A; /* grünes H und Rand des Schilds */
 }
 
 

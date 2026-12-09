@@ -108,9 +108,10 @@ document.addEventListener("DOMContentLoaded", function () {
 		};
 	}
 
-	// Beides starten (läuft gleichzeitig im Hintergrund).
+	// Alles starten (läuft gleichzeitig im Hintergrund).
 	zeigeNeuigkeiten();
 	zeigeStoerungen();
+	zeigePuenktlichkeit(document.querySelector("#puenktlichkeit"));
 
 
 	/* -----------------------------------------------------------------
@@ -120,5 +121,6 @@ document.addEventListener("DOMContentLoaded", function () {
 		neuigkeitenSpeicher = null;   // Speicher leeren, damit neu geladen wird
 		zeigeNeuigkeiten();
 		zeigeStoerungen();
+		zeigePuenktlichkeit(document.querySelector("#puenktlichkeit"));
 	}, EINSTELLUNGEN.aktualisierungAlleMillisekunden);
 });

@@ -13,6 +13,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 	// Nicht gefunden?
 	if (!meldung) {
+		// Vielleicht ist es keine Meldung, sondern eine Seite (z. B. aus einem Link im Text).
+		if (kurzname && await ladeSeite(kurzname)) {
+			location.replace("seite.html?id=" + encodeURIComponent(kurzname));
+			return;
+		}
 		bereich.innerHTML = '<p class="leer-hinweis">Diese Meldung gibt es nicht (mehr). <a href="neuigkeiten.html">Alle Meldungen</a></p>';
 		return;
 	}
@@ -25,13 +30,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 	bereich.innerHTML =
 		'<p class="datum-zeile">' + datumLang(meldung.datum) + "</p>" +
-		'<h1 style="margin:8px 0 16px">' + sichererText(meldung.titel) + "</h1>" +
+		'<h1 class="artikel-titel">' + sichererText(meldung.titel) + "</h1>" +
 		(meldung.linien.length ? "<p>" + linienGruppen(meldung.linien) + " " + schilderHtml(meldung.schilder) + "</p>" : "") +
 		// Baustelle: Platz für die Karte. Sonst: Beitragsbild.
-		(baustelle ? '<div class="stoerungskarte-bereich"></div>' : (meldung.bild ? '<img src="' + sichererText(meldung.bild) + '" alt="" style="border-radius:12px;margin:16px 0 24px">' : "")) +
+		(baustelle ? '<div class="stoerungskarte-bereich"></div>' : (meldung.bild ? '<img class="artikel-bild" src="' + sichererText(meldung.bild) + '" alt="">' : "")) +
 		'<div class="uebernommener-text">' + bereinigtesHtml(meldung.html) + "</div>" +
-		'<p style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">' +
-		'<a class="knopf knopf-umrandet" href="' + sichererText(meldung.link) + '" target="_blank" rel="noopener">' + symbol("nachAussen") + "Originalmeldung auf mvbnet.de</a>" +
+		'<p class="artikel-ende">' +
 		'<a class="knopf" href="neuigkeiten.html">' + symbol("pfeilLinks") + "Alle Meldungen</a></p>";
 
 	if (baustelle) {

@@ -27,11 +27,11 @@
 	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
 	<header class="kopfbereich" id="kopfbereich">
 		<div class="kopfbereich-leiste">
-			<a class="logo" href="index.html"><img class="logo-zeichen" src="assets/img/logo.svg" alt="MVB Startseite"></a>
+			<a class="logo" href="index.html"><img class="logo-zeichen logo-hell" src="assets/img/mvb-logo.png" alt="MVB Startseite"><img class="logo-zeichen logo-dunkel" src="assets/img/mvb-logo-weiss.png" alt=""></a>
 			<nav class="hauptnavigation" aria-label="Hauptmenü">
 				<a href="index.html" data-bereich="start">Startseite</a>
 				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
-				<a href="tickets.html" data-bereich="tickets">Abos &amp; Tickets</a>
+				<a href="tickets.html" data-bereich="tickets">Fahrpreise</a>
 				<a href="service.html" data-bereich="service">Service &amp; Kontakt</a>
 				<a href="konto.html" data-bereich="konto">MVB-Konto</a>
 				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
@@ -44,15 +44,14 @@
 			<nav class="menue-karte" id="menue" aria-label="Alle Seiten" hidden>
 				<a href="index.html" data-bereich="start"><span data-symbol="haus"></span>Startseite</a>
 				<a href="verbindungen.html" data-bereich="verbindungen"><span data-symbol="karte"></span>Verbindungen</a>
-				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Abos &amp; Tickets</a>
+				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Fahrpreise</a>
 				<a href="service.html" data-bereich="service"><span data-symbol="info"></span>Service &amp; Kontakt</a>
 				<a href="konto.html" data-bereich="konto"><span data-symbol="person"></span>MVB-Konto</a>
 				<a href="unternehmen.html" data-bereich="unternehmen"><span data-symbol="herz"></span>Unternehmen</a>
 				<a href="linien.html" data-bereich="linien"><span data-symbol="ebenen"></span>Netz &amp; Linien</a>
 				<a href="karriere.html" data-bereich="karriere"><span data-symbol="rakete"></span>Karriere</a>
 				<a href="neuigkeiten.html" data-bereich="neuigkeiten"><span data-symbol="zeitung"></span>Neuigkeiten</a>
-				<hr>
-				<a href="https://www.mvbnet.de/" target="_blank" rel="noopener"><span data-symbol="welt"></span>mvbnet.de</a>
+				<a href="zukunft.html" data-bereich="zukunft"><span data-symbol="stern"></span>Zukunftsprojekte</a>
 			</nav>
 			<div class="menue-karte" id="darstellung" hidden>
 				<button id="farbschema-knopf" type="button">Dunkler Modus</button>
@@ -102,14 +101,6 @@
 				</div>
 			</div>
 
-			<!-- Legende der Echtzeit-Farben (wie in der Muvit-App). Die Farben kommen aus variables.css. -->
-			<div class="status-legende">
-				<span class="status-punkt status-puenktlich">Pünktlich</span>
-				<span class="status-punkt status-frueher">Früher</span>
-				<span class="status-punkt status-leicht-verspaetet">Leicht verspätet (1–4 Min.)</span>
-				<span class="status-punkt status-verspaetet">Verspätet (ab 5 Min.) / fällt aus</span>
-				<span class="status-punkt status-planmaessig">Planmäßig (ohne Echtzeit)</span>
-			</div>
 
 			<!-- Die Abfahrtstafel (abfahrten.js füllt sie). aria-live: Bildschirmleser melden Änderungen. -->
 			<section id="abfahrtstafel" aria-live="polite">
@@ -137,7 +128,7 @@
 					<ul>
 						<li><a href="stoerungen.html">Störungen</a></li>
 						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
-						<li><a href="tickets.html">Tickets</a></li>
+						<li><a href="tickets.html">Fahrpreise</a></li>
 					</ul>
 				</div>
 				<div>
@@ -145,6 +136,7 @@
 					<ul>
 						<li><a href="unternehmen.html">Unternehmen</a></li>
 						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="zukunft.html">Zukunftsprojekte</a></li>
 						<li><a href="service.html">Service und Kontakt</a></li>
 					</ul>
 				</div>
@@ -152,15 +144,17 @@
 					<h3>Kontakt</h3>
 					<ul>
 						<li><a href="tel:+493915480">0391 548-0</a></li>
-						<li><a href="https://www.mvbnet.de" target="_blank" rel="noopener">mvbnet.de</a></li>
+						<li><a href="tel:+498005481245">Kundenservice 0800 548 1245</a></li>
+						<li><a href="mailto:info@mvbnet.de">info@mvbnet.de</a></li>
 					</ul>
 				</div>
 			</div>
 			<div class="fussbereich-unten">
-				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG · Inhalte von mvbnet.de</p>
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG</p>
 				<nav aria-label="Rechtliches">
-					<a href="https://www.mvbnet.de/impressum/" target="_blank" rel="noopener">Impressum</a>
-					<a href="https://www.mvbnet.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+					<a href="seite.html?id=impressum">Impressum</a>
+					<a href="seite.html?id=datenschutzbestimmungen">Datenschutz</a>
+					<a href="seite.html?id=barrierefreiheitserklaerung">Barrierefreiheit</a>
 				</nav>
 			</div>
 		</div>

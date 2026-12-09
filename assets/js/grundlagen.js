@@ -74,32 +74,208 @@ function textAusHtml(html) {
 	return (dokument.body.textContent || "").replace(/\s+/g, " ").trim();
 }
 
-// Nimmt HTML von mvbnet.de und entfernt alles Gefährliche (Skripte, Formulare, Klick-Befehle).
+// Seiten der MVB, die es auf DIESER Webseite als eigene Seite gibt.
+// Links im übernommenen Text werden dorthin umgeleitet (Kurzname → Adresse).
+const EIGENE_SEITEN = {
+	"": "index.html",
+	"fahrkarten": "tickets.html",
+	"fahrpreise": "tickets.html",
+	"verkaufsstellen": "tickets.html#verkaufsstellen",
+	"aktuelles": "neuigkeiten.html",
+	"category": "neuigkeiten.html",
+	"baustellen": "stoerungen.html",
+	"verkehrsmeldungen": "stoerungen.html",
+	"fahrplanauskunft": "verbindungen.html",
+	"netz_fahrplaene": "linien.html",
+	"fahrinfo": "linien.html",
+	"karriere": "karriere.html",
+	"stellenangebote": "karriere.html",
+	"ausbildung": "karriere.html",
+	"onlinebewerbung": "bewerbung.html",
+	"unternehmen": "unternehmen.html",
+	"service": "service.html",
+	"datenschutz": "seite.html?id=datenschutzbestimmungen"
+};
+
+// Macht aus einer Adresse von mvbnet.de eine Adresse auf dieser Webseite.
+// Ergebnis: die neue Adresse – oder null, wenn der Link ganz wegfallen soll.
+function interneAdresse(adresse) {
+	// Sprungmarken (#abschnitt), E-Mail und Telefon bleiben, wie sie sind.
+	if (!adresse || /^(#|mailto:|tel:)/i.test(adresse)) {
+		return adresse;
+	}
+	let ziel;
+	try {
+		// new URL zerlegt die Adresse in Teile (Rechner, Pfad, …). Relative Pfade gehören zu mvbnet.de.
+		ziel = new URL(adresse, "https://www.mvbnet.de/");
+	} catch (fehler) {
+		return null;
+	}
+	// Fremde Seiten (z. B. marego.de) bleiben unverändert.
+	if (!/(^|\.)mvbnet\.de$/i.test(ziel.hostname)) {
+		return ziel.href;
+	}
+	// Dateien (PDF, Bilder, Videos) liegen nur dort – sie bleiben erreichbar.
+	if (/\/(files|wp-content)\//.test(ziel.pathname) || /\.(pdf|jpe?g|png|gif|webp|mp4|docx?|xlsx?|zip)$/i.test(ziel.pathname)) {
+		return ziel.href;
+	}
+	// Andere Teile von mvbnet.de (z. B. abo.mvbnet.de) haben hier keine Entsprechung → kein Link.
+	if (!/^(www\.)?mvbnet\.de$/i.test(ziel.hostname)) {
+		return null;
+	}
+	// Letztes Stück des Pfads = Kurzname, z. B. „/service/fundsachen/“ → „fundsachen“.
+	const teile = ziel.pathname.split("/").filter(Boolean);
+	const kurzname = teile.length ? teile[teile.length - 1] : "";
+	// Kategorien und Seitenzahlen (z. B. /page/2/) führen zu den Neuigkeiten.
+	if (teile[0] === "category" || teile[0] === "tag" || /^\d+$/.test(kurzname)) {
+		return "neuigkeiten.html";
+	}
+	if (kurzname in EIGENE_SEITEN) {
+		return EIGENE_SEITEN[kurzname];
+	}
+	// Alles andere zeigt seite.html an (Seiten UND einzelne Meldungen).
+	return "seite.html?id=" + encodeURIComponent(kurzname);
+}
+
+// Nimmt HTML von mvbnet.de und macht daraus sauberen Text in unserem Design:
+// nichts Gefährliches (Skripte, Formulare), keine eingebetteten Fremd-Inhalte,
+// keine WordPress-Bausteine – nur Überschriften, Absätze, Listen, Tabellen, Bilder.
 function bereinigtesHtml(html) {
 	// HTML einlesen, ohne es anzuzeigen.
 	const dokument = new DOMParser().parseFromString(String(html || ""), "text/html");
-	// Diese Elemente werfen wir komplett raus, weil sie Code ausführen oder stören könnten.
-	dokument.querySelectorAll("script, style, iframe, object, embed, form, input, button, link, meta").forEach(function (element) {
+	const inhalt = dokument.body;
+	// Hier merken wir uns, welche Elemente eine Klasse aus UNSEREM Design bekommen.
+	const neueKlassen = new Map();
+
+	// a) YouTube-Videos: statt eingebettetem Player ein schlichter Knopf.
+	inhalt.querySelectorAll(".wptk-youtube").forEach(function (video) {
+		const link = video.querySelector("a[href*='youtu']");
+		const ersatz = dokument.createElement("p");
+		if (link) {
+			const knopf = dokument.createElement("a");
+			knopf.href = link.getAttribute("href");
+			knopf.textContent = "Video ansehen";
+			neueKlassen.set(knopf, "knopf knopf-umrandet");
+			ersatz.appendChild(knopf);
+		}
+		(video.closest(".videofit") || video).replaceWith(ersatz);
+	});
+
+	// b) Aufklapp-Elemente (WordPress „Accordion“) → <details>, das kann der Browser von selbst.
+	inhalt.querySelectorAll(".panel").forEach(function (panel) {
+		const kopf = panel.querySelector(".panel-heading");
+		const koerper = panel.querySelector(".panel-body");
+		if (!kopf || !koerper) {
+			return;
+		}
+		const details = dokument.createElement("details");
+		const titel = dokument.createElement("summary");
+		titel.textContent = kopf.textContent.replace(/\s+/g, " ").trim();
+		const text = dokument.createElement("div");
+		text.innerHTML = koerper.innerHTML;
+		details.append(titel, text);
+		panel.replaceWith(details);
+	});
+
+	// c) Reiter (Tabs) → alle Inhalte nacheinander, jeder mit seiner Überschrift.
+	inhalt.querySelectorAll(".nav-tabs").forEach(function (reiterLeiste) {
+		reiterLeiste.querySelectorAll("a[href^='#']").forEach(function (reiter) {
+			const bereich = inhalt.querySelector("[id='" + reiter.getAttribute("href").slice(1) + "']");
+			if (bereich) {
+				const ueberschrift = dokument.createElement("h2");
+				ueberschrift.textContent = reiter.textContent.trim();
+				bereich.prepend(ueberschrift);
+			}
+		});
+		reiterLeiste.remove();
+	});
+
+	// d) Bilder-Karussells und Galerien → ein ruhiges Bilder-Raster.
+	inhalt.querySelectorAll(".gallery, .kt-slickslider, .slick-slider").forEach(function (galerie) {
+		if (!galerie.isConnected) {
+			return;   // steckte in einer Galerie, die schon ersetzt wurde
+		}
+		const raster = dokument.createElement("div");
+		neueKlassen.set(raster, "bilder-raster");
+		galerie.querySelectorAll("img").forEach(function (bild) {
+			const neu = dokument.createElement("img");
+			neu.src = bild.getAttribute("data-src") || bild.getAttribute("src") || "";
+			neu.alt = bild.getAttribute("alt") || "";
+			raster.appendChild(neu);
+		});
+		galerie.replaceWith(raster);
+	});
+
+	// e) Knöpfe von WordPress → unsere Knöpfe. Tabellen → unsere Tabelle.
+	inhalt.querySelectorAll(".kad-btn, .btn-shortcode, .wp-block-button__link").forEach(function (knopf) {
+		neueKlassen.set(knopf, "knopf knopf-umrandet");
+	});
+	inhalt.querySelectorAll("table").forEach(function (tabelle) {
+		neueKlassen.set(tabelle, "tabelle");
+	});
+
+	// f) Alles entfernen, was Code ausführt, eingebettet ist oder nur Platz füllt.
+	inhalt.querySelectorAll("script, style, iframe, object, embed, video, audio, form, input, button, select, textarea, label, link, meta, noscript, svg, " +
+		".kad-spacer, .hrule, .wpcf7, .screen-reader-response, .hp-message, i[class*='icon']").forEach(function (element) {
 		element.remove();
 	});
-	// Jedes übrig gebliebene Element ansehen …
-	dokument.querySelectorAll("*").forEach(function (element) {
-		// … und jedes seiner Attribute prüfen (Array.from macht aus der Liste ein normales Feld).
+
+	// g) Jedes Element aufräumen.
+	inhalt.querySelectorAll("*").forEach(function (element) {
+		// Nur diese Attribute dürfen bleiben – alles andere (style, class, onclick …) fliegt raus.
 		Array.from(element.attributes).forEach(function (attribut) {
-			const name = attribut.name.toLowerCase();
-			// on…-Attribute (z. B. onclick) führen Code aus; style/class passen nicht zu unserem Design.
-			if (name.startsWith("on") || name === "style" || name === "class" || name === "id" || name === "width" || name === "height" || name === "srcset" || name === "sizes") {
+			if (!["href", "src", "alt", "colspan", "rowspan"].includes(attribut.name.toLowerCase())) {
 				element.removeAttribute(attribut.name);
 			}
 		});
-		// Links sollen in einem neuen Tab öffnen, weil sie zu mvbnet.de führen.
+		if (neueKlassen.has(element)) {
+			element.className = neueKlassen.get(element);
+		}
+		// Links: mvbnet.de → eigene Seite. Fremde Seiten öffnen in einem neuen Tab.
 		if (element.tagName === "A") {
-			element.setAttribute("target", "_blank");
-			element.setAttribute("rel", "noopener");
+			const ziel = interneAdresse(element.getAttribute("href"));
+			if (ziel === null) {
+				element.replaceWith(...element.childNodes);   // Link weg, Text bleibt
+				return;
+			}
+			element.setAttribute("href", ziel);
+			if (/^https?:/i.test(ziel)) {
+				element.setAttribute("target", "_blank");
+				element.setAttribute("rel", "noopener");
+			}
+		}
+		// Bilder erst laden, wenn man hinscrollt.
+		if (element.tagName === "IMG") {
+			element.setAttribute("loading", "lazy");
 		}
 	});
-	// WordPress-Reste wie „[/kt_box]“ entfernen und das saubere HTML zurückgeben.
-	return dokument.body.innerHTML.replace(/\[\/?[a-z_]+[^\]]*\]\s*(-->)?/gi, "");
+
+	// h) Eine Seite hat nur EINE Hauptüberschrift (unsere) → h1 im Text wird zu h2.
+	inhalt.querySelectorAll("h1").forEach(function (ueberschrift) {
+		const neu = dokument.createElement("h2");
+		neu.innerHTML = ueberschrift.innerHTML;
+		ueberschrift.replaceWith(neu);
+	});
+
+	// i) HTML-Kommentare entfernen, danach WordPress-Kürzel wie „[icon …]“ oder „[/kt_box]“
+	//    und lose Reste wie „-->“ aus dem Text löschen.
+	const kommentare = dokument.createTreeWalker(inhalt, NodeFilter.SHOW_COMMENT);
+	const gefundeneKommentare = [];
+	while (kommentare.nextNode()) {
+		gefundeneKommentare.push(kommentare.currentNode);
+	}
+	gefundeneKommentare.forEach(function (kommentar) {
+		kommentar.remove();
+	});
+	inhalt.innerHTML = inhalt.innerHTML.replace(/\[\/?[a-z_]+[^\]]*\]/gi, "").replace(/--&gt;|-->/g, "");
+
+	// j) Leere Elemente entfernen (von hinten nach vorne, damit leere Hüllen auch verschwinden).
+	Array.from(inhalt.querySelectorAll("p, div, span, strong, em, b, h2, h3, h4, h5, h6, li, ul, figure")).reverse().forEach(function (element) {
+		if (!element.textContent.trim() && !element.querySelector("img, table")) {
+			element.remove();
+		}
+	});
+	return inhalt.innerHTML;
 }
 
 
@@ -272,7 +448,9 @@ function zeigeKurzhinweis(text) {
 const SYMBOL_PFADE = {
 	pfeil: "M4 12h15M13 6l6 6-6 6",
 	pfeilLinks: "M20 12H5M11 6l-6 6 6 6",
-	nachAussen: "M7 17L17 7M8 7h9v9",
+	abspielen: "M8 5v14l11-7z",
+	rollstuhl: "M10 4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 7v6h6l3 6M10 10h5M8 10.2A5.5 5.5 0 1 0 15.3 17",
+	haltestelle: "M12 2a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zM10 4.5v5M14 4.5v5M10 7h4M12 12v10M9 22h6",
 	suche: "M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM16 16l5 5",
 	menue: "M4 7h16M4 12h16M4 17h16",
 	schliessen: "M6 6l12 12M18 6L6 18",

@@ -13,6 +13,7 @@
      2. Haltestellen suchen
      3. Schnellsten Weg berechnen (Routenberechnung)
      4. Kartenverlauf eines Fahrtabschnitts
+     5. Barrierefreiheit der Haltestellen (Rollstuhl-Zeichen)
    ===================================================================== */
 
 
@@ -48,7 +49,8 @@ async function ladeLiniennetz() {
 				});
 			});
 			liniennetz = daten;
-			return daten;
+			// Barrierefreiheit gleich mitladen (Abschnitt 5) – kleine Datei, geht schnell.
+			return ladeBarrierefreiheit().then(function () { return daten; });
 		});
 	}
 	return liniennetzWirdGeladen;
@@ -347,4 +349,107 @@ function verlaufEinesAbschnitts(abschnitt) {
 		punkte.push(...verlaufZwischen(linie.kennung, teilstueck.variantenNummer, vonId, nachId));
 	});
 	return punkte;
+}
+
+
+/* ---------------------------------------------------------------------
+   5. BARRIEREFREIHEIT DER HALTESTELLEN
+   Quelle: OpenStreetMap. Dort ist an vielen Bahnsteigen eingetragen,
+   ob man mit dem Rollstuhl einsteigen kann (wheelchair=yes/no).
+   tools/build-barrierefreiheit.mjs berechnet daraus jede Woche
+   data/barrierefreiheit.json. Fehlt die Datei, fragt die Webseite
+   OpenStreetMap selbst (Overpass) und merkt sich das Ergebnis 7 Tage.
+
+   Ergebnis je Haltestellen-Name:
+     "beide" → Bahn UND Bus barrierefrei  → schwarzes Zeichen
+     "bahn"  → nur die Straßenbahn         → rotes Zeichen
+     "bus"   → nur der Bus                 → lila Zeichen
+     "keine" → nicht barrierefrei          → kein Zeichen
+   --------------------------------------------------------------------- */
+let barrierefreiheit = {};   // Suchform des Namens → "beide" | "bahn" | "bus" | "keine"
+
+// Abfrage an OpenStreetMap: alle Bahnsteige und Bushaltestellen in Magdeburg.
+const OVERPASS_ABFRAGE = '[out:json][timeout:60];(node["public_transport"="platform"](52.03,11.48,52.23,11.79);node["highway"="bus_stop"](52.03,11.48,52.23,11.79);node["railway"="tram_stop"](52.03,11.48,52.23,11.79);way["public_transport"="platform"](52.03,11.48,52.23,11.79););out center tags;';
+
+async function ladeBarrierefreiheit() {
+	// 1) Die vorbereitete Datei.
+	const datei = await ladeJson("data/barrierefreiheit.json", 8000).catch(function () { return null; });
+	if (datei && datei.haltestellen && Object.keys(datei.haltestellen).length) {
+		barrierefreiheit = datei.haltestellen;
+		return;
+	}
+	// 2) Im Browser gemerkt (höchstens 7 Tage alt)?
+	const gemerkt = lade("barrierefreiheit", null);
+	if (gemerkt && Date.now() - gemerkt.zeitpunkt < 7 * 24 * 60 * 60 * 1000) {
+		barrierefreiheit = gemerkt.haltestellen;
+		return;
+	}
+	// 3) Selbst bei OpenStreetMap nachfragen – im Hintergrund, die Seite wartet nicht darauf.
+	ladeJson("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(OVERPASS_ABFRAGE), 60000)
+		.then(function (antwort) {
+			barrierefreiheit = berechneBarrierefreiheit(liniennetz, antwort.elements || []);
+			speichere("barrierefreiheit", { zeitpunkt: Date.now(), haltestellen: barrierefreiheit });
+			// Seiten, die schon gezeichnet haben, können jetzt neu zeichnen.
+			document.dispatchEvent(new CustomEvent("barrierefreiheit-geladen"));
+		})
+		.catch(function () {
+			// OpenStreetMap nicht erreichbar → eben keine Zeichen.
+		});
+}
+
+// Aus den Bahnsteigen von OpenStreetMap die Stufe je Haltestelle berechnen.
+// (Dieselbe Rechnung steht in tools/build-barrierefreiheit.mjs.)
+function berechneBarrierefreiheit(netz, bahnsteige) {
+	// Jeden Bahnsteig vereinfachen: Ort, Verkehrsmittel, Rollstuhl ja/nein.
+	const punkte = bahnsteige.map(function (element) {
+		const merkmale = element.tags || {};
+		const breite = element.lat || (element.center && element.center.lat);
+		const laenge = element.lon || (element.center && element.center.lon);
+		const bahn = merkmale.tram === "yes" || merkmale.railway === "tram_stop" || merkmale.railway === "platform";
+		const bus = merkmale.bus === "yes" || merkmale.highway === "bus_stop";
+		return { breite: breite, laenge: laenge, bahn: bahn || !bus, bus: bus || !bahn, rollstuhl: merkmale.wheelchair || "" };
+	}).filter(function (punkt) { return punkt.breite && punkt.rollstuhl; });
+
+	// Alle Haltestellen mit gleichem Namen zusammenfassen (mehrere Bahnsteige).
+	const gruppen = {};
+	Object.entries(netz.haltestellen).forEach(function ([id, daten]) {
+		const schluessel = suchform(grundname(daten.name));
+		gruppen[schluessel] = gruppen[schluessel] || { orte: [], bahn: false, bus: false };
+		gruppen[schluessel].orte.push(daten);
+		(netz.linienAnHaltestelle[id] || []).forEach(function (linie) {
+			gruppen[schluessel][linie.verkehrsmittel === "strassenbahn" ? "bahn" : "bus"] = true;
+		});
+	});
+
+	const ergebnis = {};
+	Object.entries(gruppen).forEach(function ([schluessel, gruppe]) {
+		// Bahnsteige im Umkreis von 80 m um einen der Orte.
+		const nah = punkte.filter(function (punkt) {
+			return gruppe.orte.some(function (ort) { return entfernungInMetern(ort.breitengrad, ort.laengengrad, punkt.breite, punkt.laenge) < 80; });
+		});
+		// Ein Verkehrsmittel ist barrierefrei, wenn mehr Bahnsteige „yes“ als „no“/„limited“ haben.
+		function barrierefreiFuer(art) {
+			const passende = nah.filter(function (punkt) { return punkt[art]; });
+			const ja = passende.filter(function (punkt) { return punkt.rollstuhl === "yes"; }).length;
+			return ja > 0 && ja >= passende.length - ja;
+		}
+		const bahn = gruppe.bahn && barrierefreiFuer("bahn");
+		const bus = gruppe.bus && barrierefreiFuer("bus");
+		ergebnis[schluessel] = bahn && bus ? "beide" : bahn ? "bahn" : bus ? "bus" : "keine";
+	});
+	return ergebnis;
+}
+
+// Das Rollstuhl-Zeichen für eine Haltestelle als HTML (oder "" bei „keine“ oder unbekannt).
+function barrierefreiheitsZeichen(name) {
+	const stufe = barrierefreiheit[suchform(grundname(name))];
+	const texte = {
+		beide: "Barrierefrei für Straßenbahn und Bus",
+		bahn: "Barrierefrei nur für die Straßenbahn",
+		bus: "Barrierefrei nur für den Bus"
+	};
+	if (!texte[stufe]) {
+		return "";
+	}
+	return '<span class="barrierefrei-zeichen barrierefrei-' + stufe + '" title="' + texte[stufe] + '" aria-label="' + texte[stufe] + '">' + symbol("rollstuhl") + "</span>";
 }

@@ -32,7 +32,9 @@
      19. Fenster (Dialog) und Kurzhinweis
      20. Fußbereich
      21. Hilfe-Knopf
-     22. Anpassungen für Tablets und Handys
+     22. Übernommene Seiten (Meldung, Seite, Zukunftsprojekte)
+     23. Fahrpreise und Verkaufsstellen
+     24. Anpassungen für Tablets und Handys
    ===================================================================== */
 
 
@@ -58,7 +60,7 @@
 
 /* Eigene Variable für den Abstand der schwebenden Kopfleiste vom oberen Rand.
    (Steht hier und nicht in variables.css, weil es keine Farbe ist.)
-   In Abschnitt 22 wird sie für Tablets und Handys kleiner. */
+   In Abschnitt 24 wird sie für Tablets und Handys kleiner. */
 :root {
 	--kopfbereich-abstand-oben: 32px;
 }
@@ -111,6 +113,12 @@ p {
 
 a {
 	color: var(--farbe-link);        /* Linkfarbe aus variables.css. */
+	text-decoration: none;           /* Keine Unterstriche – Links erkennt man an der grünen Farbe. */
+	transition: color 0.15s ease;    /* Farbe weich wechseln. */
+}
+
+a:hover {
+	color: var(--farbe-mvb-gruen);   /* Beim Überfahren etwas kräftiger. */
 }
 
 img {
@@ -234,12 +242,11 @@ html {
 }
 
 .brotkrumen a {
-	color: var(--farbe-text-grau);   /* Links in derselben grauen Farbe. */
-	text-decoration: none;           /* Ohne Unterstrich … */
+	color: var(--farbe-text-grau);   /* Links in derselben grauen Farbe … */
 }
 
 .brotkrumen a:hover {
-	text-decoration: underline;      /* … aber mit Unterstrich, wenn die Maus darüber ist. */
+	color: var(--farbe-text);        /* … beim Überfahren dunkler. */
 }
 
 /* Zwei Spalten nebeneinander (z. B. Störungen links, Netz rechts). */
@@ -312,6 +319,12 @@ html {
 	background: var(--farbe-hintergrund); /* Farbe des Seitenhintergrunds. */
 }
 
+/* Auf der Startseite beginnt das große Bild ganz oben am Fensterrand –
+   dort soll kein Streifen in Hintergrundfarbe darüber liegen. */
+body[data-bereich="start"] .kopfbereich::before {
+	display: none;                   /* Streifen ausblenden. */
+}
+
 /* Beim Herunterscrollen setzt seite.js die Klasse „versteckt“: Leiste fährt nach oben weg. */
 .kopfbereich.versteckt {
 	transform: translateY(-130%);    /* 130 % der eigenen Höhe nach oben schieben = ganz aus dem Bild. */
@@ -343,7 +356,7 @@ html {
 
 .logo-zeichen {
 	width: auto;                     /* Breite ergibt sich aus der Höhe (Seitenverhältnis bleibt). */
-	height: 54px;                    /* Höhe des Logos. */
+	height: 44px;                    /* Höhe des Logos. */
 	transform: scale(0.97);          /* Etwas kleiner … */
 	transition: transform 0.1s ease; /* (weich) */
 }
@@ -352,7 +365,20 @@ html {
 	transform: scale(1);             /* … und beim Überfahren auf volle Größe – wirkt lebendig. */
 }
 
-/* Die Links in der Leiste (nur auf großen Bildschirmen, siehe Abschnitt 22) */
+/* Zwei Logos im HTML: grün (hell) und weiß (dunkel). Immer nur eines ist sichtbar. */
+.logo-dunkel {
+	display: none;                   /* Im hellen Modus: weißes Logo verstecken. */
+}
+
+[data-farbschema="dunkel"] .logo-hell {
+	display: none;                   /* Im dunklen Modus: grünes Logo verstecken … */
+}
+
+[data-farbschema="dunkel"] .logo-dunkel {
+	display: block;                  /* … und das weiße zeigen. */
+}
+
+/* Die Links in der Leiste (nur auf großen Bildschirmen, siehe Abschnitt 24) */
 .hauptnavigation {
 	display: flex;                   /* Links nebeneinander. */
 	gap: 12px;                       /* Abstand zwischen den Links. */
@@ -384,11 +410,11 @@ html {
 	background: var(--farbe-hintergrund-grau); /* Grau beim Überfahren. */
 }
 
-/* Der Link der aktuellen Seite: unterstrichen (aria-current setzt seite.js). */
+/* Der Link der aktuellen Seite: grün hinterlegt (aria-current setzt seite.js). */
 .hauptnavigation a[aria-current="page"],
 .menue-karte a[aria-current="page"] {
-	text-decoration: underline;      /* Unterstrich zeigt: hier bist du. */
-	text-underline-offset: 4px;      /* Strich etwas unter der Schrift. */
+	background: var(--farbe-mvb-gruen-hell); /* Hellgrüner Hintergrund zeigt: hier bist du. */
+	color: var(--farbe-link);        /* Grüne Schrift. */
 }
 
 /* Rechte Knöpfe: Darstellung, Suche, Menü */
@@ -1142,41 +1168,6 @@ textarea.feld-eingabe {
 	margin-top: 4px;                 /* Abstand zum Titel */
 }
 
-/* Legende der Störungskarte */
-.karten-legende {
-	display: flex;                   /* Einträge nebeneinander */
-	flex-wrap: wrap;                 /* umbrechen */
-	gap: 8px 20px;                   /* Abstand */
-	margin: 16px 0 8px;              /* Abstand oben/unten */
-	font-size: 14px;                 /* klein */
-}
-
-.karten-legende span {
-	display: inline-flex;            /* Farbfeld und Text nebeneinander */
-	align-items: center;             /* senkrecht mittig */
-	gap: 8px;                        /* Abstand */
-}
-
-.legende-gesperrt {
-	width: 28px;                     /* Länge des Musters */
-	height: 6px;                     /* Dicke */
-	background: repeating-linear-gradient(90deg, var(--farbe-gesperrt) 0 6px, transparent 6px 10px); /* gestrichelt: 6px Farbe, 4px Lücke */
-}
-
-.legende-kreuz {
-	width: 18px;                     /* Größe */
-	height: 18px;                    /* (siehe oben) */
-	border-radius: 50%;              /* Kreis */
-	background: var(--farbe-sperr-kreuz); /* rot */
-}
-
-.legende-umleitung {
-	width: 28px;                     /* Länge */
-	height: 6px;                     /* Dicke */
-	border-radius: 3px;              /* runde Enden */
-	background: var(--farbe-legende, var(--farbe-mvb-gruen)); /* Farbe setzt das JavaScript passend zur Linie (sonst grün). */
-}
-
 /* Der Kartenbereich in einer Störungsmeldung */
 .stoerungskarte {
 	height: 380px;                   /* feste Höhe – eine Karte braucht eine Höhe */
@@ -1186,10 +1177,91 @@ textarea.feld-eingabe {
 	margin-bottom: 20px;             /* Abstand zum Text */
 }
 
-/* Text, der von mvbnet.de übernommen wurde */
+/* Text, der von mvbnet.de übernommen wurde (aufgeräumt von bereinigtesHtml) */
 .uebernommener-text p,
-.uebernommener-text ul {
+.uebernommener-text ul,
+.uebernommener-text ol {
 	margin: 0 0 14px;                /* Abstand unter Absätzen und Listen */
+}
+
+.uebernommener-text a {
+	font-weight: 500;                /* Links etwas kräftiger statt unterstrichen */
+}
+
+/* WordPress-Knöpfe, die bereinigtesHtml in unsere Knöpfe verwandelt hat */
+.uebernommener-text .knopf {
+	margin: 4px 0 14px;              /* etwas Luft drumherum */
+}
+
+/* Aufklapp-Elemente (<details>): Titel-Zeile mit Pfeil, Inhalt darunter */
+.uebernommener-text details {
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie zwischen den Einträgen */
+}
+
+.uebernommener-text summary {
+	display: flex;                   /* Text und Pfeil nebeneinander */
+	justify-content: space-between;  /* Pfeil ganz rechts */
+	align-items: center;             /* senkrecht mittig */
+	padding: 16px 4px;               /* Innenabstand */
+	font-weight: 700;                /* fett */
+	cursor: pointer;                 /* Hand-Zeiger: anklickbar */
+	list-style: none;                /* Das Dreieck des Browsers ausblenden … */
+}
+
+.uebernommener-text summary::-webkit-details-marker {
+	display: none;                   /* … auch in Safari. */
+}
+
+.uebernommener-text summary::after {
+	content: "+";                    /* … und stattdessen ein Plus … */
+	font-size: 24px;                 /* groß */
+	font-weight: 400;                /* dünn */
+	color: var(--farbe-link);        /* grün */
+}
+
+.uebernommener-text details[open] summary::after {
+	content: "–";                    /* … das beim Öffnen zum Minus wird. */
+}
+
+.uebernommener-text details > div {
+	padding: 0 4px 16px;             /* Abstand des aufgeklappten Inhalts */
+}
+
+/* Mehrere Bilder (früher Karussell oder Galerie) als ruhiges Raster */
+.bilder-raster {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* so viele Spalten wie passen, jede mind. 220px */
+	gap: 12px;                       /* Abstand */
+	margin: 16px 0 24px;             /* Abstand oben/unten */
+}
+
+.bilder-raster img {
+	width: 100%;                     /* Spalte ganz füllen */
+	height: 100%;                    /* Zeile ganz füllen */
+	object-fit: cover;               /* Bild füllt die Fläche, ohne verzerrt zu werden */
+	border-radius: 8px;              /* abgerundet */
+}
+
+/* Tabellen (Preise, Entgelte …) */
+.tabelle {
+	width: 100%;                     /* volle Breite */
+	border-collapse: collapse;       /* Rahmen benachbarter Zellen zu einer Linie zusammenfassen */
+	margin: 8px 0 20px;              /* Abstand */
+	font-size: 16px;                 /* etwas kleiner als Fließtext */
+}
+
+.tabelle th,
+.tabelle td {
+	padding: 12px 14px;              /* Innenabstand jeder Zelle */
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie unter jeder Zeile */
+	text-align: left;                /* linksbündig */
+	vertical-align: top;             /* oben bündig, wenn eine Zelle mehrzeilig ist */
+}
+
+.tabelle thead th {
+	background: var(--farbe-hintergrund-grau); /* grauer Tabellenkopf */
+	font-size: 14px;                 /* klein */
+	color: var(--farbe-text-grau);   /* grau */
 }
 
 .uebernommener-text img {
@@ -1302,17 +1374,7 @@ textarea.feld-eingabe {
 	font-weight: 400;                /* nicht fett */
 }
 
-/* Legende der Status-Farben */
-.status-legende {
-	display: flex;                   /* nebeneinander */
-	flex-wrap: wrap;                 /* umbrechen */
-	gap: 8px 20px;                   /* Abstand */
-	margin: 16px 0;                  /* Abstand oben/unten */
-	font-size: 14px;                 /* klein */
-	font-weight: 500;                /* halbfett */
-}
-
-/* Kleiner farbiger Punkt vor einem Status */
+/* Kleiner farbiger Punkt vor einem Status (z. B. „+3 Min.“) */
 .status-punkt::before {
 	content: "";                     /* nötig, damit ::before erscheint */
 	display: inline-block;           /* bekommt Breite und Höhe */
@@ -1527,8 +1589,16 @@ textarea.feld-eingabe {
 	grid-template-columns: auto 1fr auto; /* Linie so breit wie nötig, Richtung Rest, Zeit so breit wie nötig */
 	gap: 4px 16px;                   /* Abstand */
 	align-items: center;             /* senkrecht mittig */
+	width: 100%;                     /* Jede Abfahrt ist ein <button> – volle Breite … */
 	padding: 14px 20px;              /* Innenabstand */
-	border-top: 1px solid var(--farbe-rahmen); /* Linie zwischen Abfahrten */
+	border: 0;                       /* … ohne Knopf-Rahmen … */
+	border-top: 1px solid var(--farbe-rahmen); /* … nur eine Linie zwischen den Abfahrten. */
+	background: transparent;         /* durchsichtig */
+	text-align: left;                /* linksbündig (Knöpfe zentrieren sonst) */
+}
+
+.abfahrt:hover {
+	background: var(--farbe-hintergrund-grau); /* grau beim Überfahren: anklickbar */
 }
 
 .abfahrt-richtung {
@@ -1556,6 +1626,251 @@ textarea.feld-eingabe {
 	flex-wrap: wrap;                 /* umbrechen */
 	gap: 4px 12px;                   /* Abstand */
 	font-size: 14px;                 /* klein */
+}
+
+/* Knopf „Fahrtverlauf“ in einer Verbindung */
+.fahrtverlauf-knopf {
+	display: inline-flex;            /* Symbol und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+	margin-top: 8px;                 /* Abstand nach oben */
+	padding: 6px 12px;               /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 999px;            /* Pille */
+	background: var(--farbe-kachel); /* weiß */
+	font-size: 14px;                 /* klein */
+	font-weight: 500;                /* halbfett */
+}
+
+.fahrtverlauf-knopf:hover {
+	border-color: var(--farbe-mvb-gruen); /* grüner Rand beim Überfahren */
+	color: var(--farbe-link);        /* grüne Schrift */
+}
+
+.fahrtverlauf-knopf .symbol {
+	width: 18px;                     /* kleines Symbol */
+	height: 18px;                    /* (siehe oben) */
+}
+
+/* Fahrtverlauf im Fenster (wie in der Muvit-App) */
+.fahrtverlauf-kopf {
+	display: flex;                   /* Linie und Richtung nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 12px;                       /* Abstand */
+	margin-bottom: 16px;             /* Abstand zur Liste */
+	font-size: 19px;                 /* etwas größer */
+}
+
+.fahrtverlauf {
+	margin: 0;                       /* kein Browser-Abstand */
+	padding: 0;                      /* (siehe oben) */
+	list-style: none;                /* keine Nummern */
+}
+
+/* Jeder Halt: Zeit | Punkt auf der Linie | Name */
+.fahrtverlauf li {
+	position: relative;              /* für die senkrechte Linie */
+	display: grid;                   /* Raster aus drei Spalten */
+	grid-template-columns: 92px 24px 1fr; /* Zeit, Punkt, Name */
+	align-items: center;             /* senkrecht mittig */
+	min-height: 44px;                /* Höhe pro Halt */
+}
+
+/* Die senkrechte Linie in Linienfarbe (läuft durch alle Halte) */
+.fahrtverlauf li::before {
+	content: "";                     /* nötig, damit ::before erscheint */
+	position: absolute;              /* frei platziert … */
+	top: 0;                          /* … über die ganze Höhe … */
+	bottom: 0;                       /* (siehe oben) */
+	left: 103px;                     /* … mittig in der Punkt-Spalte (92 + 12 − 1) */
+	width: 4px;                      /* Dicke */
+	margin-left: -1px;               /* genau mittig */
+	background: var(--linienfarbe);  /* Farbe der Linie */
+}
+
+.fahrtverlauf li:first-child::before {
+	top: 50%;                        /* Linie beginnt am ersten Halt … */
+}
+
+.fahrtverlauf li:last-child::before {
+	bottom: 50%;                     /* … und endet am letzten. */
+}
+
+.fahrtverlauf-zeit {
+	font-size: 15px;                 /* etwas kleiner */
+	font-weight: 700;                /* fett */
+	white-space: nowrap;             /* nicht umbrechen */
+}
+
+.fahrtverlauf-punkt {
+	position: relative;              /* liegt über der Linie */
+	justify-self: center;            /* mittig in der Spalte */
+	width: 14px;                     /* Größe */
+	height: 14px;                    /* (siehe oben) */
+	border: 3px solid var(--linienfarbe); /* Ring in Linienfarbe */
+	border-radius: 50%;              /* Kreis */
+	background: var(--farbe-kachel); /* innen weiß */
+}
+
+.fahrtverlauf-name small {
+	font-weight: 700;                /* fett: „+3 Min.“ */
+}
+
+/* Schon passierte Halte: blass */
+.fahrtverlauf li.vorbei {
+	opacity: 0.45;                   /* halb durchsichtig */
+}
+
+.fahrtverlauf li.vorbei .fahrtverlauf-punkt {
+	background: var(--linienfarbe);  /* ausgefüllter Punkt = schon vorbei */
+}
+
+/* Halt, an dem man einsteigt: fett und größerer Punkt */
+.fahrtverlauf li.einstieg .fahrtverlauf-name {
+	font-weight: 700;                /* fett */
+}
+
+.fahrtverlauf li.einstieg .fahrtverlauf-punkt {
+	width: 20px;                     /* größer */
+	height: 20px;                    /* (siehe oben) */
+}
+
+/* Ausfallender Halt: durchgestrichen */
+.fahrtverlauf li.faellt-aus .fahrtverlauf-name {
+	text-decoration: line-through;   /* durchgestrichen */
+	color: var(--farbe-verspaetet);  /* rot */
+}
+
+/* Rollstuhl-Zeichen hinter einem Haltestellen-Namen (liniennetz.js, Abschnitt 5).
+   schwarz = Bahn und Bus barrierefrei, rot = nur Bahn, lila = nur Bus. */
+.barrierefrei-zeichen {
+	display: inline-flex;            /* Symbol in der Textzeile */
+	vertical-align: -3px;            /* etwas tiefer, damit es auf der Schriftlinie sitzt */
+	margin-left: 6px;                /* Abstand zum Namen */
+}
+
+.barrierefrei-zeichen .symbol {
+	width: 18px;                     /* kleines Symbol */
+	height: 18px;                    /* (siehe oben) */
+	stroke-width: 2.4;               /* etwas kräftiger */
+}
+
+.barrierefrei-beide {
+	color: #000000;                  /* schwarz: Bahn und Bus */
+}
+
+[data-farbschema="dunkel"] .barrierefrei-beide {
+	color: #FFFFFF;                  /* im dunklen Modus weiß, sonst unsichtbar */
+}
+
+.barrierefrei-bahn {
+	color: var(--farbe-zeichen-strassenbahn); /* rot: nur Straßenbahn */
+}
+
+.barrierefrei-bus {
+	color: var(--farbe-zeichen-bus); /* lila: nur Bus */
+}
+
+[data-farbschema="dunkel"] .barrierefrei-bus {
+	color: #B48CE0;                  /* helleres Lila im dunklen Modus */
+}
+
+/* Linienverlauf (linien.html): ohne Zeit-Spalte, mit Umstiegs-Linien */
+.fahrtverlauf.ohne-zeit li {
+	grid-template-columns: 24px 1fr; /* nur Punkt und Name */
+	gap: 0 12px;                     /* Abstand */
+}
+
+.fahrtverlauf.ohne-zeit li::before {
+	left: 11px;                      /* Linie mittig in der Punkt-Spalte */
+}
+
+.fahrtverlauf-name a {
+	color: var(--farbe-text);        /* Haltestellen-Name in normaler Schrift … */
+}
+
+.fahrtverlauf-name a:hover {
+	color: var(--farbe-link);        /* … grün beim Überfahren */
+}
+
+.umstiege {
+	display: flex;                   /* Linien-Zeichen nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 4px;                        /* Abstand */
+	margin: 2px 0 6px;               /* Abstand */
+	transform: scale(0.85);          /* etwas kleiner */
+	transform-origin: left center;   /* vom linken Rand aus verkleinern */
+}
+
+/* Linien-Kacheln sind <button> – wie Links aussehen lassen */
+button.kachel {
+	width: 100%;                     /* ganze Rasterzelle */
+	text-align: left;                /* linksbündig */
+	font: inherit;                   /* Schrift der Seite */
+	cursor: pointer;                 /* anklickbar */
+}
+
+.quellen-zeile {
+	margin-top: 24px;                /* Abstand zur letzten Gruppe */
+}
+
+.linien-richtungen {
+	margin: 0 0 8px;                 /* Abstand */
+}
+
+/* Pünktlichkeit im ganzen Netz: eigener Kasten (Startseite und Karte) */
+.puenktlichkeit-kasten {
+	padding: 24px;                   /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+}
+
+.puenktlichkeit-kasten h2 {
+	font-size: 22px;                 /* kleiner als normale Abschnitts-Überschriften */
+	margin-bottom: 14px;             /* Abstand zum Inhalt */
+}
+
+/* Mehrere Kästen untereinander in einer Spalte */
+.spalten-stapel {
+	display: grid;                   /* untereinander … */
+	gap: 24px;                       /* … mit Abstand */
+	align-content: start;            /* oben beginnen */
+}
+
+/* Pünktlichkeit im ganzen Netz */
+.puenktlichkeit-gesamt {
+	display: flex;                   /* große Zahl und Text nebeneinander */
+	align-items: baseline;           /* auf einer Schriftlinie */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 4px 12px;                   /* Abstand */
+	margin-bottom: 12px;             /* Abstand zu den Zeilen */
+}
+
+.puenktlichkeit-gesamt strong {
+	font-size: 44px;                 /* große Zahl */
+	line-height: 1;                  /* eng */
+	color: var(--farbe-link);        /* grün */
+}
+
+.puenktlichkeit-gesamt span {
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.puenktlichkeit-zeile {
+	display: grid;                   /* Name, Zahl, Balken */
+	grid-template-columns: 1fr auto; /* Name links, Zahl rechts … */
+	gap: 4px 12px;                   /* Abstand */
+	margin-top: 10px;                /* Abstand zwischen Zeilen */
+	font-size: 15px;                 /* klein */
+}
+
+.puenktlichkeit-balken {
+	grid-column: 1 / -1;             /* … und der Balken darunter über die ganze Breite */
+	height: 8px;                     /* Dicke */
+	border-radius: 4px;              /* abgerundet */
+	/* Zwei Farben: grün bis --anteil (z. B. 87 %), danach grau. */
+	background: linear-gradient(90deg, var(--farbe-mvb-gruen) var(--anteil), var(--farbe-hintergrund-grau) var(--anteil));
 }
 
 /* Auswahl-Knöpfe wie „Alle | Straßenbahn | Bus“ */
@@ -1722,7 +2037,7 @@ textarea.feld-eingabe {
 }
 
 .haltestellen-liste li:hover {
-	text-decoration: underline;      /* unterstreichen beim Überfahren */
+	color: var(--farbe-link);        /* grün beim Überfahren */
 }
 
 /* Zusammenfassung einer berechneten Route */
@@ -1782,20 +2097,104 @@ textarea.feld-eingabe {
 	border-color: var(--farbe-rahmen); /* grauer Rand */
 }
 
-/* Rotes Sperr-Kreuz auf der Karte */
-.karten-kreuz {
-	display: flex;                   /* × zentrieren */
-	align-items: center;             /* senkrecht */
-	justify-content: center;         /* waagerecht */
-	width: 30px;                     /* Größe */
-	height: 30px;                    /* (siehe oben) */
-	border: 3px solid #FFFFFF;       /* weißer Ring */
+.karten-beschriftung.zwischenhalt {
+	background: var(--farbe-haltestellen-schild); /* Zwischenhalt = gelb wie das H-Schild */
+	color: #1F2421;                  /* dunkle Schrift */
+	border-color: var(--farbe-haltestellen-schild-rand); /* grüner Rand */
+}
+
+/* Ebene 2: eine Zeile pro Zwischenhalt (Haltestelle | Aufenthalt | Entfernen) */
+.zwischenhalt-zeile {
+	display: grid;                   /* Raster */
+	grid-template-columns: 1fr 104px auto; /* Feld breit, Aufenthalt schmal, Knopf so breit wie nötig */
+	gap: 8px;                        /* Abstand */
+	align-items: end;                /* unten bündig */
+}
+
+.aufenthalt-eingabe {
+	display: flex;                   /* Zahl und „Min.“ nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+	font-size: 14px;                 /* klein */
+}
+
+.aufenthalt-eingabe input {
+	width: 100%;                     /* Spalte füllen */
+	min-width: 0;                    /* darf schmaler werden */
+}
+
+/* Schlichter Text-Knopf („+ Zwischenhalt hinzufügen“, „Jetzt“) */
+.text-knopf {
+	justify-self: start;             /* nicht über die ganze Breite */
+	padding: 6px 2px;                /* wenig Innenabstand */
+	border: 0;                       /* kein Rahmen */
+	background: transparent;         /* durchsichtig */
+	color: var(--farbe-link);        /* grün */
+	font-size: 15px;                 /* klein */
+	font-weight: 700;                /* fett */
+}
+
+.text-knopf:hover {
+	color: var(--farbe-mvb-gruen);   /* kräftiger beim Überfahren */
+}
+
+/* Abfahrtszeit, „Jetzt“ und Tausch-Knopf in einer Zeile */
+.karten-zeit-zeile {
+	display: grid;                   /* Raster */
+	grid-template-columns: 1fr auto auto; /* Zeitfeld breit, Rest so breit wie nötig */
+	gap: 8px;                        /* Abstand */
+	align-items: end;                /* unten bündig */
+}
+
+/* Zwischenhalt in der Routen-Liste: H-Schild + Name + Aufenthalt */
+.routen-zwischenhalt {
+	display: flex;                   /* nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 12px;                       /* Abstand */
+	margin: 4px 0;                   /* Abstand */
+	padding: 12px 14px;              /* Innenabstand */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-hintergrund-grau); /* grau hinterlegt */
+}
+
+.routen-zwischenhalt .karten-h {
+	flex-shrink: 0;                  /* Schild nie zusammendrücken */
+	cursor: default;                 /* hier nicht anklickbar */
+}
+
+/* Störungskarte: rotes X = Haltestelle entfällt (die Linie fährt hier nicht mehr lang) */
+.karten-x {
+	display: grid;                   /* ✕ genau in die Mitte … */
+	place-items: center;             /* (siehe oben) */
+	width: 26px;                     /* Größe */
+	height: 26px;                    /* (siehe oben) */
+	border: 2px solid #FFFFFF;       /* weißer Ring, damit es sich von der Karte abhebt */
 	border-radius: 50%;              /* Kreis */
 	background: var(--farbe-sperr-kreuz); /* rot */
-	color: #FFFFFF;                  /* weißes × */
-	font-size: 18px;                 /* Größe des × */
+	color: #FFFFFF;                  /* weißes ✕ */
+	font-size: 14px;                 /* Größe des ✕ */
 	font-weight: 700;                /* fett */
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); /* Schatten */
+	line-height: 1;                  /* keine Extra-Höhe */
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); /* Schatten */
+	cursor: default;                 /* normaler Mauszeiger */
+}
+
+/* Haltestellen-Schild (gelber Kreis mit grünem H) = Haltestelle wird angefahren.
+   Wird auch auf der interaktiven Karte für alle Haltestellen benutzt. */
+.karten-h {
+	display: grid;                   /* H genau in die Mitte … */
+	place-items: center;             /* (siehe oben) */
+	width: 24px;                     /* Größe */
+	height: 24px;                    /* (siehe oben) */
+	border: 2px solid var(--farbe-haltestellen-schild-rand); /* grüner Rand */
+	border-radius: 50%;              /* Kreis */
+	background: var(--farbe-haltestellen-schild); /* gelb */
+	color: var(--farbe-haltestellen-schild-rand); /* grünes H */
+	font-size: 13px;                 /* Größe des H */
+	font-weight: 700;                /* fett */
+	line-height: 1;                  /* keine Extra-Höhe */
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); /* leichter Schatten */
+	cursor: pointer;                 /* anklickbar (auf der interaktiven Karte) */
 }
 
 /* Popup einer Haltestelle auf der Karte */
@@ -2179,8 +2578,7 @@ textarea.feld-eingabe {
 }
 
 .fussbereich a:hover {
-	color: #FFFFFF;                  /* weiß beim Überfahren … */
-	text-decoration: underline;      /* … und unterstrichen */
+	color: #FFFFFF;                  /* weiß beim Überfahren */
 }
 
 .fussbereich-unten {
@@ -2229,7 +2627,294 @@ textarea.feld-eingabe {
 
 
 /* =====================================================================
-   22. ANPASSUNGEN FÜR TABLETS UND HANDYS
+   22. ÜBERNOMMENE SEITEN (Meldung, Seite, Zukunftsprojekte)
+   ===================================================================== */
+
+/* Schmale, mittige Lesespalte für einzelne Meldungen und Seiten.
+   Wird zusammen mit .seitenbreite benutzt und macht sie schmaler. */
+.lese-breite {
+	max-width: 868px;                /* 820px Text + 2 × 24px Rand → angenehme Zeilenlänge. */
+}
+
+/* Große Überschrift einer Meldung oder Seite */
+.artikel-titel {
+	margin: 8px 0 20px;              /* Abstand oben/unten */
+}
+
+/* Beitragsbild einer Meldung */
+.artikel-bild {
+	width: 100%;                     /* volle Spaltenbreite */
+	margin: 8px 0 28px;              /* Abstand */
+	border-radius: 12px;             /* abgerundet */
+}
+
+/* Knöpfe am Ende einer Meldung */
+.artikel-ende {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 12px;                       /* Abstand */
+	margin-top: 32px;                /* Abstand zum Text */
+}
+
+/* Überschrift und kurzer Text am Anfang eines Abschnitts */
+.abschnitt-titel {
+	margin-bottom: 12px;             /* Abstand zum Inhalt */
+}
+
+.abschnitt-text {
+	margin-bottom: 20px;             /* Abstand zum Inhalt */
+	color: var(--farbe-text-grau);   /* grau */
+	max-width: 780px;                /* nicht zu breit */
+}
+
+/* Kacheln der Zukunftsprojekte: Bild oben, Text darunter */
+.projekt-raster {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* so viele Spalten wie passen */
+	gap: 24px;                       /* Abstand */
+}
+
+.projekt-kachel {
+	display: flex;                   /* Bild und Text untereinander … */
+	flex-direction: column;          /* (siehe oben) */
+	overflow: hidden;                /* Bild an den runden Ecken abschneiden */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	color: var(--farbe-text);        /* normale Schrift statt Linkfarbe */
+	transition: box-shadow 0.2s, transform 0.2s; /* weich */
+}
+
+.projekt-kachel:hover {
+	color: var(--farbe-text);        /* Schrift bleibt gleich … */
+	box-shadow: 0 10px 28px var(--farbe-schatten); /* … aber die Kachel hebt sich ab. */
+	transform: translateY(-2px);     /* leicht nach oben */
+}
+
+.projekt-kachel img,
+.projekt-ohne-bild {
+	width: 100%;                     /* volle Breite */
+	aspect-ratio: 16 / 9;            /* immer im Breitbild-Format */
+	object-fit: cover;               /* ohne Verzerren füllen */
+}
+
+.projekt-ohne-bild {
+	display: grid;                   /* Symbol mittig */
+	place-items: center;             /* (siehe oben) */
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün */
+	color: var(--farbe-link);        /* grünes Symbol */
+}
+
+.projekt-text {
+	display: block;                  /* Block mit Innenabstand */
+	padding: 18px 20px 22px;         /* Innenabstand */
+}
+
+.projekt-text p {
+	margin-top: 8px;                 /* Abstand zum Titel */
+	font-size: 15px;                 /* kleiner */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+
+/* =====================================================================
+   23. FAHRPREISE UND VERKAUFSSTELLEN
+   ===================================================================== */
+
+/* Sprungmarken unter der Überschrift („Einzelfahrkarten“, „Abos“ …) */
+.sprung-leiste {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 8px;                        /* Abstand */
+	margin-top: 24px;                /* Abstand zur Einleitung */
+}
+
+.sprung-leiste a,
+.link-raster a {
+	padding: 8px 16px;               /* Innenabstand */
+	border-radius: 999px;            /* ganz rund (Pille) */
+	background: var(--farbe-hintergrund-grau); /* grau */
+	color: var(--farbe-text);        /* normale Schrift */
+	font-size: 15px;                 /* klein */
+	font-weight: 500;                /* halbfett */
+}
+
+.sprung-leiste a:hover,
+.link-raster a:hover {
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün beim Überfahren */
+	color: var(--farbe-link);        /* grüne Schrift */
+}
+
+.link-raster {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 10px;                       /* Abstand */
+}
+
+/* Rahmen um Tabellen: auf schmalen Bildschirmen seitlich wischen */
+.tabelle-rahmen {
+	overflow-x: auto;                /* Wenn die Tabelle zu breit ist: waagrecht scrollen */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+}
+
+.tabelle-rahmen .tabelle {
+	margin: 0;                       /* im Rahmen kein Außenabstand */
+	min-width: 640px;                /* nicht schmaler – sonst wird es unlesbar */
+}
+
+.tabelle-rahmen tr:last-child > * {
+	border-bottom: 0;                /* letzte Zeile ohne Linie (der Rahmen reicht) */
+}
+
+/* Preis-Spalten: fett und nicht umbrechen */
+.preistabelle .preis {
+	font-weight: 700;                /* fett */
+	white-space: nowrap;             /* „3,30 €“ bleibt zusammen */
+}
+
+.preistabelle tbody th {
+	width: 26%;                      /* Spalte „Fahrkarte“ */
+}
+
+/* Filter über der Verkaufsstellen-Liste */
+.verkaufsstellen-filter {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	align-items: flex-end;           /* unten bündig mit dem Suchfeld */
+	gap: 10px;                       /* Abstand */
+	margin-bottom: 24px;             /* Abstand zur Liste */
+}
+
+.verkaufsstellen-filter .feld {
+	flex: 1 1 280px;                 /* Suchfeld nimmt den restlichen Platz, mind. 280px */
+}
+
+/* Ein Filter-Haken als Pille */
+.filter-chip {
+	display: inline-flex;            /* Haken und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 8px;                        /* Abstand */
+	padding: 10px 16px;              /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 999px;            /* Pille */
+	font-size: 15px;                 /* klein */
+	font-weight: 500;                /* halbfett */
+	cursor: pointer;                 /* anklickbar */
+}
+
+.filter-chip input {
+	accent-color: var(--farbe-mvb-gruen); /* Haken in MVB-Grün */
+	margin: 0;                       /* kein Browser-Abstand */
+}
+
+/* :has(input:checked) = die Pille, deren Haken gesetzt ist */
+.filter-chip:has(input:checked) {
+	border-color: var(--farbe-mvb-gruen); /* grüner Rahmen */
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün */
+}
+
+.verkaufsstellen-raster {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* so viele Spalten wie passen */
+	gap: 20px;                       /* Abstand */
+}
+
+/* Eine Verkaufsstelle */
+.verkaufsstelle {
+	display: flex;                   /* Inhalt untereinander … */
+	flex-direction: column;          /* (siehe oben) */
+	gap: 10px;                       /* Abstand zwischen den Zeilen */
+	padding: 20px;                   /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+}
+
+.verkaufsstelle .knopf {
+	margin-top: auto;                /* Knopf immer ganz unten in der Karte */
+	align-self: flex-start;          /* nur so breit wie nötig */
+}
+
+.verkaufsstelle-art {
+	font-size: 13px;                 /* klein */
+	font-weight: 700;                /* fett */
+	text-transform: uppercase;       /* GROSSBUCHSTABEN */
+	letter-spacing: 0.04em;          /* etwas gesperrt */
+	color: var(--farbe-link);        /* grün */
+}
+
+.verkaufsstelle-adresse {
+	display: flex;                   /* Symbol und Text nebeneinander */
+	gap: 8px;                        /* Abstand */
+	font-size: 15px;                 /* klein */
+}
+
+.verkaufsstelle-adresse .symbol {
+	width: 20px;                     /* kleines Symbol */
+	height: 20px;                    /* (siehe oben) */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.oeffnungszeiten,
+.merkmale {
+	margin: 0;                       /* kein Browser-Abstand */
+	padding: 0;                      /* (siehe oben) */
+	list-style: none;                /* keine Punkte */
+	font-size: 15px;                 /* klein */
+}
+
+.oeffnungszeiten {
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.merkmale {
+	display: grid;                   /* zwei Spalten … */
+	grid-template-columns: 1fr 1fr;  /* (siehe oben) */
+	gap: 4px 12px;                   /* Abstand */
+}
+
+.merkmale li {
+	display: flex;                   /* Symbol und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+}
+
+.merkmale .symbol {
+	width: 18px;                     /* kleines Symbol */
+	height: 18px;                    /* (siehe oben) */
+}
+
+.merkmal-ja .symbol {
+	color: var(--farbe-puenktlich);  /* grüner Haken */
+}
+
+.merkmal-nein {
+	color: var(--farbe-text-grau);   /* graue Schrift … */
+}
+
+.merkmal-nein .symbol {
+	color: var(--farbe-verspaetet);  /* … mit rotem Kreuz */
+}
+
+.merkmal-unbekannt {
+	color: var(--farbe-text-grau);   /* grau mit Fragezeichen */
+}
+
+.verkaufsstelle-hinweis {
+	font-size: 14px;                 /* klein */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+/* Automaten-Kacheln unter der Liste */
+.automaten {
+	margin-top: 32px;                /* Abstand zur Liste */
+}
+
+
+/* =====================================================================
+   24. ANPASSUNGEN FÜR TABLETS UND HANDYS
    „@media (max-width: 1000px)“ heißt: Diese Regeln gelten nur, wenn das
    Browserfenster höchstens 1000px breit ist. Sie überschreiben die oberen.
    ===================================================================== */
@@ -2251,7 +2936,7 @@ textarea.feld-eingabe {
 	}
 
 	.logo-zeichen {
-		height: 40px;                /* Kleineres Logo. */
+		height: 32px;                /* Kleineres Logo. */
 	}
 
 	main {

@@ -177,9 +177,10 @@ document.addEventListener("DOMContentLoaded", function () {
 				'<li><a href="verbindungen.html">Verbindung suchen' + symbol("pfeil") + "</a></li>" +
 				'<li><a href="abfahrten.html">Abfahrten an meiner Haltestelle' + symbol("pfeil") + "</a></li>" +
 				'<li><a href="stoerungen.html">Störungen und Umleitungen' + symbol("pfeil") + "</a></li>" +
-				'<li><a href="tickets.html">Tickets und Preise' + symbol("pfeil") + "</a></li>" +
+				'<li><a href="tickets.html">Fahrpreise und Verkaufsstellen' + symbol("pfeil") + "</a></li>" +
 				'<li><a href="karriere.html">Jobs und Bewerbung' + symbol("pfeil") + "</a></li>" +
-				'<li><a href="https://www.mvbnet.de/service/kontakte/" target="_blank" rel="noopener">Kontakt zur MVB' + symbol("nachAussen") + "</a></li>" +
+				'<li><a href="seite.html?id=haeufige-fragen">Häufige Fragen' + symbol("pfeil") + "</a></li>" +
+				'<li><a href="seite.html?id=kontakte">Kontakt zur MVB' + symbol("pfeil") + "</a></li>" +
 				"</ul>");
 		});
 	}
@@ -282,7 +283,9 @@ const SEITEN_FUER_SUCHE = [
 	["Abfahrten", "abfahrten.html", "uhr"],
 	["Interaktive Karte", "karte.html", "karte"],
 	["Störungen und Baumaßnahmen", "stoerungen.html", "warnung"],
-	["Abos und Tickets", "tickets.html", "fahrkarte"],
+	["Fahrpreise", "tickets.html", "euro"],
+	["Verkaufsstellen", "tickets.html#verkaufsstellen", "ort"],
+	["Zukunftsprojekte", "zukunft.html", "stern"],
 	["Service und Kontakt", "service.html", "info"],
 	["MVB-Konto", "konto.html", "person"],
 	["Unternehmen", "unternehmen.html", "herz"],
@@ -341,16 +344,21 @@ function oeffneSuche() {
 
 		// Haltestellen: führen zur Abfahrtstafel.
 		const haltestellen = sucheHaltestellen(text, 6).map(function (halt) {
-			return '<li><a href="abfahrten.html?haltestelle=' + encodeURIComponent(halt.id) + '"><span>' + sichererText(halt.name) +
+			return '<li><a href="abfahrten.html?haltestelle=' + encodeURIComponent(halt.id) + '"><span>' + sichererText(halt.name) + barrierefreiheitsZeichen(halt.name) +
 				"<small>Abfahrten anzeigen</small></span>" + symbol("pfeil") + "</a></li>";
 		});
 
-		// Seiten: Titel enthält den Suchtext.
+		// Seiten: Titel enthält den Suchtext – unsere Seiten und alle Seiten der MVB (seite.html).
+		const mvbSeiten = await ladeAlleSeiten().catch(function () { return []; });
 		const seiten = SEITEN_FUER_SUCHE.filter(function (seite) {
 			return suchform(seite[0]).includes(gesucht);
 		}).map(function (seite) {
 			return '<li><a href="' + seite[1] + '"><span>' + sichererText(seite[0]) + "</span>" + symbol("pfeil") + "</a></li>";
-		});
+		}).concat(mvbSeiten.filter(function (seite) {
+			return suchform(seite.titel).includes(gesucht);
+		}).slice(0, 8).map(function (seite) {
+			return '<li><a href="seite.html?id=' + encodeURIComponent(seite.kurzname) + '"><span>' + sichererText(seite.titel) + "</span>" + symbol("pfeil") + "</a></li>";
+		}));
 
 		// Neuigkeiten: Titel enthält den Suchtext (höchstens 5).
 		const neuigkeiten = meldungen.filter(function (meldung) {

@@ -5,6 +5,8 @@
      1. Eingabefeld für Haltestellen/Orte mit Vorschlägen
      2. Neuigkeiten-Karte (HTML)
      3. Störungen: Eintrag, Details und Karte
+     4. Fahrtverlauf (Fenster mit allen Halten einer Fahrt)
+     5. Pünktlichkeit des Netzes in Prozent
    ===================================================================== */
 
 
@@ -46,7 +48,8 @@ function haltestellenEingabe(feld, optionen) {
 				const linienHier = ort.id && liniennetz ? linienAnHaltestelle(ort.id) : [];
 				return '<button type="button" class="vorschlag" data-stelle="' + stelle + '">' +
 					symbol(ort.art === "adresse" ? "ort" : "strassenbahn") +
-					"<span>" + sichererText(ort.name) + "</span>" +
+					// Name und – bei Haltestellen – das Rollstuhl-Zeichen (schwarz/rot/lila, siehe liniennetz.js Abschnitt 5).
+					"<span>" + sichererText(ort.name) + (ort.art === "adresse" ? "" : barrierefreiheitsZeichen(ort.name)) + "</span>" +
 					'<span class="vorschlag-linien">' + linienGruppen(linienHier) + "</span></button>";
 			}).join("");
 		liste.hidden = false;
@@ -212,10 +215,11 @@ function stoerungsDetails(stoerung, ohneDatum) {
 		(stoerung.html ? bereinigtesHtml(stoerung.html) : "<p>" + sichererText(stoerung.text) + "</p>") +
 		(stoerung.haltestellen && stoerung.haltestellen.length ? "<p><strong>Betroffene Haltestellen:</strong> " + sichererText(stoerung.haltestellen.join(", ")) + "</p>" : "") +
 		"</div>" +
-		(stoerung.link ? '<p><a class="knopf knopf-umrandet knopf-klein" href="' + sichererText(stoerung.link) + '" target="_blank" rel="noopener">' + symbol("nachAussen") + "Originalmeldung auf mvbnet.de</a></p>" : "");
+		// Baustellen-Meldungen haben eine eigene Seite auf dieser Webseite.
+		(stoerung.kurzname ? '<p><a class="knopf knopf-umrandet knopf-klein" href="meldung.html?id=' + encodeURIComponent(stoerung.kurzname) + '">Ganze Meldung lesen' + symbol("pfeil") + "</a></p>" : "");
 }
 
-// Störungskarte in einen Bereich zeichnen (mit Legende).
+// Störungskarte in einen Bereich zeichnen.
 async function zeigeStoerungskarte(bereich, stoerung) {
 	if (!bereich) {
 		return;
@@ -232,12 +236,8 @@ async function zeigeStoerungskarte(bereich, stoerung) {
 		bereich.innerHTML = "";
 		return;
 	}
-	const ersteUmleitung = plan.umleitungen[0];
-	bereich.innerHTML = '<div class="karten-legende">' +
-		(plan.gesperrt.length ? '<span><i class="legende-gesperrt"></i>Gesperrter Abschnitt</span><span><i class="legende-kreuz"></i>Sperrung</span>' : "") +
-		(ersteUmleitung ? '<span><i class="legende-umleitung" style="--farbe-legende:' + ersteUmleitung.farbe + '"></i>' + (plan.ersatzverkehr ? "Ersatzverkehr" : "Neuer Fahrweg") + "</span>" : "") +
-		(plan.linien.length ? "<span>Betroffen: " + linienGruppen(plan.linien.map(function (linie) { return { nummer: linie.nummer, verkehrsmittel: linie.verkehrsmittel }; })) + "</span>" : "") +
-		'</div><div class="stoerungskarte"></div>';
+	// Nur die Karte – ohne Legende. Rotes X und H-Schild erklären sich beim Überfahren selbst (title).
+	bereich.innerHTML = '<div class="stoerungskarte"></div>';
 	erstelleKarte(bereich.querySelector(".stoerungskarte"), function (karte) {
 		zeichneStoerung(karte, plan);
 	}, plan.bereich[0], 14);
@@ -250,4 +250,87 @@ function oeffneStoerung(stoerung) {
 		'<div class="stoerung-schilder">' + schilderHtml(stoerung.schilder) + "</div>" +
 		stoerungsDetails(stoerung));
 	zeigeStoerungskarte(inhalt.querySelector(".stoerungskarte-bereich"), stoerung);
+}
+
+
+/* ---------------------------------------------------------------------
+   4. FAHRTVERLAUF – wie in der Muvit-App
+   fahrt = { linie, richtung, fahrtId, fahrtQuelle, abHaltestelle (Name, optional) }
+   Öffnet ein Fenster: senkrechte Linie in Linienfarbe, jeder Halt mit Zeit.
+   Schon passierte Halte sind blass, der Halt, an dem man einsteigt, ist fett.
+   --------------------------------------------------------------------- */
+async function zeigeFahrtverlauf(fahrt) {
+	const inhalt = oeffneFenster(
+		"Fahrtverlauf",
+		'<div class="fahrtverlauf-kopf">' + linienZeichen(fahrt.linie, "gross") + "<strong>" + sichererText(fahrt.richtung) + "</strong></div>" +
+		'<div class="fahrtverlauf-bereich"><div class="lade-kreisel"></div></div>'
+	);
+	const bereich = inhalt.querySelector(".fahrtverlauf-bereich");
+	let verlauf = null;
+	try {
+		verlauf = await ladeFahrtverlauf(fahrt.fahrtId, fahrt.fahrtQuelle);
+	} catch (fehler) {
+		verlauf = null;
+	}
+	if (!verlauf || !verlauf.halte.length) {
+		bereich.innerHTML = '<p class="leer-hinweis">Der Fahrtverlauf ist gerade nicht verfügbar.</p>';
+		return;
+	}
+	const jetzt = Date.now();
+	// Halt, an dem man einsteigt (gleicher Name) – für die Hervorhebung.
+	const einstieg = fahrt.abHaltestelle ? suchform(ohneStadtname(fahrt.abHaltestelle)) : "";
+	// --linienfarbe benutzt style.css (Abschnitt 16) für die senkrechte Linie.
+	bereich.innerHTML = '<ol class="fahrtverlauf" style="--linienfarbe:' + linienfarbe(fahrt.linie) + '">' +
+		verlauf.halte.map(function (halt) {
+			const zeit = halt.abfahrt || halt.ankunft;
+			const geplant = halt.abfahrtGeplant || halt.ankunftGeplant;
+			const status = statusEinerFahrt({ faelltAus: halt.faelltAus || verlauf.faelltAus, hatEchtzeit: halt.verspaetungInMinuten !== null, verspaetungInMinuten: halt.verspaetungInMinuten });
+			// Klassen: vorbei = Zeit liegt in der Vergangenheit; einstieg = hier steigt man ein.
+			const klassen = [
+				zeit && new Date(zeit).getTime() < jetzt - 30000 ? "vorbei" : "",
+				einstieg && suchform(halt.name) === einstieg ? "einstieg" : "",
+				halt.faelltAus ? "faellt-aus" : ""
+			].join(" ");
+			return '<li class="' + klassen + '">' +
+				'<span class="fahrtverlauf-zeit">' + uhrzeitMitStatus(geplant, zeit, { faelltAus: halt.faelltAus, hatEchtzeit: halt.verspaetungInMinuten !== null, verspaetungInMinuten: halt.verspaetungInMinuten }) + "</span>" +
+				'<span class="fahrtverlauf-punkt"></span>' +
+				'<span class="fahrtverlauf-name">' + sichererText(halt.name) +
+				(halt.bahnsteig ? ' <span class="bahnsteig">Bstg. ' + sichererText(halt.bahnsteig) + "</span>" : "") +
+				(halt.verspaetungInMinuten ? ' <small class="' + status.klasse + '">' + (halt.verspaetungInMinuten > 0 ? "+" : "") + halt.verspaetungInMinuten + " Min.</small>" : "") +
+				"</span></li>";
+		}).join("") + "</ol>";
+	// Zum Einstiegs-Halt (oder zum nächsten kommenden Halt) scrollen.
+	const ziel = bereich.querySelector(".einstieg") || bereich.querySelector("li:not(.vorbei)");
+	if (ziel) {
+		ziel.scrollIntoView({ block: "center" });
+	}
+}
+
+
+/* ---------------------------------------------------------------------
+   5. PÜNKTLICHKEIT DES NETZES – Zahlen in Prozent (ohne Farb-Legende)
+   element = leerer Behälter; zeigePuenktlichkeit füllt ihn.
+   --------------------------------------------------------------------- */
+async function zeigePuenktlichkeit(element) {
+	if (!element) {
+		return;
+	}
+	element.innerHTML = '<div class="lade-kreisel"></div>';
+	const ergebnis = await messePuenktlichkeit().catch(function () { return null; });
+	if (!ergebnis) {
+		element.innerHTML = '<p class="leer-hinweis">Die Pünktlichkeit kann gerade nicht ermittelt werden.</p>';
+		return;
+	}
+	// Eine Zeile mit Zahl und Balken. --anteil steuert die Breite des Balkens (style.css).
+	function zeile(name, wert) {
+		if (wert === null) {
+			return "";
+		}
+		return '<div class="puenktlichkeit-zeile"><span>' + name + "</span><strong>" + wert + ' %</strong><span class="puenktlichkeit-balken" style="--anteil:' + wert + '%"></span></div>';
+	}
+	element.innerHTML =
+		'<div class="puenktlichkeit-gesamt"><strong>' + ergebnis.gesamt + ' %</strong><span>der Fahrten im ganzen Netz sind gerade pünktlich</span></div>' +
+		zeile("Straßenbahn", ergebnis.strassenbahn) +
+		zeile("Bus", ergebnis.bus) +
+		'<p class="datum-zeile">' + ergebnis.anzahlFahrten + " Fahrten an den 10 größten Haltestellen · Stand " + uhrzeit(new Date(ergebnis.zeitpunkt)) + " Uhr</p>";
 }

@@ -10,6 +10,7 @@
    LEGENDE
      1. Neuigkeiten laden
      2. Eine einzelne Meldung laden
+     2b. Seiten der MVB (Zukunftsprojekte, Service …)
      3. Ist es eine Baustelle? Welche Schilder (Umleitung, Sperrung …)?
      4. Verkehrsmeldungen (Muvit-Dienst) und alle Störungen zusammen
      5. Stellenangebote laden
@@ -92,6 +93,50 @@ async function ladeMeldung(kurzname) {
 		// nicht gefunden
 	}
 	return null;
+}
+
+
+/* ---------------------------------------------------------------------
+   2b. SEITEN DER MVB (Zukunftsprojekte, Service, Fahrkarten, Rechtliches …)
+   tools/fetch-content.mjs speichert alle Seiten alle 30 Minuten in
+   data/seiten.json. Fehlt eine Seite dort, fragen wir mvbnet.de direkt.
+   --------------------------------------------------------------------- */
+let seitenSpeicher = null;   // alle gespeicherten Seiten (einmal geladen)
+
+// Liefert alle gespeicherten Seiten als Feld.
+async function ladeAlleSeiten() {
+	if (!seitenSpeicher) {
+		const gespeichert = await ladeJson("data/seiten.json", 15000).catch(function () { return null; });
+		seitenSpeicher = gespeichert ? gespeichert.seiten : [];
+	}
+	return seitenSpeicher;
+}
+
+// Liefert EINE Seite über ihren Kurznamen, z. B. „flexity“ – oder null.
+async function ladeSeite(kurzname) {
+	const alle = await ladeAlleSeiten();
+	const gefunden = alle.find(function (seite) { return seite.kurzname === kurzname; });
+	if (gefunden) {
+		return gefunden;
+	}
+	try {
+		const seiten = await ladeJson(EINSTELLUNGEN.adresseMvbWebseite + "/pages?" + adressParameter({ slug: kurzname, _fields: "id,slug,title,parent,content,modified" }), 12000);
+		if (seiten[0]) {
+			return { kurzname: seiten[0].slug, titel: textAusHtml(seiten[0].title.rendered), eltern: "", geaendert: seiten[0].modified, html: seiten[0].content.rendered };
+		}
+	} catch (fehler) {
+		// nicht gefunden
+	}
+	return null;
+}
+
+// Kurznamen der Zukunftsprojekte (für zukunft.html und die Brotkrumen).
+const ZUKUNFTSPROJEKTE = ["zukunftsgleise", "zukunftsbahn", "flexity", "rothensee", "betriebshof-nord", "hasselbachplatz", "linie15", "netzausbau", "busstudie"];
+
+// Das erste Bild einer Seite (für Vorschau-Kacheln) – oder "".
+function erstesBild(html) {
+	const treffer = String(html || "").match(/<img[^>]+src="([^"]+)"/);
+	return treffer ? treffer[1] : "";
 }
 
 
