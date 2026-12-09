@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* MVB – Liniennetz aus echten Fahrplandaten bauen (Transitous / MOTIS 2, DELFI-Daten)
  *
- * Erzeugt data/network.json mit allen Straßenbahn- und Buslinien der MVB:
+ * Erzeugt data/liniennetz.json mit allen Straßenbahn- und Buslinien der MVB:
  *   stations: { id: { n: Name, la, lo } }          – Haltestellen (Bahnsteige zusammengefasst)
  *   lines:    [ { id, name, mode, color, variants: [ { to, stops: [ids], times: [Min.], geo: [[lon,lat]...] } ] } ]
  *
@@ -177,9 +177,17 @@ async function main() {
     st[id] = { n: s.n, la: avg(s.la), lo: avg(s.lo), s: s.sid };
   }
 
-  const data = { generated: new Date().toISOString(), source: 'Transitous (MOTIS 2) · DELFI-Fahrplandaten', day, stations: st, lines: out };
+  // Ausgabe mit ausgeschriebenen deutschen Namen (so liest sie die Webseite)
+  const verkehrsmittel = (m) => (m === 'tram' ? 'strassenbahn' : 'bus');
+  const haltestellen = {};
+  for (const [id, h] of Object.entries(st)) haltestellen[id] = { name: h.n, breitengrad: h.la, laengengrad: h.lo, haltepunkt: h.s };
+  const data = {
+    erstellt: new Date().toISOString(), quelle: 'Transitous (MOTIS 2) · DELFI-Fahrplandaten', stichtag: day, haltestellen,
+    linien: out.map((l) => ({ kennung: verkehrsmittel(l.mode) + '-' + l.name, nummer: l.name, verkehrsmittel: verkehrsmittel(l.mode),
+      varianten: l.variants.map((v) => ({ ziel: v.to, haltestellen: v.stops, fahrzeiten: v.times, verlauf: v.geo })) }))
+  };
   await mkdir(join(ROOT, 'data'), { recursive: true });
-  await writeFile(join(ROOT, 'data', 'network.json'), JSON.stringify(data));
+  await writeFile(join(ROOT, 'data', 'liniennetz.json'), JSON.stringify(data));
   console.log('Fertig:', out.length, 'Linien,', Object.keys(st).length, 'Haltestellen');
   console.log(out.map((l) => l.mode + ' ' + l.name + ' (' + l.variants.length + ')').join(', '));
 }

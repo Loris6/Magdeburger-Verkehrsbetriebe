@@ -1,0 +1,370 @@
+/* =====================================================================
+   grundlagen.js – EINSTELLUNGEN UND HILFSFUNKTIONEN
+   Diese Datei wird auf JEDER Seite als erste geladen. Alles, was hier
+   steht, können die anderen Dateien benutzen.
+
+   LEGENDE
+     1. Einstellungen (Adressen, Kartenmitte …)
+     2. Text sicher machen (gegen eingeschleusten Code)
+     3. Uhrzeit und Datum
+     4. Daten aus dem Internet laden
+     5. Im Browser speichern
+     6. Entfernung berechnen
+     7. Kurzhinweis unten einblenden
+     8. Symbole (Icons)
+     9. Kleine Helfer
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. EINSTELLUNGEN
+   „const“ = ein Wert, der sich nicht mehr ändert.
+   Ein Objekt { name: wert, … } fasst mehrere Werte zusammen.
+   --------------------------------------------------------------------- */
+const EINSTELLUNGEN = {
+	// Schnittstelle der echten MVB-Webseite (WordPress). Daraus kommen Neuigkeiten, Baustellen und Stellen.
+	adresseMvbWebseite: "https://www.mvbnet.de/wp-json/wp/v2",
+	// Nummern der Kategorien auf mvbnet.de: 11 = Baustellen, 12 = Verkehrsmeldungen, 100 = Startseite.
+	kategorieBaustellen: 11,
+	kategorieVerkehrsmeldungen: 12,
+	kategorieStartseite: 100,
+	// Fahrplan-Auskunft „Transitous“: liefert Verbindungen und Abfahrten.
+	adresseFahrplan: "https://api.transitous.org/api",
+	// Dein Muvit-Dienst: liefert Echtzeit (Verspätungen) der MVB und Verkehrsmeldungen.
+	adresseMuvitDienst: "https://muvit-dienst.lorismziray01.workers.dev",
+	// Aussehen der Karte (kostenlos von OpenFreeMap), hell und dunkel.
+	kartenstilHell: "https://tiles.openfreemap.org/styles/positron",
+	kartenstilDunkel: "https://tiles.openfreemap.org/styles/dark",
+	// Mitte der Karte: Alter Markt in Magdeburg. Reihenfolge: [Längengrad, Breitengrad].
+	kartenMitte: [11.6339, 52.1316],
+	// Wie weit die Karte am Anfang hineingezoomt ist (höher = näher).
+	kartenZoom: 12.3,
+	// Wohin Bewerbungen geschickt werden. Leer = nichts wird verschickt (Vorschau-Modus).
+	adresseBewerbungen: "",
+	// Alle 5 Minuten neue Meldungen von mvbnet.de holen (Angabe in Millisekunden: 5 × 60 × 1000).
+	aktualisierungAlleMillisekunden: 5 * 60 * 1000
+};
+
+
+/* ---------------------------------------------------------------------
+   2. TEXT SICHER MACHEN
+   Wenn wir Text von außen (z. B. von mvbnet.de) in die Seite schreiben,
+   könnte darin HTML-Code stecken. Diese Funktion macht aus < und >
+   harmlose Zeichen, damit der Browser sie nur als Text anzeigt.
+   --------------------------------------------------------------------- */
+function sichererText(text) {
+	// Falls gar kein Text kommt (null oder undefined), mit leerem Text weitermachen.
+	if (text === null || text === undefined) {
+		return "";
+	}
+	// String(text) macht aus allem einen Text. replace ersetzt gefährliche Zeichen.
+	return String(text)
+		.replace(/&/g, "&amp;")   // & zuerst, sonst würden die folgenden Ersetzungen doppelt umgewandelt
+		.replace(/</g, "&lt;")    // < öffnet sonst ein HTML-Element
+		.replace(/>/g, "&gt;")    // > schließt ein HTML-Element
+		.replace(/"/g, "&quot;")  // " beendet sonst ein Attribut wie class="…"
+		.replace(/'/g, "&#39;");  // ' dasselbe für einfache Anführungszeichen
+}
+
+// Holt aus HTML-Code nur den reinen Text heraus (ohne <p>, <b> usw.).
+function textAusHtml(html) {
+	// DOMParser liest HTML, ohne es auf der Seite anzuzeigen.
+	const dokument = new DOMParser().parseFromString(String(html || ""), "text/html");
+	// textContent ist der reine Text; mehrere Leerzeichen werden zu einem.
+	return (dokument.body.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+// Nimmt HTML von mvbnet.de und entfernt alles Gefährliche (Skripte, Formulare, Klick-Befehle).
+function bereinigtesHtml(html) {
+	// HTML einlesen, ohne es anzuzeigen.
+	const dokument = new DOMParser().parseFromString(String(html || ""), "text/html");
+	// Diese Elemente werfen wir komplett raus, weil sie Code ausführen oder stören könnten.
+	dokument.querySelectorAll("script, style, iframe, object, embed, form, input, button, link, meta").forEach(function (element) {
+		element.remove();
+	});
+	// Jedes übrig gebliebene Element ansehen …
+	dokument.querySelectorAll("*").forEach(function (element) {
+		// … und jedes seiner Attribute prüfen (Array.from macht aus der Liste ein normales Feld).
+		Array.from(element.attributes).forEach(function (attribut) {
+			const name = attribut.name.toLowerCase();
+			// on…-Attribute (z. B. onclick) führen Code aus; style/class passen nicht zu unserem Design.
+			if (name.startsWith("on") || name === "style" || name === "class" || name === "id" || name === "width" || name === "height" || name === "srcset" || name === "sizes") {
+				element.removeAttribute(attribut.name);
+			}
+		});
+		// Links sollen in einem neuen Tab öffnen, weil sie zu mvbnet.de führen.
+		if (element.tagName === "A") {
+			element.setAttribute("target", "_blank");
+			element.setAttribute("rel", "noopener");
+		}
+	});
+	// WordPress-Reste wie „[/kt_box]“ entfernen und das saubere HTML zurückgeben.
+	return dokument.body.innerHTML.replace(/\[\/?[a-z_]+[^\]]*\]\s*(-->)?/gi, "");
+}
+
+
+/* ---------------------------------------------------------------------
+   3. UHRZEIT UND DATUM
+   Intl.DateTimeFormat formatiert Datum und Zeit auf Deutsch.
+   --------------------------------------------------------------------- */
+const formatUhrzeit = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+const formatDatum = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" });
+const formatDatumLang = new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" });
+
+// Macht aus einem Datum „14:05“.
+function uhrzeit(datum) {
+	return datum ? formatUhrzeit.format(new Date(datum)) : "";
+}
+
+// Macht aus einem Datum „09.12.2026“.
+function datumKurz(datum) {
+	return datum ? formatDatum.format(new Date(datum)) : "";
+}
+
+// Macht aus einem Datum „Mittwoch, 9. Dezember 2026“.
+function datumLang(datum) {
+	return datum ? formatDatumLang.format(new Date(datum)) : "";
+}
+
+// Wie viele Minuten bis zu diesem Zeitpunkt? (negativ = schon vorbei)
+function minutenBis(datum) {
+	// new Date(datum) – Date.now() ergibt Millisekunden; durch 60000 teilen = Minuten.
+	return Math.round((new Date(datum) - Date.now()) / 60000);
+}
+
+// Gibt eine Datumsangabe für ein <input type="datetime-local"> zurück („2026-12-09T14:05“).
+function datumFuerEingabefeld(datum) {
+	// Die Zeitzone abziehen, weil toISOString immer in UTC (Weltzeit) rechnet.
+	const ohneZeitzone = new Date(datum.getTime() - datum.getTimezoneOffset() * 60000);
+	// Nur die ersten 16 Zeichen „JJJJ-MM-TTTHH:MM“ behalten.
+	return ohneZeitzone.toISOString().slice(0, 16);
+}
+
+// Macht aus 75 Minuten „1 Std. 15 Min.“.
+function dauerAlsText(minuten) {
+	minuten = Math.round(minuten);
+	if (minuten < 60) {
+		return minuten + " Min.";
+	}
+	const stunden = Math.floor(minuten / 60);   // ganze Stunden
+	const rest = minuten % 60;                    // % = Rest beim Teilen
+	return stunden + " Std." + (rest ? " " + rest + " Min." : "");
+}
+
+
+/* ---------------------------------------------------------------------
+   4. DATEN AUS DEM INTERNET LADEN
+   „async“ heißt: die Funktion wartet auf das Internet, ohne die Seite
+   einzufrieren. Mit „await“ wartet man auf das Ergebnis.
+   --------------------------------------------------------------------- */
+async function ladeJson(adresse, wartezeitInMillisekunden) {
+	// AbortController kann eine Anfrage abbrechen, wenn sie zu lange dauert.
+	const abbrecher = new AbortController();
+	// Nach der Wartezeit (Standard 15 Sekunden) abbrechen.
+	const zeitgeber = setTimeout(function () {
+		abbrecher.abort();
+	}, wartezeitInMillisekunden || 15000);
+	try {
+		// fetch holt die Adresse aus dem Internet.
+		const antwort = await fetch(adresse, { signal: abbrecher.signal, headers: { Accept: "application/json" } });
+		// antwort.ok ist false bei Fehlern wie 404 (nicht gefunden).
+		if (!antwort.ok) {
+			throw new Error("Fehler " + antwort.status + " bei " + adresse);
+		}
+		// Die Antwort ist JSON-Text – .json() macht daraus JavaScript-Objekte.
+		return await antwort.json();
+	} finally {
+		// „finally“ läuft immer – auch bei Fehlern. Den Zeitgeber aufräumen.
+		clearTimeout(zeitgeber);
+	}
+}
+
+// Baut aus { a: 1, b: "x" } den Text „a=1&b=x“ für eine Internet-Adresse.
+function adressParameter(werte) {
+	const teile = [];
+	// Object.entries macht aus dem Objekt eine Liste von [Name, Wert]-Paaren.
+	Object.entries(werte).forEach(function ([name, wert]) {
+		// Leere Werte weglassen.
+		if (wert === null || wert === undefined || wert === "") {
+			return;
+		}
+		// encodeURIComponent macht Leerzeichen und Umlaute adress-tauglich.
+		teile.push(encodeURIComponent(name) + "=" + encodeURIComponent(wert));
+	});
+	return teile.join("&");
+}
+
+// Liest einen Wert aus der Adresszeile, z. B. bei „stelle.html?id=busfahrer“ → leseAusAdresse("id") = "busfahrer".
+function leseAusAdresse(name) {
+	return new URLSearchParams(window.location.search).get(name);
+}
+
+
+/* ---------------------------------------------------------------------
+   5. IM BROWSER SPEICHERN
+   localStorage merkt sich Werte auf diesem Gerät, auch nach dem Schließen.
+   Wir packen alles in try/catch, weil manche Browser (privater Modus)
+   das Speichern verbieten – dann soll die Seite trotzdem funktionieren.
+   --------------------------------------------------------------------- */
+function speichere(schluessel, wert) {
+	try {
+		// JSON.stringify macht aus Objekten Text, weil localStorage nur Text kann.
+		localStorage.setItem("mvb-" + schluessel, JSON.stringify(wert));
+	} catch (fehler) {
+		// Speichern geht nicht – dann eben nicht. Kein Grund, die Seite abstürzen zu lassen.
+	}
+}
+
+function lade(schluessel, standardwert) {
+	try {
+		const text = localStorage.getItem("mvb-" + schluessel);
+		// Nichts gespeichert? Dann den Standardwert zurückgeben.
+		return text === null ? standardwert : JSON.parse(text);
+	} catch (fehler) {
+		return standardwert;
+	}
+}
+
+
+/* ---------------------------------------------------------------------
+   6. ENTFERNUNG ZWISCHEN ZWEI PUNKTEN (in Metern)
+   „Haversine-Formel“: rechnet auf der Erdkugel statt auf einer Fläche.
+   --------------------------------------------------------------------- */
+function entfernungInMetern(breite1, laenge1, breite2, laenge2) {
+	const erdradius = 6371000;                    // Erdradius in Metern
+	const bogen = Math.PI / 180;                  // Umrechnung Grad → Bogenmaß
+	const unterschiedBreite = (breite2 - breite1) * bogen;
+	const unterschiedLaenge = (laenge2 - laenge1) * bogen;
+	const a = Math.sin(unterschiedBreite / 2) ** 2 +
+		Math.cos(breite1 * bogen) * Math.cos(breite2 * bogen) * Math.sin(unterschiedLaenge / 2) ** 2;
+	return 2 * erdradius * Math.asin(Math.sqrt(a));
+}
+
+
+/* ---------------------------------------------------------------------
+   7. KURZHINWEIS unten in der Mitte (verschwindet nach 3 Sekunden)
+   --------------------------------------------------------------------- */
+function zeigeKurzhinweis(text) {
+	// Neues <div> erzeugen.
+	const hinweis = document.createElement("div");
+	// Klasse für das Aussehen (style.css, Abschnitt 19).
+	hinweis.className = "kurzhinweis";
+	// role="status" sagt Bildschirmlesern: bitte vorlesen.
+	hinweis.setAttribute("role", "status");
+	// textContent setzt reinen Text (sicher, kein HTML).
+	hinweis.textContent = text;
+	// Ans Ende der Seite hängen → wird sichtbar.
+	document.body.appendChild(hinweis);
+	// Nach 3200 Millisekunden wieder entfernen.
+	setTimeout(function () {
+		hinweis.remove();
+	}, 3200);
+}
+
+
+/* ---------------------------------------------------------------------
+   8. SYMBOLE (Icons)
+   Jedes Symbol ist ein kleiner Pfad („path“) in einem SVG-Bild.
+   Die Buchstaben im Pfad sind Zeichenbefehle: M = gehe zu, L/h/v = Linie,
+   a = Bogen, z = Form schließen. Man muss sie nicht verstehen, um sie zu benutzen:
+   symbol("pfeil") liefert das fertige Bild als HTML-Text.
+   --------------------------------------------------------------------- */
+const SYMBOL_PFADE = {
+	pfeil: "M4 12h15M13 6l6 6-6 6",
+	pfeilLinks: "M20 12H5M11 6l-6 6 6 6",
+	nachAussen: "M7 17L17 7M8 7h9v9",
+	suche: "M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM16 16l5 5",
+	menue: "M4 7h16M4 12h16M4 17h16",
+	schliessen: "M6 6l12 12M18 6L6 18",
+	tauschen: "M7 4v15M3 8l4-4 4 4M17 20V5M13 16l4 4 4-4",
+	uhr: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+	info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5",
+	warnung: "M12 3l10 18H2L12 3zM12 10v5M12 18v.5",
+	ort: "M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+	strassenbahn: "M8 3h8M12 3v3M6 6h12a1 1 0 0 1 1 1v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a1 1 0 0 1 1-1zM5 12h14M8 16h.5M15.5 16h.5M8 19l-2 2M16 19l2 2",
+	bus: "M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M7 17v3M17 17v3M7.5 14h1M15.5 14h1",
+	fahrkarte: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7zM14 5v14",
+	person: "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21a8 8 0 0 1 16 0",
+	gebaeude: "M4 21V5l8-2v18M12 7h8v14M2 21h20M7 8h2M7 12h2M7 16h2M15 11h2M15 15h2",
+	koffer: "M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18",
+	zeitung: "M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4",
+	telefon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z",
+	brief: "M3 6h18v12H3zM3 7l9 7 9-7",
+	mond: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
+	sonne: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+	pfeilRunter: "M6 9l6 6 6-6",
+	hochladen: "M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",
+	haken: "M5 12l5 5 9-10",
+	datei: "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6",
+	kalender: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+	euro: "M18 7a6 6 0 1 0 0 10M4 10h9M4 14h9",
+	route: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a4 4 0 0 1 4-4h6M18 9v6a4 4 0 0 1-4 4H8",
+	karte: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14",
+	haus: "M3 11l9-7 9 7M5 9.5V20h14V9.5",
+	frage: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.5v.5",
+	sprechblase: "M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5",
+	fussgaenger: "M13 4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 22l2-7 3 3v4M7 12l2-4 4-1 2 4 3 1M12 15l-1-5",
+	stern: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z",
+	herz: "M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z",
+	rakete: "M5 15c-1 1-1.5 4-1.5 4s3-.5 4-1.5M9 15l-3-3c1-4 4-8 11-9 0 7-5 10-9 11zM14.5 9.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
+	herunterladen: "M12 4v12M7 11l5 5 5-5M4 20h16",
+	muelleimer: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
+	ebenen: "M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5",
+	welt: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
+	fahrrad: "M6 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15l4-7h5l3 7M14 5h3",
+	echtzeit: "M12 13a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7"
+};
+
+// Liefert ein Symbol als HTML-Text. zusatzKlasse ist optional (z. B. "kachel-pfeil").
+function symbol(name, zusatzKlasse) {
+	// Pfad heraussuchen; falls es den Namen nicht gibt, das Info-Symbol nehmen.
+	const pfad = SYMBOL_PFADE[name] || SYMBOL_PFADE.info;
+	// aria-hidden="true": Bildschirmleser überspringen das Bild (es ist nur Schmuck).
+	return '<svg class="symbol' + (zusatzKlasse ? " " + zusatzKlasse : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + pfad + '"/></svg>';
+}
+
+
+/* ---------------------------------------------------------------------
+   9. KLEINE HELFER
+   --------------------------------------------------------------------- */
+
+// Wartet mit dem Ausführen, bis eine Weile nichts passiert ist.
+// Beispiel: Beim Tippen nicht nach jedem Buchstaben suchen, sondern erst nach einer kurzen Pause.
+function verzoegert(funktion, wartezeitInMillisekunden) {
+	let zeitgeber = null;                         // „let“ = Wert darf sich ändern
+	return function (...werte) {                  // ...werte sammelt alle übergebenen Werte
+		clearTimeout(zeitgeber);                  // alten Zeitgeber stoppen …
+		zeitgeber = setTimeout(function () {      // … und neu starten
+			funktion(...werte);
+		}, wartezeitInMillisekunden);
+	};
+}
+
+// Macht aus einem Titel einen Namen für Adressen: „Busfahrer (m/w/d)“ → „busfahrer-m-w-d“.
+function kurznameAus(text) {
+	return String(text || "")
+		.toLowerCase()                                    // alles klein
+		.normalize("NFD").replace(/[̀-ͯ]/g, "") // Akzente entfernen (é → e)
+		.replace(/ß/g, "ss")                              // ß → ss
+		.replace(/[^a-z0-9]+/g, "-")                      // alles andere → Bindestrich
+		.replace(/^-|-$/g, "")                            // Bindestriche am Anfang/Ende weg
+		.slice(0, 80);                                    // höchstens 80 Zeichen
+}
+
+// Vereinfacht einen Text für die Suche: „Lübecker Straße“ → „lubecker str“.
+function suchform(text) {
+	return String(text || "")
+		.toLowerCase()
+		.normalize("NFD").replace(/[̀-ͯ]/g, "")
+		.replace(/ß/g, "ss")
+		.replace(/strasse\b/g, "str")       // „Straße“ und „Str.“ sollen gleich gefunden werden
+		.replace(/str\./g, "str")
+		.replace(/[^a-z0-9]+/g, " ")        // Satzzeichen → Leerzeichen
+		.trim();
+}
+
+// Kürzt einen Text auf eine Länge und hängt „…“ an.
+function gekuerzt(text, laenge) {
+	text = String(text || "");
+	return text.length > laenge ? text.slice(0, laenge).replace(/\s+\S*$/, "") + " …" : text;
+}

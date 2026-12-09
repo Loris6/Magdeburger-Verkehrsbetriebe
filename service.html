@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!--
+	=====================================================================
+	service.html – SERVICE UND KONTAKT
+	Aufbau wie index.html (dort ist jede Zeile von Kopf und Fuß erklärt).
+	Erklärt wird hier vor allem, was NUR auf dieser Seite vorkommt.
+	=====================================================================
+-->
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Service und Kontakt – MVB</title>
+	<meta name="description" content="Kontakt, Kundencenter, Fundsachen und Barrierefreiheit bei der MVB.">
+	<meta name="theme-color" content="#00A04B">
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<!-- data-bereich="service" → seite.js markiert diesen Menüpunkt. -->
+<body data-bereich="service">
+
+	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
+
+	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
+	<header class="kopfbereich">
+		<div class="seitenbreite kopfbereich-zeile">
+			<a class="logo" href="index.html">
+				<img class="logo-zeichen" src="assets/img/logo.svg" alt="">
+				<span class="logo-schrift">Magdeburger<br>Verkehrsbetriebe</span>
+			</a>
+			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
+				<a href="karte.html" data-bereich="karte">Liniennetz</a>
+				<a href="stoerungen.html" data-bereich="stoerungen">Störungen</a>
+				<a href="tickets.html" data-bereich="tickets">Tickets</a>
+				<a href="service.html" data-bereich="service">Service</a>
+				<a href="karriere.html" data-bereich="karriere">Karriere</a>
+				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
+			</nav>
+			<div class="kopfbereich-knoepfe">
+				<a class="symbol-knopf" href="konto.html" aria-label="Mein Konto"><span data-symbol="person"></span></a>
+				<button class="symbol-knopf" id="farbschema-knopf" type="button" aria-label="Dunkler Modus"></button>
+				<button class="symbol-knopf menue-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"></button>
+			</div>
+		</div>
+	</header>
+
+	<main id="inhalt">
+
+		<!-- Seitenkopf: Brotkrumen (wo bin ich?), Überschrift, kurze Einleitung. -->
+		<div class="seitenbreite seitenkopf">
+			<!-- <nav> mit aria-label: Bildschirmleser sagen „Brotkrumen“. -->
+			<nav class="brotkrumen" aria-label="Brotkrumen">
+				<a href="index.html">Startseite</a>
+				<span>›</span>
+				<span>Service</span>
+			</nav>
+			<h1>Service und Kontakt</h1>
+			<p class="einleitung">Alle wichtigen Servicethemen auf einen Blick. Noch Fragen? Dann wende dich direkt an das Service-Team der MVB.</p>
+		</div>
+		<div class="seitenbreite">
+			<!-- Zwei Spalten: links die Themen, rechts der Kontakt. -->
+			<section class="abschnitt zwei-spalten" style="margin-top:24px">
+				<div>
+					<h2 style="margin-bottom:12px">Häufige Themen</h2>
+				<ul class="pfeil-liste">
+					<li><a href="https://www.mvbnet.de/service/kontakte/" target="_blank" rel="noopener"><span>Kontakt<small>Die passenden Kontaktwege für dein Anliegen</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/service/verkaufsstellen/" target="_blank" rel="noopener"><span>Verkaufsstellen und Kundencenter<small>Kundencenter, Verkaufsstellen und Automaten</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/service/mobilitaetshelfer/" target="_blank" rel="noopener"><span>Barrierefrei unterwegs<small>Mobilitätshelfer und Hilfe beim Ein- und Aussteigen</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/service/fundsachen/" target="_blank" rel="noopener"><span>Fundsachen<small>Etwas in Bahn oder Bus verloren?</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/service/fahrkartenkontrolle/" target="_blank" rel="noopener"><span>Fahren ohne Fahrausweis<small>Ticketkontrolle und erhöhtes Beförderungsentgelt</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/service/haeufige-fragen/" target="_blank" rel="noopener"><span>Häufige Fragen<small>Antworten auf einen Blick</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/service/fahrzeugvermietung/" target="_blank" rel="noopener"><span>Fahrzeugvermietung und Werbung<small>Sonderfahrten und Werbung auf Bahnen und Bussen</small></span><span data-symbol="nachAussen"></span></a></li>
+				</ul>
+				</div>
+				<!-- Grüner Kasten mit Telefonnummer. -->
+				<aside class="hinweis-kasten">
+					<h2><span data-symbol="telefon"></span> Service-Team</h2>
+					<p>Telefon: <a href="tel:+493915480">0391 548-0</a></p>
+					<p>Störungen und Umleitungen findest du jederzeit live unter <a href="stoerungen.html">Störungen</a>.</p>
+					<p><a class="knopf knopf-gruen" href="https://www.mvbnet.de/service/kontakte/" target="_blank" rel="noopener"><span data-symbol="brief"></span>Kontaktformular</a></p>
+				</aside>
+			</section>
+		</div>
+
+	</main>
+
+	<!-- ===================== FUSSBEREICH (wie index.html) ===================== -->
+	<footer class="fussbereich">
+		<div class="seitenbreite">
+			<div class="fussbereich-spalten">
+				<div>
+					<h3>Unterwegs</h3>
+					<ul>
+						<li><a href="verbindungen.html">Verbindungen</a></li>
+						<li><a href="abfahrten.html">Abfahrten</a></li>
+						<li><a href="karte.html">Interaktive Karte</a></li>
+						<li><a href="linien.html">Alle Linien</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Aktuell</h3>
+					<ul>
+						<li><a href="stoerungen.html">Störungen</a></li>
+						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
+						<li><a href="tickets.html">Tickets</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>MVB</h3>
+					<ul>
+						<li><a href="unternehmen.html">Unternehmen</a></li>
+						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="service.html">Service und Kontakt</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Kontakt</h3>
+					<ul>
+						<li><a href="tel:+493915480">0391 548-0</a></li>
+						<li><a href="https://www.mvbnet.de" target="_blank" rel="noopener">mvbnet.de</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="fussbereich-unten">
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG · Inhalte von mvbnet.de</p>
+				<nav aria-label="Rechtliches">
+					<a href="https://www.mvbnet.de/impressum/" target="_blank" rel="noopener">Impressum</a>
+					<a href="https://www.mvbnet.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<button class="hilfe-knopf" id="hilfe-knopf" type="button" aria-label="Hilfe"></button>
+
+	<!-- ===================== SKRIPTE (Reihenfolge wie index.html) ===================== -->
+	<script src="assets/js/grundlagen.js"></script>
+	<script src="assets/js/seite.js"></script>
+	<script src="assets/js/linien.js"></script>
+	<script src="assets/js/liniennetz.js"></script>
+	<script src="assets/js/fahrplan.js"></script>
+	<script src="assets/js/meldungen.js"></script>
+	<script src="assets/js/karten.js"></script>
+	<script src="assets/js/bausteine.js"></script>
+</body>
+</html>

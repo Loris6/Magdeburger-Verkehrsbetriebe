@@ -1,68 +1,105 @@
 # MVB – Magdeburger Verkehrsbetriebe (Webseite)
 
-Webseite für die **Magdeburger Verkehrsbetriebe**, im Aufbau **1:1 wie bvg.de**: gleiches 14-Spalten-Raster, gleiche Breakpoints (480/768/960/1200/1472 px), gleiche Maße, Abstände, Radien, Schatten und Schriftgrößen. Überall, wo die BVG Gelb nutzt, steht MVB-Grün. Reines HTML, CSS und JavaScript ohne Build-Schritt – läuft direkt auf GitHub Pages.
+Webseite für die **Magdeburger Verkehrsbetriebe**. Reines HTML, CSS und JavaScript – ohne Build-Schritt, ohne Framework. Jede Seite ist eine eigene HTML-Datei, die man direkt öffnen und bearbeiten kann. Läuft direkt auf GitHub Pages.
 
-- **Schrift:** wie bei der BVG „Transit“. Die Schrift ist lizenzpflichtig und deshalb nicht im Repository. Ist sie auf dem Gerät installiert oder liegen lizenzierte Dateien unter `assets/fonts/` (`TransitPro.woff2`, `TransitPro-Bold.woff2`, `TransitPro-Black.woff2`, `TransitPro-BoldItalic.woff2`), wird sie automatisch genutzt – sonst **Rubik**.
-- **Kein elastisches Scrollen** (`overscroll-behavior: none`) und kein Hineinzoomen.
-- Kopfleiste wie bei der BVG: schwebend, blendet sich beim Herunterscrollen aus und beim Hochscrollen wieder ein.
+**Zum Lernen gebaut:** Jede Datei beginnt mit einer **Legende** (Inhaltsverzeichnis mit Nummern), jede Zeile ist erklärt, alle Namen sind ganze deutsche Wörter (keine Abkürzungen).
+
+## Wo steht was?
+
+```
+index.html            Startseite (hier ist JEDE Zeile HTML erklärt)
+verbindungen.html     Verbindung suchen          ┐
+abfahrten.html        Abfahrten an einer Haltestelle ├ gehören zusammen (Reiter oben)
+karte.html            Interaktive Karte          ┘
+stoerungen.html       Baumaßnahmen und Störungen mit Karte
+neuigkeiten.html      Alle Meldungen von mvbnet.de
+meldung.html          Eine Meldung (meldung.html?id=…)
+linien.html           Alle Linien
+tickets.html          Tickets und Abos
+service.html          Service und Kontakt
+unternehmen.html      Unternehmen
+karriere.html         Alle Stellen
+stelle.html           Eine Stelle (stelle.html?id=…)
+bewerbung.html        Bewerbung in 5 Schritten (alle Felder stehen hier im HTML)
+konto.html            Mein Konto (nur im Browser gespeichert)
+
+assets/css/variables.css   ALLE Farben (hell und dunkel), Scrollbar
+assets/css/style.css       Aussehen – Legende mit 22 Abschnitten oben in der Datei
+
+assets/js/grundlagen.js    Einstellungen (Adressen!) und kleine Helfer – wird zuerst geladen
+assets/js/seite.js         Auf jeder Seite: dunkler Modus, Handy-Menü, Symbole, kein Zoom, Fenster
+assets/js/linien.js        Linien-Zeichen im Muvit-Stil [Tram][9] und Status-Farben
+assets/js/liniennetz.js    Liniennetz laden, Haltestellen suchen, schnellsten Weg berechnen
+assets/js/fahrplan.js      Verbindungen und Abfahrten mit Echtzeit holen
+assets/js/meldungen.js     Neuigkeiten, Störungen und Stellen von mvbnet.de holen
+assets/js/karten.js        Karten zeichnen (Liniennetz, Route, Störungskarte)
+assets/js/bausteine.js     Wiederverwendbare Teile (Eingabefeld mit Vorschlägen, Meldungs-Karten …)
+assets/js/seiten/*.js      Ein Skript pro Seite (z. B. seiten/karte.js nur für karte.html)
+```
+
+Die Skripte werden auf jeder Seite in dieser Reihenfolge geladen – jede Datei darf benutzen, was vor ihr steht:
+`grundlagen → seite → linien → liniennetz → fahrplan → meldungen → karten → bausteine → Seiten-Skript`
+
+## Schreibweise
+
+```css
+.kachel {
+	background: var(--farbe-kachel);     /* jede Eigenschaft in eigener Zeile, mit Erklärung */
+	display: flex;
+}
+```
+
+- Eingerückt wird mit Tabulator.
+- Farben stehen **nur** in `variables.css` und werden mit `var(--farbe-…)` benutzt.
+- Symbole im HTML: `<span data-symbol="uhr"></span>` – `seite.js` setzt das Bild ein (alle Namen in `grundlagen.js`, Abschnitt 8).
 
 ## Farben ändern – eine Datei
 
-**`assets/css/variables.css`** enthält alle Farben:
+**`assets/css/variables.css`**
 
 | Variable | Wofür |
 |---|---|
-| `--mvb-green` (+ Abstufungen) | MVB-Hauptfarbe – falls das Grün nicht stimmt, nur hier ändern |
-| `--scrollbar-*` (oberer Block) | Scrollbar rechts im hellen Modus |
-| `--scrollbar-*` unter `[data-theme="dark"]` | eigene Scrollbar-Farbe im Dark Mode |
-| `--line-tram-1` … `--line-tram-13`, `--line-night`, `--line-bus` | Linienfarben (aus Muvit) |
-| `--st-ontime`, `--st-early`, `--st-slight`, `--st-late` | Status: pünktlich, früher, leicht verspätet, verspätet |
-| `--tr-*` | Streifen der Seitenwechsel-Animation |
-| `--line-closed`, `--line-cross` | Störungskarte: gesperrter Abschnitt und Sperr-Kreuz |
+| `--farbe-mvb-gruen` (+ `-dunkel`, `-hell`) | MVB-Hauptfarbe – falls das Grün nicht stimmt, nur hier ändern |
+| `--scrollbar-…` (oben und im Block `[data-farbschema="dunkel"]`) | Scrollbar im hellen und dunklen Modus |
+| `--farbe-linie-strassenbahn-1` … `-15`, `--farbe-linie-nacht`, `--farbe-linie-bus` | Linienfarben (aus Muvit) |
+| `--farbe-puenktlich`, `--farbe-frueher`, `--farbe-leicht-verspaetet`, `--farbe-verspaetet` | Status-System wie in Muvit |
+| `--farbe-gesperrt`, `--farbe-sperr-kreuz`, `--farbe-linie-ersatzverkehr` | Störungskarte |
 
-## Seiten
+## Funktionen
 
-- **Startseite**: Bühne mit aktueller MVB-Meldung, Fahrplanauskunft (Start/Ziel, „Planen mit Karte“), Wichtige Hinweise, Baumaßnahmen & Störungen, ÖPNV-Netz, Abo/Karriere/Unternehmen, MVB-News, Apps
-- **Verbindungen** mit drei Reitern:
-  - **Verbindung** – Verbindungen mit Echtzeit, proportionale Linienleiste, Zeitstrahl in Linienfarben, Früher/Später
-  - **Abfahrt** – Live-Abfahrtstafel (MVB-Echtzeit über den Muvit-Dienst, sonst Transitous), alle 30 s aktualisiert
-  - **Interaktive Karte** – *Ebene 1*: komplettes Liniennetz, Straßenbahn / Bus / Nacht umschaltbar, Linie antippen zeigt Verlauf und Haltestellen. *Ebene 2*: Start und Ziel wählen (Karte oder Suche) → schnellster Weg mit Umstiegen und Fußwegen (z. B. Bus-Halt → Tram-Halt), jeder Abschnitt in seiner Linienfarbe, dazu die nächste erreichbare Abfahrt je Abschnitt live
-- **Störungsmeldungen** – gefiltert nach Linie/Art/Zeitraum, gruppiert nach Straßenbahn und Bus; jede Meldung hat eine **Störungskarte**: gesperrter Abschnitt ausgegraut, rotes Kreuz an der Sperrung, neuer Fahrweg (Umleitung) bzw. Ersatzverkehr eingezeichnet
-- **Neuigkeiten**, **Abos & Tickets**, **Service & Kontakt**, **Unternehmen**, **Netz & Linien**, **MVB-Konto** (nur auf dem Gerät)
-- **Karriere** – Stellen und Ausbildungsberufe live von mvbnet.de; „Jetzt bewerben“ bleibt auf dieser Seite: Bewerbungs-Korridor in 5 Schritten (Persönliche Daten → Qualifikation → Unterlagen mit Lebenslauf, **Zeugnis 1 und 2 jeweils Vorder- und Rückseite**, Führerschein → Motivationsschreiben → Prüfen & Absenden)
-
-Linien werden wie in **Muvit** angezeigt: Verkehrsmittel-Zeichen + Linie (`[Tram][9]`, `[Bus][73]`), mit dem Muvit-Statussystem (pünktlich grün, früher blau, leicht verspätet orange, verspätet/fällt aus rot).
-
-Weitere Eigenschaften: kein Hineinzoomen auf der ganzen Seite (`assets/js/nozoom.js` + Viewport; die Karten zoomen trotzdem), fließende Größen für jedes Bildschirmformat, Dark Mode (automatisch oder per Mond/Sonne), Seitenwechsel wie in Train Sim Germany: Streifen fädeln ein → Thema der Seite → Streifen fädeln aus.
+- **Interaktive Karte** – *Ebene 1*: ganzes Liniennetz, Straßenbahn / Bus / Nacht umschaltbar, Linie antippen zeigt Verlauf mit allen Haltestellen. *Ebene 2*: Start und Ziel wählen → schnellster Weg mit Umstiegen und Fußwegen, jeder Abschnitt in seiner Linienfarbe, dazu live die nächste erreichbare Abfahrt je Abschnitt.
+- **Störungen** – gefiltert nach Linie, Art und Zeitraum; jede Meldung hat eine Karte: gesperrter Abschnitt grau, rotes Kreuz, neuer Fahrweg bzw. Ersatzverkehr eingezeichnet.
+- **Bewerbung bleibt auf der Seite** – 5 Schritte: Persönliche Daten → Qualifikation → Unterlagen (Lebenslauf, **Zeugnis 1 und 2 je Vorder- und Rückseite**, Führerschein, Sonstiges) → Motivation (mind. 200 Zeichen oder Anschreiben) → Prüfen und Absenden. Entwurf wird automatisch gespeichert.
+- Dunkler Modus, kein elastisches Scrollen, kein Hineinzoomen, Schrift **Rubik**, keine Animation beim Seitenwechsel.
 
 ## Daten – echt und automatisch aktuell
 
 | Was | Quelle |
 |---|---|
-| Neuigkeiten, Baustellen, Stellen | live von **mvbnet.de** (WordPress-Schnittstelle), alle 5 Minuten neu; Ersatzstand `data/news.json` |
-| Störungsmeldungen | zusätzlich INSA-Verkehrsmeldungen über den Muvit-Dienst |
-| Abfahrten (Echtzeit) | MVB-Echtzeit (INSA) über den Muvit-Dienst, sonst Transitous |
-| Verbindungen | Transitous (MOTIS 2) |
-| Liniennetz (`data/network.json`) | aus den DELFI-Fahrplandaten über Transitous gebaut: `node tools/build-network.mjs` |
+| Neuigkeiten, Baustellen, Stellen | live von **mvbnet.de** (WordPress-Schnittstelle), alle 5 Minuten neu; Ersatzstand `data/neuigkeiten.json` |
+| Störungsmeldungen | zusätzlich Verkehrsmeldungen über den Muvit-Dienst |
+| Abfahrten (Echtzeit) | MVB-Echtzeit über den Muvit-Dienst, sonst Transitous |
+| Verbindungen | Transitous |
+| Liniennetz `data/liniennetz.json` | aus den Fahrplandaten gebaut: `node tools/build-network.mjs` |
 | Karte | OpenFreeMap / OpenStreetMap |
 
 Die GitHub Action **„MVB-Daten aktualisieren“** (`.github/workflows/daten.yml`) sichert alle 30 Minuten den Stand von mvbnet.de und baut montags das Liniennetz neu.
 
 ### Störungskarten genauer machen
-Die Karte entsteht automatisch aus dem Meldungstext („zwischen X und Y“, Straßennamen, Linien). Für eine exakte Darstellung kann man eine Meldung in `data/umleitungen.json` überschreiben (Schlüssel = Slug der Meldung):
+Die Karte entsteht automatisch aus dem Meldungstext („zwischen X und Y“, Straßennamen, Linien). Für eine exakte Darstellung kann man eine Meldung in `data/umleitungen.json` überschreiben. Schlüssel = Kurzname der Meldung (steht in der Adresse `meldung.html?id=…`), Punkte als `[Längengrad, Breitengrad]`:
 
 ```json
 {
   "brueckensperrung-nachtbuslinie-n4-wird-umgeleitet-2": {
-    "closed": [[[11.6070, 52.1010], [11.6150, 52.1000]]],
-    "cross": [[11.6110, 52.1005]],
-    "detour": [{ "coords": [[11.6070, 52.1010], [11.6100, 52.1050], [11.6150, 52.1000]], "label": "Umleitung N4" }]
+    "gesperrt": [[[11.6070, 52.1010], [11.6150, 52.1000]]],
+    "kreuze": [[11.6110, 52.1005]],
+    "umleitungen": [[[11.6070, 52.1010], [11.6100, 52.1050], [11.6150, 52.1000]]]
   }
 }
 ```
 
 ### Bewerbungen empfangen
-In `assets/js/core.js` bei `bewerbungEndpoint` die Adresse eines Formular-Empfängers eintragen (nimmt `multipart/form-data` an, z. B. ein eigener Worker). Solange das Feld leer ist, läuft die Bewerbung im Vorschau-Modus und nichts verlässt das Gerät.
+In `assets/js/grundlagen.js` bei `adresseBewerbungen` die Adresse eines Formular-Empfängers eintragen (nimmt `multipart/form-data` an). Solange das Feld leer ist, läuft die Bewerbung im Vorschau-Modus und nichts verlässt das Gerät.
 
 ## Hinweis zum Muvit-Dienst
 Der Muvit-Dienst erlaubt Abfragen von `https://loris6.github.io` – die Seite muss also dort (GitHub Pages) liegen, damit die MVB-Echtzeit funktioniert. Ohne ihn nutzt die Seite Transitous.

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!--
+	=====================================================================
+	tickets.html – TICKETS UND ABOS
+	Aufbau wie index.html (dort ist jede Zeile von Kopf und Fuß erklärt).
+	Erklärt wird hier vor allem, was NUR auf dieser Seite vorkommt.
+	=====================================================================
+-->
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Tickets und Abos – MVB</title>
+	<meta name="description" content="Tickets, Abos und Deutschlandticket bei der MVB.">
+	<meta name="theme-color" content="#00A04B">
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<!-- data-bereich="tickets" → seite.js markiert diesen Menüpunkt. -->
+<body data-bereich="tickets">
+
+	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
+
+	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
+	<header class="kopfbereich">
+		<div class="seitenbreite kopfbereich-zeile">
+			<a class="logo" href="index.html">
+				<img class="logo-zeichen" src="assets/img/logo.svg" alt="">
+				<span class="logo-schrift">Magdeburger<br>Verkehrsbetriebe</span>
+			</a>
+			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
+				<a href="karte.html" data-bereich="karte">Liniennetz</a>
+				<a href="stoerungen.html" data-bereich="stoerungen">Störungen</a>
+				<a href="tickets.html" data-bereich="tickets">Tickets</a>
+				<a href="service.html" data-bereich="service">Service</a>
+				<a href="karriere.html" data-bereich="karriere">Karriere</a>
+				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
+			</nav>
+			<div class="kopfbereich-knoepfe">
+				<a class="symbol-knopf" href="konto.html" aria-label="Mein Konto"><span data-symbol="person"></span></a>
+				<button class="symbol-knopf" id="farbschema-knopf" type="button" aria-label="Dunkler Modus"></button>
+				<button class="symbol-knopf menue-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"></button>
+			</div>
+		</div>
+	</header>
+
+	<main id="inhalt">
+
+		<!-- Seitenkopf: Brotkrumen (wo bin ich?), Überschrift, kurze Einleitung. -->
+		<div class="seitenbreite seitenkopf">
+			<!-- <nav> mit aria-label: Bildschirmleser sagen „Brotkrumen“. -->
+			<nav class="brotkrumen" aria-label="Brotkrumen">
+				<a href="index.html">Startseite</a>
+				<span>›</span>
+				<span>Tickets</span>
+			</nav>
+			<h1>Tickets und Abos</h1>
+			<p class="einleitung">Spontan, regelmäßig, digital oder auf Papier: Hier findest du das passende Ticket für Magdeburg. Verbindliche Preise stehen immer auf mvbnet.de.</p>
+		</div>
+		<div class="seitenbreite">
+			<!-- Abschnitt „Abos“ als Kacheln. -->
+			<section class="abschnitt" style="margin-top:24px">
+				<h2 style="margin-bottom:20px">Abos</h2>
+				<div class="kachel-raster">
+					<a class="kachel kachel-gruen" href="https://www.mvbnet.de/fahrkarten/deutschlandticket/" target="_blank" rel="noopener">
+						<span class="kachel-symbol"><span data-symbol="fahrkarte"></span></span>
+						<h3>Deutschlandticket</h3>
+						<span class="kachel-text">Ein Monat, ganz Deutschland, alle Busse und Bahnen im Nahverkehr.</span>
+						<span class="kachel-pfeil" data-symbol="nachAussen"></span>
+					</a>
+					<a class="kachel" href="https://www.mvbnet.de/abo-uebersicht/" target="_blank" rel="noopener">
+						<span class="kachel-symbol"><span data-symbol="kalender"></span></span>
+						<h3>Alle Abos</h3>
+						<span class="kachel-text">Schülerticket, Jobticket, Semesterticket, Sozialticket.</span>
+						<span class="kachel-pfeil" data-symbol="nachAussen"></span>
+					</a>
+					<a class="kachel" href="https://abo.mvbnet.de/" target="_blank" rel="noopener">
+						<span class="kachel-symbol"><span data-symbol="person"></span></span>
+						<h3>Abo verwalten</h3>
+						<span class="kachel-text">Daten ändern, Abo kündigen, Kundennummer finden.</span>
+						<span class="kachel-pfeil" data-symbol="nachAussen"></span>
+					</a>
+				</div>
+			</section>
+
+			<!-- Abschnitt „Tickets“ als Pfeil-Liste. -->
+			<section class="abschnitt">
+				<h2 style="margin-bottom:12px">Tickets</h2>
+				<ul class="pfeil-liste">
+					<li><a href="https://www.mvbnet.de/fahrkarten/" target="_blank" rel="noopener"><span>Eine Fahrt<small>Einzelfahrt und Kurzstrecke – auch günstiger per Handyticket</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/fahrkarten/" target="_blank" rel="noopener"><span>Mehrere Fahrten<small>4-Fahrten-Karte und Kurzstrecken-Karte</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/fahrkarten/" target="_blank" rel="noopener"><span>Ein Tag<small>24-Stunden-Karte</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/fahrkarten/" target="_blank" rel="noopener"><span>Woche und Monat ohne Abo<small>Wochen- und Monatskarten, auch für Schüler und Azubis</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/fahrkarten/sondertickets/" target="_blank" rel="noopener"><span>Für Gäste<small>Sondertickets für Veranstaltungen und Touristen</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/fahrkarten/handyticket/" target="_blank" rel="noopener"><span>Handyticket<small>Tickets direkt auf dem Smartphone kaufen</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/fahrinfo/befoerderungsbedingungen/" target="_blank" rel="noopener"><span>Fahrrad und Hund<small>Was du mitnehmen darfst – Beförderungsbedingungen</small></span><span data-symbol="nachAussen"></span></a></li>
+				</ul>
+			</section>
+		</div>
+
+	</main>
+
+	<!-- ===================== FUSSBEREICH (wie index.html) ===================== -->
+	<footer class="fussbereich">
+		<div class="seitenbreite">
+			<div class="fussbereich-spalten">
+				<div>
+					<h3>Unterwegs</h3>
+					<ul>
+						<li><a href="verbindungen.html">Verbindungen</a></li>
+						<li><a href="abfahrten.html">Abfahrten</a></li>
+						<li><a href="karte.html">Interaktive Karte</a></li>
+						<li><a href="linien.html">Alle Linien</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Aktuell</h3>
+					<ul>
+						<li><a href="stoerungen.html">Störungen</a></li>
+						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
+						<li><a href="tickets.html">Tickets</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>MVB</h3>
+					<ul>
+						<li><a href="unternehmen.html">Unternehmen</a></li>
+						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="service.html">Service und Kontakt</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Kontakt</h3>
+					<ul>
+						<li><a href="tel:+493915480">0391 548-0</a></li>
+						<li><a href="https://www.mvbnet.de" target="_blank" rel="noopener">mvbnet.de</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="fussbereich-unten">
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG · Inhalte von mvbnet.de</p>
+				<nav aria-label="Rechtliches">
+					<a href="https://www.mvbnet.de/impressum/" target="_blank" rel="noopener">Impressum</a>
+					<a href="https://www.mvbnet.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<button class="hilfe-knopf" id="hilfe-knopf" type="button" aria-label="Hilfe"></button>
+
+	<!-- ===================== SKRIPTE (Reihenfolge wie index.html) ===================== -->
+	<script src="assets/js/grundlagen.js"></script>
+	<script src="assets/js/seite.js"></script>
+	<script src="assets/js/linien.js"></script>
+	<script src="assets/js/liniennetz.js"></script>
+	<script src="assets/js/fahrplan.js"></script>
+	<script src="assets/js/meldungen.js"></script>
+	<script src="assets/js/karten.js"></script>
+	<script src="assets/js/bausteine.js"></script>
+</body>
+</html>

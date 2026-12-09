@@ -16,9 +16,9 @@ const posts = await get(`${WP}/posts?per_page=40&_embed=wp:featuredmedia`);
 const out = posts.map((p) => {
   const m = p._embedded && p._embedded['wp:featuredmedia'] && p._embedded['wp:featuredmedia'][0];
   return {
-    id: p.id, slug: p.slug, date: p.date, modified: p.modified, link: p.link, title: strip(p.title.rendered),
-    excerpt: strip(p.excerpt.rendered).replace(/\s*\[…\]/, ' …'), html: p.content.rendered, text: strip(p.content.rendered),
-    img: (m && m.source_url) || '', cats: p.categories || []
+    nummer: p.id, kurzname: p.slug, datum: p.date, link: p.link, titel: strip(p.title.rendered),
+    auszug: strip(p.excerpt.rendered).replace(/\s*\[…\]/, ' …'), html: p.content.rendered, text: strip(p.content.rendered),
+    bild: (m && m.source_url) || '', kategorien: p.categories || []
   };
 });
 // Stellenangebote (einfach aufbereitet, die Seite liest sonst die Originalseite)
@@ -35,10 +35,10 @@ for (const [slug, kind] of [['stellenangebote', 'Stellenangebot'], ['ausbildung'
       let body = chunk.slice(chunk.indexOf('>', bi) + 1).replace(/(<\/div>\s*){2,}\s*$/, '');
       body = body.replace(/<a[^>]*>[\s\S]*?(?:Onlinebewerbung|bewerben)[\s\S]*?<\/a>/gi, '');
       const text = strip(body);
-      jobs.push({ slug: title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80), title, kind, html: body, text, contact: '', phone: (text.match(/(0391[\s/\-]*[\d\s\-]{4,14}\d)/) || [''])[0], mail: (body.match(/[\w.\-]+@mvbnet\.de/) || [''])[0] });
+      jobs.push({ kurzname: title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80), titel: title, art: kind, html: body, text, ansprechperson: '', telefon: (text.match(/(0391[\s/\-]*[\d\s\-]{4,14}\d)/) || [''])[0], email: (body.match(/[\w.\-]+@mvbnet\.de/) || [''])[0] });
     }
   } catch (e) { console.warn(e.message); }
 }
 await mkdir(join(ROOT, 'data'), { recursive: true });
-await writeFile(join(ROOT, 'data', 'news.json'), JSON.stringify({ generated: new Date().toISOString(), source: 'mvbnet.de', posts: out, jobs }));
+await writeFile(join(ROOT, 'data', 'neuigkeiten.json'), JSON.stringify({ erstellt: new Date().toISOString(), quelle: 'mvbnet.de', meldungen: out, stellen: jobs }));
 console.log('Gesichert:', out.length, 'Meldungen,', jobs.length, 'Stellen');

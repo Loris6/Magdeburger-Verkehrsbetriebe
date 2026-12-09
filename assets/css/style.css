@@ -1,888 +1,2244 @@
-/* MVB – Magdeburger Verkehrsbetriebe
-   Layout 1:1 nach dem BVG-Vorbild (Raster, Maße, Abstände, Schriftgrößen, Breakpoints 480/768/960/1200/1472).
-   Farben: variables.css. Schrift: „Transit“ wie bei der BVG (falls vorhanden), sonst Rubik. */
+/* =====================================================================
+   style.css – AUSSEHEN DER GANZEN WEBSEITE
+   =====================================================================
 
-@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,700;0,900;1,700&display=swap');
-/* Hausschrift der BVG – lizenzpflichtig, nicht im Repository. Liegt sie lokal vor oder unter assets/fonts/, wird sie genutzt. */
-@font-face { font-family: "Transit"; font-weight: 400; font-style: normal; font-display: swap; src: local("Transit"), local("TransitPro"), local("Transit Pro"), url(../fonts/TransitPro.woff2) format("woff2"); }
-@font-face { font-family: "Transit"; font-weight: 700; font-style: normal; font-display: swap; src: local("Transit Bold"), local("TransitPro-Bold"), url(../fonts/TransitPro-Bold.woff2) format("woff2"); }
-@font-face { font-family: "Transit"; font-weight: 900; font-style: normal; font-display: swap; src: local("Transit Black"), local("TransitPro-Black"), url(../fonts/TransitPro-Black.woff2) format("woff2"); }
-@font-face { font-family: "Transit"; font-weight: 700; font-style: italic; font-display: swap; src: local("Transit Bold Italic"), local("TransitPro-BoldItalic"), url(../fonts/TransitPro-BoldItalic.woff2) format("woff2"); }
+   SO IST EINE CSS-REGEL AUFGEBAUT
+     .kachel {                      ← „Selektor“: für welche Elemente gilt die Regel?
+         background: #ffffff;       ← „Eigenschaft: Wert;“  (Hintergrund weiß)
+         padding: 16px;             ← jede Eigenschaft in einer eigenen Zeile
+     }
+   Ein Punkt vor dem Namen (.kachel) meint die HTML-Klasse  class="kachel".
+   Alle Farben kommen aus variables.css:  var(--farbe-mvb-gruen)
 
-/* ---------- Raster-Variablen (wie BVG) ---------- */
-:root { --gg: 0rem; --gc: 100%; --gp: 1.125rem; --hd-top: .5rem; --font: "Transit", "Rubik", Arial, Helvetica, sans-serif; color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-@media (min-width: 480px) { :root { --hd-top: 1rem; } }
-@media (min-width: 768px) { :root { --gg: 1.875rem; --gc: 5rem; --gp: 2.5rem; } }
-@media (min-width: 960px) { :root { --hd-top: 2rem; } }
-@media (min-width: 1200px) { :root { --gp: 4.6875rem; } }
+   LEGENDE – wo steht was? (mit Strg+F nach der Nummer suchen, z. B. „ 4. “)
+      1. Grundeinstellungen (gilt für alles)
+      2. Scrollbar
+      3. Seitenbreite und Abschnitte
+      4. Kopfbereich (Logo und Menü oben)
+      5. Knöpfe
+      6. Startseite: Bühne (großes Bild oben)
+      7. Suchkasten (Start / Ziel)
+      8. Eingabefelder und Vorschläge
+      9. Hinweis-Kasten
+     10. Kacheln und Kachel-Raster
+     11. Pfeil-Liste
+     12. Neuigkeiten-Karten
+     13. Störungen (Liste, Schilder, Aufklapp-Einträge)
+     14. Linien-Zeichen im Muvit-Stil und Status-Farben
+     15. Verbindungs-Ergebnisse (Zeitstrahl)
+     16. Abfahrtstafel
+     17. Interaktive Karte
+     18. Formulare (Anmeldung, Bewerbung, Stellen-Seite)
+     19. Fenster (Dialog) und Kurzhinweis
+     20. Fußbereich
+     21. Hilfe-Knopf
+     22. Anpassungen für Tablets und Handys
+   ===================================================================== */
 
-/* ---------- Grundlagen ---------- */
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; line-height: 1.15; min-height: 100%; overflow-y: scroll; scrollbar-gutter: stable; scroll-behavior: smooth;
-  overscroll-behavior: none; /* kein elastisches Scrollen */ background: var(--bg); }
-body { margin: 0; min-height: 100vh; overscroll-behavior: none; font-family: var(--font); font-size: 1.25rem; line-height: 1.5; color: var(--fg); background: var(--bg);
-  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; -webkit-tap-highlight-color: rgba(0, 0, 0, .05);
-  touch-action: pan-x pan-y; overflow-x: hidden; }
-h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote, dl, dd { margin: 0; padding: 0; }
-h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
-ul, ol { list-style: none; }
-a { color: inherit; text-decoration: none; }
-img, svg, video { display: block; max-width: 100%; }
-button, input, select, textarea { font: inherit; color: inherit; margin: 0; }
-button { background: none; border: 0; padding: 0; cursor: pointer; }
-address { font-style: normal; }
-.ic { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
-.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-:focus-visible { outline: .125rem solid var(--link); outline-offset: .125rem; }
-
-/* Scrollbar (Farben in variables.css) */
-html { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
-::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
-::-webkit-scrollbar-track { background: var(--scrollbar-track); }
-::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: var(--scrollbar-radius); border: 3px solid var(--scrollbar-thumb-border); }
-::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
-
-/* ---------- 14-Spalten-Raster ---------- */
-.g { display: grid; grid-template-columns: minmax(.5rem, 1fr) repeat(12, minmax(0, 100%)) minmax(.5rem, 1fr); column-gap: var(--gg); }
-@media (min-width: 480px) { .g { grid-template-columns: minmax(calc(var(--gp) - var(--gg)), 1fr) repeat(12, minmax(0, var(--gc))) minmax(calc(var(--gp) - var(--gg)), 1fr); } }
-.g > * { grid-column: 2 / 14; min-width: 0; }
-.g-normal > * { grid-column: 2 / 14; }
-@media (min-width: 768px) { .g-normal > * { grid-column: 2 / 12; } }
-@media (min-width: 960px) { .g-normal > * { grid-column: 2 / 10; } }
-.g-home > * { grid-column: 2 / 14; }
-@media (min-width: 1200px) { .g-home > * { grid-column: 3 / 13; } }
-.stack > * + * { margin-top: 2.5rem; }
-@media (min-width: 768px) { .stack > * + * { margin-top: 4rem; } }
-
-/* ---------- Seite ---------- */
-.page { display: flex; flex-direction: column; min-height: 100vh; margin-top: 4.5rem; }
-@media (min-width: 480px) { .page { margin-top: 5rem; } }
-@media (min-width: 768px) { .page { margin-top: 7rem; } }
-.page--home { margin-top: 0; }
-.page--grey { background: var(--bg-subtle); }
-#app { flex: 1 0 auto; }
 
 /* =====================================================================
-   KOPFLEISTE
+   1. GRUNDEINSTELLUNGEN
    ===================================================================== */
-.hd { position: fixed; top: var(--hd-top); left: 0; z-index: 400; width: 100%; padding: 0 .5rem; pointer-events: none; }
-@media (min-width: 480px) { .hd { padding: 0 1rem; } }
-@media (min-width: 1472px) { .hd { padding: 0; } }
-.hd-overlay { position: fixed; top: 0; left: 0; z-index: 398; width: 100%; height: var(--hd-top); background: var(--bg); transition: transform .15s ease-in-out; }
-.hd.is-hidden + .hd-overlay { transform: translateY(calc(-1 * var(--hd-top))); transition-duration: .4s; }
-.hd__nav { position: relative; max-width: 1440px; margin-inline: auto; color: var(--grey-900); font-weight: 700; }
-.hd__bar { pointer-events: auto; display: flex; align-items: center; gap: .5rem; min-height: 4rem; padding: .75rem .5rem; background: var(--white); border-radius: .75rem; box-shadow: var(--shadow-200); transition: transform .15s ease-in-out, box-shadow .3s ease-in; }
-@media (min-width: 480px) { .hd__bar { gap: 1.5rem; padding: .75rem 1rem; } }
-@media (min-width: 768px) { .hd__bar { min-height: 5rem; padding: .75rem 1.5rem; } }
-@media (min-width: 960px) { .hd.is-hidden .hd__bar { transform: translateY(-7rem); transition: transform .4s ease-in-out, box-shadow 2s ease-out; box-shadow: 0 0 transparent; } }
-.hd__logo { display: flex; align-items: center; margin-right: auto; border-radius: .25rem; }
-.hd__logo svg { height: 2.5rem; width: auto; transform: scale(.97); transition: transform .1s ease; }
-@media (min-width: 768px) { .hd__logo svg { height: 3.375rem; } }
-.hd__logo:hover svg { transform: scale(1); }
-.hd__logo:active svg { transform: scale(.95); }
-.hd__center { display: none; gap: .75rem; font-size: .875rem; }
-@media (min-width: 1025px) { .hd__center { display: flex; } }
-.nav-item { display: flex; align-items: center; gap: .75rem; min-height: 2.5rem; padding: 0 .75rem; border-radius: .25rem; background: var(--white); color: var(--grey-900); font-size: .875rem; font-weight: 700; line-height: 1.5; transition: background-color .18s ease-out; }
-.nav-item:hover { background: var(--grey-25); }
-.nav-item:active { background: var(--grey-5); }
-.nav-item > span { padding: .25rem 0; }
-.nav-item[aria-current="page"] > span { text-decoration: underline; text-underline-offset: .1em; }
-.hd__right { display: flex; align-items: center; gap: .5rem; }
-@media (min-width: 480px) { .hd__right { gap: .75rem; } }
-.icon-btn { display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: .5rem; color: var(--grey-900); transition: background-color .18s ease-out; }
-.icon-btn:hover, .icon-btn[aria-expanded="true"] { background: var(--grey-25); }
-.icon-btn:active { background: var(--mvb-green); }
-.icon-btn .ic { width: 1.5rem; height: 1.5rem; }
 
-/* Menü (Popover unter dem Menü-Knopf) */
-.menu { position: absolute; right: 1.5rem; top: calc(100% + 1.25rem); width: calc(100vw - 2rem); max-height: calc(100vh - 9rem); overflow: auto; overscroll-behavior: contain; pointer-events: auto;
-  background: var(--white); border: .0625rem solid var(--grey-25); border-radius: .75rem; box-shadow: var(--shadow-200); animation: menu-slide .2s; }
-@media (min-width: 801px) { .menu { width: 22rem; } }
-@media (max-width: 479px) { .menu { right: 0; } }
-.menu__in { display: flex; flex-direction: column; gap: .25rem; padding: 1.25rem; }
-.menu .nav-item { width: 100%; }
-.menu .nav-item .ic { width: 1.5rem; height: 1.5rem; }
-.menu hr { border: 0; border-top: .0625rem solid var(--grey-50); margin: .5rem 0; }
-@keyframes menu-slide { from { opacity: 0; transform: translateY(-.5rem); } }
+/* Schriftart Rubik von Google laden (kostenlos, gut lesbar). */
+@import url("https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap");
 
-/* Suche (Dialog über der Kopfleiste) */
-.search { position: fixed; top: var(--hd-top); left: 0; z-index: 403; width: 100%; padding: 0 .5rem; }
-.search__box { max-width: 1440px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) 3fr minmax(0, 1fr); align-items: center; gap: .5rem; height: 5rem; padding: .5rem 1rem; background: var(--white); border-radius: .75rem; box-shadow: var(--shadow-200); }
-.search__box .hd__logo svg { height: 3.375rem; }
-.search__fld { position: relative; background: var(--grey-5); border-radius: .5rem; }
-.search__fld input { width: 100%; height: 3rem; border: 0; background: none; padding: 1.25rem 1rem 0; font-size: 1rem; font-weight: 700; outline-offset: 0; border-radius: .5rem; }
-.search__fld span { position: absolute; left: 1rem; top: .25rem; font-size: .875rem; color: var(--grey-500); }
-.search__close { justify-self: end; }
-.search__res { max-width: calc(1440px * .6); margin: .75rem auto 0; background: var(--white); border-radius: .75rem; box-shadow: var(--shadow-200); padding: .5rem 1rem; max-height: 70vh; overflow: auto; }
-.search__res:empty { display: none; }
-.search__item { position: relative; display: flex; gap: .75rem; align-items: center; padding: .75rem .5rem; margin: .5rem 0; border-radius: .5rem; font-size: 1rem; }
-.search__item:hover { background: var(--grey-5); }
-.search__item small { display: block; color: var(--grey-500); font-size: .875rem; }
-.search__head { font-size: .875rem; color: var(--grey-500); margin: .75rem .5rem 0; }
-.backdrop { position: fixed; inset: 0; z-index: 402; background: rgba(37, 37, 37, .4); }
-
-/* =====================================================================
-   BUTTONS (wie BdsButton)
-   ===================================================================== */
-.btn { --px: 1.25rem; display: inline-flex; flex-shrink: 0; justify-content: center; align-items: center; gap: .5rem; width: fit-content; min-height: 2.5rem; padding: .5rem calc(.25rem + var(--px));
-  border: .0625rem solid transparent; border-radius: .5rem; background: transparent; color: var(--grey-900); font-size: 1rem; font-weight: 700; line-height: 1.5; text-align: center; text-decoration: none; cursor: pointer;
-  transition: box-shadow 50ms ease-out, background-color .1s ease-in-out; text-wrap: balance; }
-.btn .ic { width: 1.5rem; height: 1.5rem; }
-.btn:hover { box-shadow: inset 0 0 0 .0625rem var(--grey-900); border-color: var(--grey-900); background-color: var(--mvb-green); color: var(--on-green); }
-.btn:active { background-color: var(--mvb-green); }
-.btn--icon { padding-left: 1.25rem; }
-.btn--sm { min-height: 2rem; font-size: .875rem; --px: .5rem; padding: .25rem .5rem; }
-.btn--sm .ic { width: 1.25rem; height: 1.25rem; }
-.btn--lg { min-height: 3rem; font-size: 1.25rem; --px: 1.5rem; }
-.btn--lg .ic { width: 2rem; height: 2rem; }
-.btn--fill { background: var(--mvb-green); color: var(--on-green); min-width: 5rem; padding: .5rem 1.5rem; }
-.btn--fill.btn--icon { padding: .5rem 1.5rem .5rem 1.25rem; }
-.btn--grey { background: var(--grey-25); color: var(--grey-900); }
-.btn--outline { border-color: var(--grey-900); }
-.btn--plain { text-decoration: underline; text-underline-offset: .1em; padding: 0 .5rem; }
-.btn--full { width: 100%; }
-.btn[disabled] { cursor: not-allowed; color: var(--grey-300); background: var(--grey-25); box-shadow: none; border-color: transparent; }
-
-/* Tags (BdsTag small) */
-.tag { display: inline-flex; flex-shrink: 0; justify-content: center; align-items: center; gap: .25rem; min-height: 1.25rem; padding: .75px .25rem 0; border-radius: .25rem; font-size: .75rem; font-weight: 700; line-height: 1.3; vertical-align: middle; background: var(--grey-25); color: var(--grey-900); }
-.tag--info { background: var(--info-bg); color: var(--info-fg); }
-.tag--warn { background: var(--warn-bg); color: var(--warn-fg); }
-.tag--success { background: var(--success-bg); color: var(--success-fg); }
-.tag--md { min-height: 1.5rem; padding: 2px .5rem 0; font-size: .875rem; }
-
-/* =====================================================================
-   STARTSEITE – Bühne
-   ===================================================================== */
-.stage-wrap { position: relative; z-index: 399; display: flex; flex-direction: column; }
-.stage { position: relative; display: block; margin-bottom: 2rem; }
-@media (min-width: 768px) { .stage { display: grid; height: 480px; margin-bottom: 3rem; } }
-@media (min-width: 960px) { .stage { height: 640px; } }
-.stage__fig { grid-column: 1 / -1 !important; position: relative; width: 100%; height: 360px; top: 0; left: 0; overflow: hidden; background: var(--mvb-green-dark); opacity: 0; animation: slide-in .8s .5s forwards; }
-@media (min-width: 768px) { .stage__fig { position: absolute; height: 480px; } }
-@media (min-width: 960px) { .stage__fig { height: 640px; } .stage__fig::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .16) 20%, rgba(0, 0, 0, .087) 56.5%, rgba(0, 0, 0, 0)); } }
-.stage__fig img, .stage__fig svg { width: 100%; height: 100%; object-fit: cover; }
-.stage__card { position: relative; z-index: 1; align-self: center; grid-column: 2 / 14; margin: -2.5rem .5rem 0; padding: 1rem; border-radius: .75rem; background: var(--mvb-green); color: var(--on-green); opacity: 0; animation: slide-in .8s .8s forwards; }
-@media (min-width: 480px) { .stage__card { margin: -2.5rem 1.25rem 0; } }
-@media (min-width: 768px) { .stage__card { margin: 0; grid-column: 3 / 9; } }
-@media (min-width: 960px) { .stage__card { grid-column: 3 / 7; margin-left: calc(var(--gg) * -1); } }
-@media (min-width: 1200px) { .stage__card { padding: 2rem; } }
-.stage__top { font-size: .875rem; line-height: 1.5; margin-bottom: .25rem; }
-@media (min-width: 768px) { .stage__top { font-size: 1rem; } }
-@media (min-width: 960px) { .stage__top { font-size: 1.25rem; } }
-.stage__h { font-size: 1.5rem; line-height: 1.2; font-weight: 700; margin-bottom: 1.25rem; hyphens: auto; overflow-wrap: break-word; }
-@media (min-width: 768px) { .stage__h { font-size: 1.75rem; } }
-@media (min-width: 1200px) { .stage__h { font-size: 2rem; } }
-.stage__cta { width: 100%; min-height: 3rem; background: #FFFFFF; color: #252525; border-radius: .5rem; padding: .5rem 2rem .5rem 1.5rem; font-size: 1rem; opacity: 0; animation: slide-in .8s 1s forwards; }
-@media (min-width: 768px) { .stage__cta { font-size: 1.25rem; } }
-.stage__cta .ic { margin-right: .25rem; }
-.stage__copy { position: absolute; right: .75rem; bottom: 3rem; z-index: 2; }
-@media (min-width: 768px) { .stage__copy { right: 0; bottom: 6.25rem; } }
-@media (min-width: 960px) { .stage__copy { bottom: 5rem; } }
-@media (min-width: 1200px) { .stage__copy { bottom: .25rem; } }
-.copy-btn { display: grid; place-items: center; width: 2rem; height: 2rem; margin: .5rem; border-radius: .5rem; background: #FFFFFF; color: #252525; font-size: 1.25rem; line-height: 1; }
-.copy-btn span { display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border: 1.5px solid #252525; border-radius: 50%; font-size: 1.125rem; }
-@keyframes slide-in { from { opacity: 0; transform: translateX(2rem); } to { opacity: 1; transform: none; } }
-
-/* Fahrplanauskunft (Startseite) */
-.cf { position: relative; z-index: 1; background: var(--white); border-radius: .75rem; margin-bottom: 1.5rem; }
-@media (min-width: 768px) { .cf--home { margin-top: -6.1rem; } .cf--home::before { content: ""; position: absolute; inset: -1.5rem; background: var(--white); border-radius: .75rem; } }
-.cf__form { position: relative; display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 1rem 0; padding: 1rem; border: .0625rem solid var(--grey-50); border-radius: .75rem; }
-@media (min-width: 768px) { .cf__form { padding: 1.5rem; } }
-@media (min-width: 960px) { .cf__form { padding: 2rem; } }
-@media (min-width: 768px) { .cf--home .cf__form { border: 0; padding: 0; } }
-@media (min-width: 768px) {
-  .cf__form { grid-template-columns: minmax(0, 1.5fr) 3.5rem minmax(0, 1.5fr) 2.5rem 1fr 1.25rem 1fr; row-gap: 0; }
-  .cf__start { grid-column: 1; grid-row: 1; }
-  .cf__swap { grid-column: 2; grid-row: 1; }
-  .cf__dest { grid-column: 3; grid-row: 1; }
-  .cf__submit { grid-column: 5; grid-row: 1; }
-  .cf__map { grid-column: 7; grid-row: 1; }
-  .cf__when { grid-column: 1; grid-row: 2; margin-top: 1rem; }
-  .cf__more { grid-column: 3; grid-row: 2; margin-top: 1rem; }
-  .cf__time { grid-column: 1; grid-row: 3; margin-top: 1rem; }
-}
-.cf__input { position: relative; border: .0625rem solid var(--grey-300); border-radius: .5rem; background: var(--white); }
-.cf__input:focus-within { outline: .125rem solid var(--link); outline-offset: .125rem; }
-.cf__input input { display: block; width: 100%; min-height: 3rem; border: 0; background: none; padding: 1.25rem 1rem 0 1.25rem; font-size: 1rem; line-height: 1.25rem; color: var(--grey-900); border-radius: .5rem; outline: none; text-overflow: ellipsis; touch-action: manipulation; }
-.cf__start input:not(:focus) { padding-right: 3.2rem; }
-.cf__label { position: absolute; top: .5rem; left: 1.25rem; right: 1rem; color: var(--grey-900); font-size: 1.25rem; line-height: 2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transform-origin: top left; transition: transform .1s ease-out; }
-.cf__input:focus-within .cf__label, .cf__input.has-value .cf__label { transform: scale(.7) translateY(-.5625rem); font-weight: 700; }
-.cf__swap { display: flex; align-items: center; justify-content: center; justify-self: center; width: 3rem; height: 3rem; border-radius: .5rem; color: var(--grey-900); }
-.cf__swap:hover { background: var(--grey-25); }
-.cf__swap .ic { width: 2rem; height: 2rem; padding: 2px; transform: rotate(90deg); }
-@media (max-width: 767px) { .cf__swap { position: absolute; top: 2.5rem; right: 1.5rem; z-index: 2; width: 2rem; height: 2rem; background: var(--white); border: 1px solid var(--grey-300); } .cf__swap .ic { width: 1.5rem; height: 1.5rem; transform: none; } .cf--home .cf__swap { top: 1.5rem; right: .5rem; } }
-.cf__submit, .cf__map { position: relative; min-height: 3.125rem; padding: .75rem 1.25rem; width: 100%; font-size: 1rem; }
-.cf__map { background: var(--grey-25); color: var(--grey-900); }
-.cf__fld { position: relative; }
-.cf__fld label { display: block; position: relative; }
-.cf__fld label > span { position: absolute; top: .75rem; left: .5rem; right: 2.625rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--grey-900); font-size: 1.25rem; transform: scale(.8) translateY(-.75rem); transform-origin: top left; font-weight: 700; pointer-events: none; line-height: 1.5; }
-.cf__fld select, .cf__fld input { appearance: none; -webkit-appearance: none; width: 100%; height: 3rem; padding: 1.5rem 2rem 0 .5rem; font-size: 1rem; line-height: 1.25rem; color: var(--grey-900); border: 0; border-bottom: .0625rem solid var(--grey-50); background: var(--white); border-radius: 0; cursor: pointer; }
-.cf__fld-icon { position: absolute; right: .0625rem; top: .5rem; width: 2rem; height: 2rem; display: grid; place-items: center; border: 1px solid var(--grey-300); border-radius: .5rem; pointer-events: none; }
-.cf__fld-icon .ic { width: 1.25rem; height: 1.25rem; }
-.cf__more { display: flex; align-items: flex-end; width: 100%; min-height: 3rem; padding-left: .5rem; border-bottom: 1px solid var(--grey-50); text-align: left; }
-.cf__more-t { display: block; font-size: 1rem; line-height: 1.5; margin-right: .5rem; max-width: calc(100% - 3rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cf__more-t b { display: block; font-size: .875rem; font-weight: 700; }
-.cf__more-i { margin-left: auto; align-self: center; width: 2rem; height: 2rem; padding: .25rem; border: 1px solid var(--grey-300); border-radius: .5rem; }
-.cf__more:hover .cf__more-i { background: var(--grey-25); }
-
-/* Vorschläge unter den Eingaben */
-.sugg { position: absolute; z-index: 30; left: -1px; right: -1px; top: calc(100% + .25rem); display: flex; flex-direction: column; padding: .75rem 0; max-height: 390px; overflow-y: auto; overscroll-behavior: contain;
-  background: var(--white); border: .0625rem solid var(--grey-300); border-radius: .5rem; box-shadow: var(--shadow-200); }
-.sugg__sec + .sugg__sec { margin-top: .5rem; padding-top: .5rem; border-top: .0625rem solid var(--grey-50); }
-.sugg__head { font-size: .875rem; color: var(--grey-500); margin: .125rem .75rem .5rem; }
-.sugg__item { display: flex; align-items: flex-start; gap: .75rem; width: calc(100% - 1.5rem); margin: 0 .75rem; padding: .5rem .75rem; border-radius: .5rem; font-size: 1rem; line-height: 1.5rem; text-align: left; }
-.sugg__item:hover, .sugg__item.act { background: var(--grey-5); }
-.sugg__item .ic { margin-top: 0; }
-.sugg__lines { margin-left: auto; display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; }
-.sugg__fav { margin: .5rem .75rem; display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem .75rem; border: .0625rem solid var(--grey-900); border-radius: .5rem; font-size: 1rem; font-weight: 700; }
-.sugg__fav:hover { background: var(--mvb-green); }
-
-/* Wichtige Hinweise */
-.info { margin-bottom: 2.5rem; }
-.info__box { display: flex; flex-direction: column; gap: .75rem; padding: 1rem; background: var(--white); border: .0625rem solid var(--grey-50); border-radius: .75rem; }
-@media (min-width: 768px) { .info__box { gap: 1rem; padding: 1.5rem; } }
-.info__head { display: flex; gap: .75rem; hyphens: auto; }
-.info__icon { display: grid; place-items: center; flex-shrink: 0; width: 1.5rem; height: 1.5rem; padding: .25rem; background: var(--mvb-green); color: var(--on-green); border-radius: .25rem; }
-@media (min-width: 768px) { .info__icon { width: 2rem; height: 2rem; } }
-.info__icon .ic { width: 100%; height: 100%; }
-.info__head h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin-top: .25rem; }
-.rt { font-size: 1rem; line-height: 1.5; }
-@media (min-width: 768px) { .rt { font-size: 1.25rem; } }
-.rt ul { list-style: disc; padding-left: 1.5em; }
-.rt ol { list-style: decimal; padding-left: 1.5em; }
-.rt > * + * { margin-top: 1em; }
-.rt strong, .rt b { font-weight: 700; }
-.rt a[href] { color: var(--link); text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .2em; }
-.rt a[href]:hover { text-decoration-thickness: .1em; }
-.rt h2 { font-size: 2rem; line-height: 1.2; font-weight: 700; margin-bottom: .5em; }
-.rt h3 { font-size: 1.75rem; line-height: 1.2; font-weight: 700; margin-bottom: .5em; }
-.rt h4, .rt h5 { font-size: 1.25rem; font-weight: 700; margin-bottom: .5em; }
-@media (min-width: 768px) { .rt h2 { font-size: 2.5rem; } .rt h3 { font-size: 2rem; } }
-.rt img { height: auto; border-radius: .5rem; }
-.rt table { border-collapse: collapse; font-size: 1rem; display: block; overflow-x: auto; }
-.rt td, .rt th { border: 1px solid var(--grey-50); padding: .25rem .5rem; }
-
-/* Baumaßnahmen & Störungen + ÖPNV-Netz */
-.fgi { position: relative; }
-.dis { position: relative; height: fit-content; padding: 1rem; margin-bottom: 2.5rem; border: 1px solid var(--grey-50); border-radius: .75rem; }
-@media (min-width: 768px) { .dis { padding: 2rem; } }
-@media (min-width: 960px) { .fgi > .dis { grid-column: 2 / 9; margin-bottom: 4rem; } }
-@media (min-width: 1200px) { .fgi > .dis { grid-column: 3 / 9; } }
-.dis__h { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
-.dis__list { margin-top: 1.5rem; }
-.dis__item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--grey-50); font-size: .875rem; line-height: 1.5; width: 100%; text-align: left; color: var(--grey-900); }
-@media (min-width: 768px) { .dis__item { font-size: 1rem; } }
-.dis__item:first-child { border-top: 1px solid var(--grey-50); }
-.dis__lines { margin-right: .5rem; }
-.dis__stops { font-weight: 700; margin-right: .5rem; }
-.dis__tags { display: block; }
-@media (min-width: 960px) { .dis__tags { display: inline; } }
-.dis__tags .tag { margin-right: .75rem; }
-.dis__btn { display: flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2rem; margin-right: .25rem; border-radius: .5rem; flex-shrink: 0; }
-.dis__item:hover .dis__btn { background: var(--grey-25); }
-.dis__all { margin-top: 1.5rem; }
-@media (min-width: 768px) { .dis__all { margin-top: 2rem; } }
-
-.itc { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 4rem; }
-@media (min-width: 960px) { .fgi > .itc { grid-column: 9 / 14; } .itc__title { margin-top: 2rem; } }
-@media (min-width: 1200px) { .fgi > .itc { grid-column: 9 / 13; } }
-.itc__title { font-size: 1.75rem; font-weight: 700; line-height: 1.3; }
-.itc__list { display: flex; flex-direction: column; gap: 1rem; }
-.itc__item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; border: .0625rem solid var(--grey-25); border-radius: .5rem; box-shadow: var(--shadow-100); transition: box-shadow .25s ease-out; background: var(--white); }
-.itc__item:hover { box-shadow: var(--shadow-200); border-color: var(--grey-900); }
-.itc__img { flex-shrink: 0; width: 5rem; height: 5rem; aspect-ratio: 1; border: .0625rem solid var(--grey-50); border-radius: .25rem; overflow: hidden; background: #FFFFFF; }
-@media (min-width: 480px) { .itc__img { margin-right: .5rem; } }
-.itc__img svg { width: 100%; height: 100%; }
-.itc__mid { display: flex; flex-direction: column; gap: .5rem; font-size: .875rem; line-height: 1.3; }
-.itc__mid strong { font-size: 1rem; font-weight: 700; }
-.itc__item > .ic { margin-left: auto; }
-
-/* Werbe-Kacheln („Noch aktueller und es wäre Zukunft“) */
-.rel { position: relative; margin-bottom: 3rem; }
-@media (min-width: 768px) { .rel { margin-bottom: 2.5rem; } }
-.rel__grid { isolation: isolate; position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1rem; row-gap: 1rem; }
-.rel__grid::after { content: ""; position: absolute; z-index: -1; width: calc(100% - 2.5rem); height: 100%; margin-top: -1rem; margin-left: 1.25rem; background: var(--grey-5); border-radius: .75rem; }
-.rel__head { font-size: 1.75rem; line-height: 1.2; font-weight: 700; grid-column: 1 / 13; margin-bottom: 1rem; word-break: break-word; }
-.rel__card { position: relative; grid-column: span 6; padding: 1rem 1rem 3rem; border: .0625rem solid var(--grey-50); border-radius: .75rem; background: var(--white); box-shadow: var(--shadow-100);
-  opacity: 0; transform: translateX(2.5rem); transition: box-shadow .25s ease-out, border-color .25s ease-out, transform .5s, opacity .5s; }
-.rel.is-in .rel__card, .rel.is-in .rel__head { opacity: 1; transform: none; }
-.rel__head { opacity: 0; transform: translateX(2.5rem); transition: transform .5s, opacity .5s; }
-.rel__card:hover { box-shadow: var(--shadow-200); border-color: var(--grey-900); }
-.rel__card:nth-child(2n) { transition-delay: .125s; } .rel__card:nth-child(3n) { transition-delay: .1875s; } .rel__card:nth-child(4n) { transition-delay: .25s; }
-.rel__card:nth-child(5n) { transition-delay: .3125s; } .rel__card:nth-child(6n) { transition-delay: .375s; } .rel__card:nth-child(7n) { transition-delay: .4375s; } .rel__card:nth-child(8n) { transition-delay: .5s; } .rel__card:nth-child(9n) { transition-delay: .5625s; }
-.rel__icon { display: flex; justify-content: center; align-items: center; width: 12rem; max-width: 100%; height: 6rem; margin-bottom: 1rem; border-radius: .5rem; background: var(--mvb-green); color: var(--on-green); }
-.rel__icon .ic { width: 4rem; height: 4rem; stroke-width: 1.4; }
-.rel__img { position: relative; overflow: hidden; width: 100%; max-width: 100%; height: 6rem; margin-bottom: 1rem; border: .0625rem solid var(--grey-50); border-radius: .5rem; background: var(--grey-5); }
-.rel__img img, .rel__img svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.rel__top { font-size: .875rem; line-height: 1.3; margin-bottom: .25rem; hyphens: auto; overflow-wrap: break-word; }
-.rel__text { display: block; font-size: 1rem; font-weight: 700; line-height: 1.3; hyphens: auto; overflow-wrap: break-word; }
-.rel__arrow { position: absolute; right: 1.25rem; bottom: 1.25rem; }
-.rel__card--accent { padding: 1rem; }
-.rel__inner { height: 100%; padding: .75rem 1.25rem .5rem; border-radius: .5rem; background: var(--mvb-green); color: var(--on-green); }
-.rel__card--accent .rel__top { font-size: 1.5rem; line-height: 1.3; font-weight: 700; }
-.rel__card--accent .rel__text { font-size: .875rem; font-weight: 400; max-width: calc(100% - 2rem); }
-.rel__card--accent .rel__arrow { right: 1.5rem; bottom: 1.5rem; }
-.rel__copy { position: absolute; bottom: -3rem; right: 0; display: flex; align-items: center; }
-@media (min-width: 768px) {
-  .rel__grid { grid-column: 2 / 13; }
-  .rel__head { grid-column: 2 / 13; margin-bottom: 3rem; }
-  .rel__card { grid-column: span 3; }
-  .rel__grid::after { margin-top: -1.5rem; margin-left: 10rem; width: 67%; }
-}
-@media (min-width: 960px) {
-  .rel__grid { column-gap: var(--gg); row-gap: var(--gg); }
-  .rel__head { grid-column: 1 / span 3; margin: 5rem 0 2.5rem 3rem; }
-  .rel__card { padding: 1rem 3rem 1rem 1rem; }
-  .rel__card--accent { padding: 1rem; }
-  .rel__grid::after { margin-top: 2.5rem; margin-left: 0; width: calc(100% + 2.5rem); height: calc(100% - 5rem); }
-  .rel__card:nth-child(2) { grid-column: 4 / 7; } .rel__card:nth-child(3) { grid-column: 7 / 10; } .rel__card:nth-child(4) { grid-column: 10 / 13; }
-  .rel__card:nth-child(5) { grid-column: 3 / 6; } .rel__card:nth-child(6) { grid-column: 6 / 9; } .rel__card:nth-child(7) { grid-column: 9 / 12; }
-  .rel__card:nth-child(8) { grid-column: 4 / 7; } .rel__card:nth-child(9) { grid-column: 7 / 10; }
-  .rel__copy { right: auto; left: 3rem; bottom: 4rem; }
+/* Das Sternchen * meint ALLE Elemente. ::before und ::after sind
+   unsichtbare Zusatz-Elemente, die CSS selbst erzeugen kann. */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;          /* Breite = Inhalt + Innenabstand + Rahmen. So passen Kästen genau, wie man es erwartet. */
 }
 
-/* MVB-News */
-.press__h { font-size: 2rem; font-weight: 700; line-height: 1.5; margin-bottom: 2rem; }
-.press__grid { display: grid; column-gap: 1rem; row-gap: 1rem; }
-@media (min-width: 768px) { .press__grid { grid-template-columns: repeat(2, 1fr); row-gap: 1.25rem; column-gap: var(--gg); } }
-@media (min-width: 960px) { .press__grid { grid-template-columns: repeat(3, 1fr); } }
-.press__item { position: relative; display: flex; flex-direction: column; gap: .75rem; padding: 1rem 2.5rem 1rem 1rem; border: .0625rem solid var(--grey-50); border-radius: .5rem; box-shadow: var(--shadow-100); background: var(--white); }
-@media (min-width: 768px) { .press__item { padding: 1.25rem 2.5rem 1.25rem 1.25rem; } }
-.press__item:has(a:hover) { box-shadow: var(--shadow-200); }
-.press__item:has(a:active) { background: var(--grey-5); }
-.press__item time { font-size: .875rem; font-weight: 700; line-height: 2; border-left: .1875rem solid var(--mvb-green); padding-left: .75rem; }
-.press__item a { display: block; font-size: 1.25rem; font-weight: 700; hyphens: auto; overflow-wrap: break-word; }
-.press__item a:hover { text-decoration: underline; }
-.press__item a::after { content: ""; position: absolute; inset: 0; }
-.press__arrow { position: absolute; right: 1rem; bottom: 1rem; }
-.press__all { margin-top: 1rem; }
-
-/* MVB-Apps */
-.apps > h2 { font-size: 2rem; line-height: 1.3; font-weight: 700; margin-bottom: .5rem; }
-.apps__grid { display: grid; column-gap: 4rem; row-gap: 1rem; align-items: center; }
-@media (min-width: 768px) { .apps__grid { row-gap: 3rem; } }
-@media (min-width: 960px) { .apps__grid { grid-template-columns: 7fr 3fr; } }
-.ht { --bs: 1rem; position: relative; display: flex; flex-direction: column; gap: 1rem; margin-top: 2.5rem; padding: 1rem; border: .0625rem solid var(--grey-50); border-radius: .5rem; background: var(--white); }
-.ht::before { content: ""; position: absolute; z-index: -1; top: calc(-1 * var(--bs)); left: var(--bs); width: calc(100% - 2 * var(--bs)); height: 100%; border-radius: inherit; background: var(--grey-5); }
-@media (min-width: 768px) { .ht { --bs: 1.5rem; flex-direction: row; gap: 1.5rem; } .ht::before { width: 100%; height: calc(100% + 2 * var(--bs)); } }
-@media (min-width: 1200px) { .ht { margin-top: 4rem; } }
-.ht__content { flex: 1 1 auto; }
-.ht__title { display: flex; align-items: flex-start; gap: 1rem; font-size: 1rem; }
-.ht__thumb { flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: .5rem; overflow: hidden; }
-.ht__title h3 { margin-top: .5em; font-weight: 700; line-height: 1.5; }
-.ht__text { font-size: .875rem; line-height: 1.5; margin-top: .75rem; }
-.ht__btn { margin-top: 1rem; display: flex; width: 100%; }
-@media (min-width: 768px) { .ht__btn { width: fit-content; } }
-.ht__img { flex-shrink: 0; border-radius: .5rem; overflow: hidden; aspect-ratio: 2; width: 100%; }
-@media (min-width: 768px) { .ht__img { flex: 0 0 15rem; width: 15rem; height: 15rem; aspect-ratio: 1; } }
-.ht__img svg { width: 100%; height: 100%; }
-.mal { border: .0625rem solid var(--grey-50); border-radius: .75rem; background: var(--white); padding: 1rem; }
-.mal li { margin: 0 0 1.5rem; padding-bottom: 1rem; border-bottom: .0625rem solid var(--grey-50); }
-.mal li:last-of-type { margin-bottom: .75rem; }
-.mac { display: flex; width: 100%; font-size: 1rem; line-height: 1.5; }
-.mac__icon { align-self: flex-start; flex-shrink: 0; width: 2.5rem; height: 2.5rem; margin-right: 1rem; border-radius: .5rem; overflow: hidden; }
-.mac__icon svg { width: 100%; height: 100%; }
-.mac h3 { display: block; font-weight: 700; }
-.mac span { font-size: .875rem; }
-
-/* =====================================================================
-   FUSSBEREICH
-   ===================================================================== */
-.ft { align-self: stretch; margin-top: 4rem; padding: 2.5rem 0; background: var(--footer-bg); }
-@media (min-width: 960px) { .ft { margin-top: 5rem; } }
-.ft > div { grid-column: 2 / 14; }
-@media (min-width: 1200px) { .ft__wrap { display: flex; flex-wrap: wrap; } .ft__wrap > .ft__links { flex: 1 0; } .ft__wrap > .ft__social-wrap { flex-grow: 1; margin-left: 2.5rem; max-width: max-content; } .ft__wrap > .meta { flex-basis: 100%; } }
-.ft__links { color: var(--footer-fg); font-size: .875rem; line-height: 1.5rem; }
-@media (min-width: 1200px) { .ft__links { font-size: 1rem; } }
-.ft__links > ul { column-width: clamp(8.125rem, 30vw, 14.375rem); column-gap: 1.25rem; margin-top: -.625rem; margin-bottom: .625rem; }
-@media (min-width: 1200px) { .ft__links > ul { column-count: 4; } }
-.ft__links > ul > li { break-inside: avoid; display: inline-block; width: 100%; margin-bottom: 2.375rem; padding-top: .625rem; }
-.ft__links > ul > li > a { color: var(--footer-head); font-weight: 900; }
-.ft__links > ul > li > a:hover { color: var(--mvb-green); }
-.ft__links a:hover { color: var(--footer-head); }
-.ft__social { color: var(--footer-head); font-size: 1rem; margin-bottom: 2.5rem; }
-.ft__social b { display: block; font-weight: 900; line-height: 1.4; margin-bottom: .625rem; text-align: center; }
-.ft__social ul { display: flex; flex-wrap: wrap; justify-content: center; margin-block: -.625rem; }
-@media (min-width: 1200px) { .ft__social b { text-align: left; } .ft__social ul { justify-content: flex-start; } }
-.ft__social li { margin: .625rem; }
-.ft__social a { display: block; }
-.ft__social svg { height: 2.5rem; width: 2.5rem; }
-.ft__lang { font-size: .875rem; line-height: 1.5rem; margin-bottom: 2.375rem; text-align: center; color: var(--footer-fg); }
-.ft__lang a { display: inline-flex; align-items: center; gap: .45em; }
-.ft__lang a:hover { color: var(--footer-head); }
-.ft__lang svg { width: 1em; height: 1em; transform: translateY(.05em) scale(1.2); }
-@media (min-width: 1200px) { .ft__lang { font-size: 1rem; text-align: left; } }
-.meta { display: flex; flex-wrap: wrap; max-width: 1440px; width: 100%; margin: 0 auto; color: #FFFFFF; }
-.meta small { flex-basis: 100%; font-size: .875rem; line-height: 1.375rem; text-align: center; }
-.meta nav { display: flex; flex-basis: 100%; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.meta nav a, .meta nav button { display: inline-block; margin: .5rem .5rem 0; padding: .25rem .25rem 0; font-size: .875rem; line-height: 1.5; color: inherit; transition: color .25s ease-out; }
-.meta nav a:hover, .meta nav button:hover { text-decoration: underline; }
-@media (min-width: 768px) { .meta { align-items: baseline; justify-content: space-between; padding-bottom: .625rem; } .meta small { flex-basis: auto; margin-right: 1.25rem; text-align: left; } .meta nav { flex-basis: auto; align-items: baseline; } }
-@media (min-width: 1440px) { .meta { padding-bottom: 1.25rem; } }
-
-/* Hilfe-Knopf + Sprechblase */
-.chat-fab { position: fixed; right: 2rem; bottom: 2rem; z-index: 399; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 8px; border: 2px solid #FFFFFF; border-radius: .5rem .5rem .5rem 0;
-  background: var(--mvb-green); color: rgba(0, 0, 0, .95); box-shadow: var(--shadow-300); transform: scale(0); animation: pop-up .8s ease-in-out 2s forwards; transition: background-color .1s ease-out; }
-.chat-fab:hover { background: var(--grey-5); outline: 2px solid var(--grey-900); outline-offset: -4px; }
-.chat-fab .ic { width: 2rem; height: 2rem; }
-.coach { position: fixed; right: 98px; bottom: 32px; z-index: 399; display: flex; align-items: flex-start; gap: .5rem; max-width: 12rem; padding: .375rem .5rem .375rem .625rem; border-radius: .5rem; background: var(--coach-bg); color: var(--coach-fg); font-size: .875rem; line-height: 1.3; box-shadow: var(--shadow-100); opacity: 0; animation: show-coach .2s ease-in-out 2s forwards; }
-.coach button { color: inherit; padding: .125rem; flex-shrink: 0; }
-.coach .ic { width: 1rem; height: 1rem; }
-@keyframes pop-up { 0% { transform: scale(0); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
-@keyframes show-coach { to { opacity: 1; } }
-@media (max-height: 500px) { .chat-fab, .coach { visibility: hidden; } }
-
-/* =====================================================================
-   UNTERSEITEN – Brotkrumen, Seitenkopf, Kachel-Listen
-   ===================================================================== */
-.crumbs { display: flex; font-size: .875rem; line-height: 1.5; margin-top: 1rem; }
-@media (min-width: 960px) { .crumbs { margin-top: 2rem; } }
-.crumbs ol { display: flex; flex-wrap: wrap; }
-.crumbs li + li::before { content: "›"; display: inline-block; margin: 0 .3em; }
-.crumbs a { padding: .25em 0; }
-.crumbs a:hover { text-decoration: underline; opacity: .7; }
-.crumbs li:last-of-type { font-weight: 700; }
-.lstage { margin-bottom: 2rem; }
-@media (min-width: 768px) { .lstage { margin-bottom: 3rem; } }
-.sg__h1w { display: flex; gap: 1rem; align-items: flex-start; margin-top: 2rem; font-size: 2rem; font-weight: 700; line-height: 1.2; }
-@media (min-width: 768px) { .sg__h1w { font-size: 2.5rem; gap: 1.5rem; } }
-@media (min-width: 960px) { .sg__h1w { font-size: 3rem; margin-top: 3rem; } }
-.sg__h1 { margin-top: .5rem; hyphens: auto; overflow-wrap: break-word; text-wrap: balance; }
-.sg__icon { box-sizing: content-box; flex-shrink: 0; width: 2rem; height: 2rem; border: .5rem solid var(--mvb-green); border-radius: .75rem; background: var(--mvb-green); color: var(--on-green); }
-@media (min-width: 768px) { .sg__icon { width: 2.5rem; height: 2.5rem; border-width: .75rem; } }
-.sg__icon .ic { width: 100%; height: 100%; }
-.sg__sub { font-size: 1.25rem; line-height: 1.5; margin-top: 1rem; }
-@media (min-width: 960px) { .sg__sub { font-size: 1.5rem; } }
-.sg__sub a { color: var(--link); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: .05em; }
-.srt__h1 { font-size: 2rem; line-height: 1.3; font-weight: 700; margin-top: 2rem; }
-@media (min-width: 768px) { .srt__h1 { font-size: 2.5rem; } }
-@media (min-width: 960px) { .srt__h1 { font-size: 3rem; margin-top: 3rem; } }
-.srt__p { font-size: 1.25rem; line-height: 1.5; }
-.srt__p a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-
-/* Kachel-Listen (TeaserList) */
-.tl > h2 { font-size: 1.5rem; line-height: 1.5; font-weight: 700; margin-bottom: 1.25rem; }
-@media (min-width: 768px) { .tl > h2 { font-size: 2rem; line-height: 1.3; margin-bottom: 2rem; } }
-@media (min-width: 960px) { .tl > h2 { font-size: 2.5rem; margin-bottom: 2.5rem; } }
-.g > .tl { grid-column: 2 / 14; }
-@media (min-width: 768px) { .g > .tl { grid-column: 2 / 12; } }
-.tl > ul { display: grid; }
-.tl--hl > ul { gap: 1rem; }
-@media (min-width: 768px) { .tl--cols-2 > ul { grid-template-columns: 1fr 1fr; } .tl--hl > ul { column-gap: var(--gg); } .tl--std.tl--cols-2 > ul { column-gap: var(--gg); } }
-.tl__item { position: relative; display: flex; align-items: center; height: 100%; padding: 1rem; overflow: hidden; background: var(--white); transition: background-color .2s ease-out, box-shadow 50ms ease; color: var(--grey-900); }
-.tl__item .tl__arrow { margin-left: auto; align-self: center; transition: transform .1s ease-out; }
-.tl__item:hover .tl__arrow { transform: translateX(.3125rem); }
-.tl__item[target="_blank"] .tl__arrow { transform: rotate(-45deg); }
-.tl__item[target="_blank"]:hover .tl__arrow { transform: translate(.3125rem, -.3125rem) rotate(-45deg); }
-.tl__inner { display: flex; gap: 1rem; padding: 1rem; }
-.tl__txt { margin-top: .3125rem; }
-.tl__txt h3 { font-size: 1rem; line-height: 1.5; font-weight: 700; hyphens: auto; overflow-wrap: break-word; }
-.tl__txt p { font-size: 1rem; line-height: 1.5; hyphens: auto; overflow-wrap: break-word; }
-.tl--hl .tl__item { align-items: flex-start; flex-wrap: wrap; gap: 1rem; border: .0625rem solid var(--grey-50); border-radius: .5rem; box-shadow: var(--shadow-200); }
-@media (min-width: 768px) { .tl--hl .tl__item { flex-wrap: nowrap; } }
-.tl--hl .tl__item:hover { background: var(--mvb-green-hover); }
-.tl--hl .tl__inner { padding: .25rem 0; }
-.tl--hl .tl__txt h3 { font-size: 1.5rem; line-height: 1.875rem; }
-.tl__icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: .5rem; background: var(--mvb-green); color: var(--on-green); font-size: 1rem; font-weight: 700; }
-@media (min-width: 480px) { .tl__icon { width: 4rem; height: 4rem; font-size: 1.25rem; } }
-.tl__icon .ic { max-width: 2.5rem; max-height: 2.5rem; width: 2.5rem; height: 2.5rem; stroke-width: 1.5; }
-.tl__icon--dark { background: #252525; color: var(--mvb-green); }
-.tl--std > ul > li { border-top: .0625rem solid var(--grey-50); }
-.tl--std > ul > li:last-of-type { border-bottom: .0625rem solid var(--grey-50); }
-@media (min-width: 768px) { .tl--std.tl--cols-2 > ul > li:nth-last-of-type(2) { border-bottom: .0625rem solid var(--grey-50); } }
-.tl--std .tl__item:hover { background: var(--mvb-green-hover); }
-.tl__bottom { margin-top: 1.25rem; }
-@media (min-width: 768px) { .tl__bottom { margin-top: 2rem; } }
-
-/* Hinweis-Aktion („Abo kündigen“) */
-.cta h2 { font-size: 1.25rem; line-height: 1.5; font-weight: 700; margin-bottom: .5rem; }
-@media (min-width: 480px) { .cta h2 { font-size: 1.5rem; } }
-@media (min-width: 960px) { .cta h2 { font-size: 2rem; line-height: 1.3; margin-bottom: 1.25rem; } }
-.cta .rt { margin-bottom: 1.25rem; }
-@media (min-width: 480px) { .cta .rt { margin-bottom: 2rem; } }
-.cta__row { display: flex; flex-direction: column; flex-wrap: wrap; gap: .5rem; }
-@media (min-width: 480px) { .cta__row { flex-direction: row; gap: 1rem; } }
-
-/* Schmale Bühne mit schrägem Titel (Karriere) */
-.sn { position: relative; margin-top: 1.5rem; }
-@media (min-width: 768px) { .sn { margin-top: 2rem; } }
-.sn__img { position: relative; overflow: hidden; border-radius: .5rem; height: 11.25rem; background: var(--mvb-green-dark); }
-@media (min-width: 480px) { .sn__img { height: 14.375rem; } }
-@media (min-width: 960px) { .sn__img { height: 20rem; } }
-.sn__img img, .sn__img svg { width: 100%; height: 100%; object-fit: cover; }
-.sn__title { position: relative; margin-left: 2.1875rem; margin-top: -4.5rem; font-size: 1.5rem; line-height: 1.5; font-weight: 700; font-style: italic; color: #252525; contain: paint; }
-.sn__title > span { display: block; width: fit-content; margin-bottom: .5rem; padding: 0 .5rem; background: var(--mvb-green); }
-.sn__title > span + span { margin-left: 2.125rem; }
-@media (min-width: 768px) { .sn__title { font-size: 2.5rem; line-height: 1.3; margin-left: 2.5rem; margin-top: -7rem; } .sn__title > span { margin-bottom: 1rem; padding: .25rem 1rem .125rem; } .sn__title > span + span { margin-left: 4rem; } }
-@media (min-width: 1200px) { .sn__title { font-size: 3rem; line-height: 1.3; margin-left: 6.875rem; margin-top: -8rem; } .sn__title > span + span { margin-left: 6.875rem; } }
-
-/* Zwei Spalten mit Ansprechperson (Ausbildung) */
-.two { display: grid; gap: 2rem; }
-@media (min-width: 960px) { .two { grid-template-columns: 2fr 1fr; gap: var(--gg); } }
-.cbox { padding: 1rem; border: 1px solid var(--grey-50); border-radius: .75rem; background: var(--white); align-self: start; }
-.cbox h3 { display: flex; gap: .5rem; align-items: flex-start; font-size: 1.25rem; font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
-.cbox h3 i, .hwi i { display: grid; place-items: center; flex-shrink: 0; width: 1.5rem; height: 1.5rem; border-radius: .25rem; background: var(--mvb-green); color: var(--on-green); }
-.cbox h3 i .ic, .hwi i .ic { width: 1rem; height: 1rem; }
-.cbox p { font-size: 1rem; margin-bottom: 1rem; }
-
-/* Stellenseite */
-.job-page { background: linear-gradient(var(--bg) 0, var(--bg) 11rem, var(--bg-subtle) 11rem); }
-.job { margin-top: 3rem; align-items: start; }
-.job > .job__main { grid-column: 2 / 14; }
-.job > .job__side { grid-column: 2 / 14; }
-@media (min-width: 960px) { .job > .job__main { grid-column: 2 / 10; } .job > .job__side { grid-column: 10 / 14; grid-row: 1; } }
-.job__box { margin-bottom: 1.5rem; border: 1px solid var(--grey-50); border-radius: .75rem; background: var(--white); }
-.hwi { display: flex; align-items: center; gap: .5rem; }
-.job__cat { margin: 2rem 2rem 1.5rem; font-size: 1.5rem; line-height: 1.5; font-weight: 700; }
-.job__cat i { width: 2rem; height: 2rem; border-radius: .25rem; }
-.job__cat i .ic { width: 1.5rem; height: 1.5rem; }
-.job__cat strong { font-weight: 900; }
-.job__h1 { display: flex; flex-direction: column; gap: .75rem; margin: 0 2rem 1.5rem; font-size: 1.25rem; line-height: 1.2; }
-.job__h1 em { font-style: normal; font-size: .75rem; font-weight: 700; }
-.job__h1 span { font-size: 2rem; line-height: 1.2; font-weight: 700; hyphens: auto; }
-.job__facts { margin: 0 2rem 2rem; display: grid; gap: 1rem; font-size: 1.25rem; line-height: 1.5; }
-.job__facts li { display: flex; gap: .75rem; align-items: flex-start; }
-.job__facts .ic { margin-top: .1875rem; }
-.job__apply { margin: 0 2rem 2rem; }
-.job__h2 { margin: 2rem 2rem 1rem; padding: .5rem .75rem; border-radius: .5rem; background: var(--grey-5); color: var(--grey-500); font-size: 1.25rem; line-height: 1.2; font-weight: 700; }
-.job__sec { margin: 0 2rem; font-size: 1.25rem; line-height: 1.5; padding-bottom: 2rem; }
-.job__sec ul { list-style: disc; padding-left: 1.5em; }
-.job__sec ul li { margin: .25rem 0; }
-.job__sec p { margin: 0 0 1em; }
-.job__sec strong { font-weight: 700; }
-.job__sec.checks ul { list-style: none; padding: 0; display: grid; gap: 1rem; }
-.job__sec.checks li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .75rem; margin: 0; }
-.job__sec.checks li::before { content: ""; width: 1.5rem; height: 1.5rem; margin-top: .1875rem; border-radius: 50%; background: var(--mvb-green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23252525' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3L17 9'/%3E%3C/svg%3E") center / 1.1rem no-repeat; }
-.job__contact h2 { margin: 1rem; font-size: 1.25rem; line-height: 1.2; font-weight: 700; }
-.job__contact h2 i { width: 1.5rem; height: 1.5rem; }
-.job__contact .job__people { padding: 1rem 1rem 0; border-top: 1px solid var(--grey-50); border-bottom: 1px solid var(--grey-50); }
-.job__contact article { margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; }
-.job__contact h3 { font-weight: 700; }
-.job__contact .btn { margin: 1rem; width: calc(100% - 2rem); }
-.job__foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 0 2rem; padding: 1.5rem 0 2rem; border-top: 1px solid var(--grey-50); font-size: 1.25rem; }
-
-/* Störungsmeldungen */
-.dov-form { padding: 2rem 0; margin-bottom: 1.5rem; border-top: 1px solid var(--grey-50); border-bottom: 1px solid var(--grey-50); }
-.dov-form h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.5; margin-bottom: 2rem; }
-.dov-form__row { display: grid; gap: 1rem; }
-@media (min-width: 768px) { .dov-form__row { grid-template-columns: repeat(3, 20rem); } }
-.g > .wide { grid-column: 2 / 14; }
-.combo { position: relative; height: 3rem; padding: 0 .5rem; border: 1px solid var(--grey-300); border-radius: .5rem; background: var(--white); }
-.combo input { width: 100%; height: 2.5rem; margin-top: .25rem; padding: .5rem 0 .5rem .5rem; border: 0; background: none; font-size: 1rem; line-height: 1.5; outline: none; }
-.combo input::placeholder { color: var(--grey-900); }
-.sel { position: relative; }
-.sel label { position: absolute; top: .5rem; left: 1.125rem; right: 3rem; font-size: .875rem; font-weight: 700; line-height: 1.3; pointer-events: none; }
-.sel select { appearance: none; -webkit-appearance: none; width: 100%; height: 3rem; padding: 1.25rem 3rem 0 1rem; border: 1px solid var(--grey-300); border-radius: .5rem; background: var(--white); font-size: 1rem; line-height: 1.5; color: var(--grey-900); cursor: pointer; }
-.sel__chev { position: absolute; right: .25rem; top: .25rem; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: .5rem; background: var(--grey-25); pointer-events: none; }
-.adv { display: inline-flex; gap: .5rem; padding: .75rem 1rem; border-radius: .75rem; background: var(--info-bg); color: var(--info-fg); font-size: 1rem; line-height: 1.5; }
-.adv strong { font-weight: 700; }
-.g > .dov { grid-column: 2 / 14; }
-@media (min-width: 960px) { .g > .dov { grid-column: 2 / 11; } }
-.dov__sec { margin-top: 3rem; }
-.dov__sec > h2 { display: flex; align-items: center; gap: 1rem; padding-bottom: 1.25rem; font-size: 2rem; line-height: 1.3; font-weight: 700; }
-.dov__sec > ul { padding-bottom: 2rem; }
-.nitem { border-top: 1px solid var(--grey-50); }
-.nitem:last-child { border-bottom: 1px solid var(--grey-50); }
-.nitem__trig { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; width: 100%; padding: 1.5rem 0; text-align: left; color: var(--grey-900); }
-.nitem__trig h3 { font-size: 1rem; font-weight: 700; line-height: 2; margin-bottom: .5rem; }
-.nitem__trig h3 .tag { margin-left: .75rem; }
-.nitem__trig .bds { margin-right: .5rem; }
-.nitem__date { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 1rem; line-height: 1.5; }
-.nitem__date time { display: inline-flex; align-items: center; gap: .25rem; font-weight: 700; margin-left: .25rem; }
-.nitem__date .ic { width: 1rem; height: 1rem; }
-.nitem__chev { width: 2rem; height: 2rem; display: grid; place-items: center; flex-shrink: 0; margin-top: .25rem; transition: transform .2s ease; }
-.nitem.open .nitem__chev { transform: rotate(180deg); }
-.nitem__body { padding: 0 0 2rem; }
-.nitem.open .nitem__trig { background: var(--grey-5); padding-inline: .5rem; }
-
-/* Modal */
-.modal { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, .7); animation: fade .2s ease; }
-.modal__box { position: relative; width: min(46rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; overscroll-behavior: contain; padding: 1.5rem; background: var(--white); border-radius: .75rem; box-shadow: var(--shadow-300); animation: pop .25s ease; }
-@media (min-width: 768px) { .modal__box { padding: 2rem; } }
-.modal__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding-bottom: .75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--grey-50); }
-.modal__head h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
-@keyframes fade { from { opacity: 0; } }
-@keyframes pop { from { opacity: 0; transform: translateY(1rem); } }
-
-/* Formular-Seite (Anmeldung, Bewerbung) */
-.form-page { background: var(--bg-subtle); }
-.fb__main { grid-column: 2 / 14; margin-bottom: 4rem; }
-@media (min-width: 480px) { .fb__main { grid-column: 3 / 12; } }
-@media (min-width: 960px) { .fb__main { grid-column: 3 / 10; } }
-.fb__main--wide { grid-column: 2 / 14 !important; }
-.fb__box { background: var(--white); }
-@media (min-width: 768px) { .fb__box { border: 1px solid var(--grey-50); border-radius: .75rem; padding: 1.5rem 2.5rem; } }
-@media (min-width: 960px) { .fb__box { padding: 2.5rem 5rem; } }
-.fb__logo { width: 4rem; height: 4rem; margin: 0 auto 1.5rem; }
-.fb__logo svg { width: 100%; height: 100%; }
-.fb__box h1 { font-size: 2rem; line-height: 1.3; font-weight: 700; text-align: center; margin-bottom: 2rem; }
-.fld { position: relative; display: block; }
-.fld + .fld { margin-top: 1.5rem; }
-.fld__in { position: relative; display: block; border: 1px solid var(--grey-300); border-radius: .5rem; background: var(--white); }
-.fld__in:focus-within { outline: .125rem solid var(--link); outline-offset: .125rem; }
-.fld__in > span { position: absolute; top: .5rem; left: 1rem; right: 1rem; font-size: .875rem; font-weight: 700; line-height: 1.3; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fld__in input, .fld__in select, .fld__in textarea { display: block; width: 100%; min-height: 3rem; padding: 1.5rem 1rem .25rem; border: 0; background: none; font-size: 1rem; line-height: 1.5; color: var(--grey-900); outline: none; appearance: none; -webkit-appearance: none; border-radius: .5rem; }
-.fld__in textarea { min-height: 12rem; resize: vertical; padding-top: 1.75rem; }
-.fld__in em { color: var(--warn-fg); font-style: normal; }
-.fld__err { display: block; margin-top: .5rem; font-size: .875rem; color: var(--warn-fg); }
-.fld.bad .fld__in { border-color: var(--warn-fg); background: var(--warn-bg); }
-.fld__hint { display: block; margin-top: .5rem; font-size: .875rem; color: var(--grey-500); }
-.fgrid { display: grid; gap: 1.5rem; }
-.fgrid .fld + .fld { margin-top: 0; }
-@media (min-width: 768px) { .fgrid { grid-template-columns: 1fr 1fr; } .fgrid .full { grid-column: 1 / -1; } }
-.chk { display: grid; grid-template-columns: 1.5rem 1fr; gap: .75rem; align-items: start; font-size: 1rem; line-height: 1.5; cursor: pointer; }
-.chk input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--mvb-green); }
-.chk a { color: var(--link); text-decoration: underline; }
-.rad { display: flex; flex-wrap: wrap; gap: .75rem; }
-.rad label { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 1rem 0 .5rem; border: 1px solid var(--grey-100); border-radius: 1000rem; font-size: 1rem; cursor: pointer; }
-.rad label:has(input:checked) { border: 2px solid var(--grey-900); }
-.rad input { width: 1.25rem; height: 1.25rem; accent-color: var(--mvb-green); margin: 0; }
-.rad-label { display: block; font-size: .875rem; font-weight: 700; margin-bottom: .5rem; }
-
-/* Bewerbungs-Korridor */
-.steps { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; padding: 1rem 0; border-top: 1px solid var(--grey-50); border-bottom: 1px solid var(--grey-50); }
-.steps li { display: flex; align-items: center; height: 2.5rem; padding: 0 1rem 0 5px; border: 1px solid var(--grey-100); border-radius: 1000rem; font-size: 1rem; cursor: pointer; background: var(--white); }
-.steps li i { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin-right: .25rem; padding: .25rem; border-radius: 1000rem; font-style: normal; font-size: .75rem; font-weight: 700; background: var(--grey-25); }
-.steps li.on { border: 2px solid var(--grey-900); }
-.steps li.on i, .steps li.done i { background: var(--mvb-green); color: var(--on-green); }
-.prog { height: .25rem; border-radius: .125rem; background: var(--grey-25); margin-bottom: 2rem; overflow: hidden; }
-.prog span { display: block; height: 100%; background: var(--mvb-green); transition: width .4s ease; }
-.step-h { font-size: 2rem; line-height: 1.3; font-weight: 700; margin-bottom: .5rem; }
-.step-p { font-size: 1rem; line-height: 1.5; color: var(--grey-500); margin-bottom: 2rem; }
-.ups { display: grid; gap: 1rem; }
-@media (min-width: 768px) { .ups { grid-template-columns: 1fr 1fr; } }
-.ups-h { display: flex; align-items: center; gap: .5rem; margin: 2rem 0 1rem; font-size: 1.25rem; font-weight: 700; }
-.ups-h:first-of-type { margin-top: 0; }
-.up { position: relative; display: grid; place-items: center; gap: .5rem; min-height: 10rem; padding: 1rem; border: 1px dashed var(--grey-300); border-radius: .5rem; background: var(--white); text-align: center; cursor: pointer; overflow: hidden; transition: background-color .15s; }
-.up:hover, .up.drag { background: var(--mvb-green-hover); border-color: var(--grey-900); }
-.up.has { border-style: solid; border-color: var(--grey-900); }
-.up input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.up b { font-size: 1rem; font-weight: 700; }
-.up small { font-size: .875rem; color: var(--grey-500); }
-.up img.prev { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .18; pointer-events: none; }
-.up .rm { position: relative; z-index: 2; }
-.navrow { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--grey-50); }
-.review dl { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: .5rem 1rem; margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; }
-.review dt { color: var(--grey-500); }
-.review dd { word-break: break-word; }
-.review h3 { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1.5rem 0 1rem; font-size: 1.25rem; font-weight: 700; }
-.done { text-align: center; }
-.done__ok { display: grid; place-items: center; width: 5rem; height: 5rem; margin: 0 auto 1.5rem; border-radius: 50%; background: var(--mvb-green); color: var(--on-green); }
-.done__ok .ic { width: 2.5rem; height: 2.5rem; }
-
-/* Reiter (Verbindung / Abfahrt / Interaktive Karte) – Stil der BVG-Ankernavigation */
-.anav { border-top: 1px solid var(--grey-50); border-bottom: 1px solid var(--grey-50); margin-bottom: 2rem; }
-.anav ul { display: flex; flex-wrap: nowrap; overflow-x: auto; }
-.anav li { margin: 1rem .25rem; flex-shrink: 0; }
-.anav li:first-child { margin-left: 0; }
-.anav a { display: flex; align-items: center; height: 2.5rem; padding: 0 1rem 0 5px; border: 1px solid var(--grey-100); border-radius: 1000rem; font-size: 1rem; }
-.anav a:hover { background: var(--grey-5); }
-.anav a .ic { width: 1.5rem; height: 1.5rem; padding: .25rem; margin-right: .25rem; border-radius: 1000rem; transition: all .25s ease-out; }
-.anav a[aria-current="page"] { border: 2px solid var(--grey-900); }
-.anav a[aria-current="page"] .ic { background: var(--mvb-green); color: var(--on-green); }
-@media (min-width: 960px) { .anav a { height: 3rem; } .anav a .ic { width: 2rem; height: 2rem; padding: 6px; } }
-
-/* =====================================================================
-   LINIEN (Muvit-Stil) & STATUS
-   ===================================================================== */
-.bds { display: inline-flex; align-items: center; gap: 4px; flex: none; vertical-align: middle; }
-.bd { display: inline-flex; align-items: center; justify-content: center; flex: none; height: 22px; min-width: 22px; padding: 0 5px; border: 1px solid rgba(255, 255, 255, .8); border-radius: 4px; color: #FFFFFF; font-family: "Rubik", Arial, sans-serif; font-weight: 700; font-size: 12px; line-height: 1; white-space: nowrap; font-style: normal; }
-.bd.m { width: 22px; height: 22px; min-width: 0; aspect-ratio: 1 / 1; padding: 0; overflow: hidden; font-size: 6.8px; font-weight: 600; }
-.bd.m.tram { background: var(--mode-tram); }
-.bd.m.bus { background: var(--mode-bus); border-radius: 50%; font-size: 6.6px; }
-.bd.round { border-radius: 11px; }
-.bd.sm { height: 20px; min-width: 20px; font-size: 11px; }
-.bd.sm.m { width: 20px; height: 20px; font-size: 6.2px; }
-.bd.sm.round { border-radius: 10px; }
-.bd.lg { height: 32px; min-width: 32px; font-size: 16px; border-radius: 5px; }
-.bd.lg.m { width: 32px; height: 32px; font-size: 9.6px; }
-.bd.lg.round { border-radius: 16px; }
-.c-green { color: var(--st-ontime); } .c-blue { color: var(--st-early); } .c-orange { color: var(--st-slight); } .c-red { color: var(--st-late); } .c-gray { color: var(--st-plan); }
-.t-pl { color: var(--grey-500); text-decoration: line-through; text-decoration-thickness: 1px; font-weight: 400; }
-.cxl { text-decoration: line-through; }
-.stbadge { display: inline-flex; align-items: center; gap: 5px; font-size: .875rem; font-weight: 700; }
-.stbadge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .875rem; margin: 1rem 0; }
-
-/* Verbindungen – Ergebnisse */
-.res { display: grid; gap: 1rem; margin-top: 1.5rem; }
-.itin { border: 1px solid var(--grey-50); border-radius: .75rem; background: var(--white); box-shadow: var(--shadow-100); overflow: hidden; }
-.itin__top { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-items: center; padding: 1rem 1.5rem; cursor: pointer; width: 100%; text-align: left; }
-.itin__top:hover { background: var(--grey-5); }
-.itin__times { font-size: 1.25rem; font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }
-.itin__times small { font-size: 1rem; font-weight: 400; }
-.itin__badges { display: flex; flex-wrap: wrap; gap: .375rem; align-items: center; margin-top: .5rem; font-size: .875rem; }
-.itin__badges .arr { width: 1rem; height: 1rem; }
-.itin__bar { grid-column: 1 / -1; display: flex; gap: 3px; height: .5rem; }
-.itin__bar i { height: 100%; border-radius: .25rem; min-width: 6px; }
-.itin__bar i.walk { background: repeating-linear-gradient(90deg, var(--line-walk) 0 4px, transparent 4px 7px); }
-.itin__det { border-top: 1px solid var(--grey-50); padding: 1.5rem; }
-.tl2 { display: grid; }
-.tl2__leg { display: grid; grid-template-columns: 4.5rem 1.75rem 1fr; column-gap: .75rem; }
-.tl2__time { font-weight: 700; font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
-.tl2__rail { position: relative; display: flex; justify-content: center; }
-.tl2__rail::before { content: ""; position: absolute; top: .5rem; bottom: -.5rem; width: 6px; border-radius: 3px; background: var(--c, var(--line-walk)); }
-.tl2__leg.walk .tl2__rail::before { width: 0; border-left: 4px dotted var(--line-walk); background: none; }
-.tl2__leg.last .tl2__rail::before { display: none; }
-.tl2__dot { position: relative; z-index: 1; width: 1rem; height: 1rem; margin-top: .25rem; border-radius: 50%; background: var(--white); border: 4px solid var(--c, var(--line-walk)); }
-.tl2__body { padding-bottom: 1.5rem; min-width: 0; font-size: 1rem; line-height: 1.5; }
-.tl2__stop { font-weight: 700; }
-.tl2__line { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; margin: .5rem 0; font-size: .875rem; }
-.tl2__more { font-size: .875rem; text-decoration: underline; text-underline-offset: .1em; font-weight: 700; }
-.tl2__mid { margin-top: .5rem; font-size: .875rem; display: grid; gap: .125rem; color: var(--grey-500); }
-.bstg { display: inline-flex; align-items: center; min-height: 1.25rem; padding: .75px .25rem 0; border-radius: .25rem; background: var(--grey-25); font-size: .75rem; font-weight: 700; line-height: 1.3; }
-
-/* Abfahrtstafel */
-.board { margin-top: 1.5rem; border: 1px solid var(--grey-50); border-radius: .75rem; overflow: hidden; background: var(--white); }
-.board__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--grey-50); }
-.board__head b { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
-.board__head small { font-size: .875rem; color: var(--grey-500); display: inline-flex; gap: .25rem; align-items: center; }
-.dep { display: grid; grid-template-columns: auto 1fr auto; gap: .25rem 1rem; align-items: center; padding: 1rem 1.5rem; border-top: 1px solid var(--grey-50); font-size: 1rem; line-height: 1.5; }
-.dep:first-of-type { border-top: 0; }
-.dep__dir { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dep__sub { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-size: .875rem; }
-.dep__when { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dep__when small { display: block; font-size: .875rem; font-weight: 400; }
-.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-.chip { display: inline-flex; align-items: center; gap: .375rem; height: 2.5rem; padding: 0 1rem 0 .5rem; border: 1px solid var(--grey-100); border-radius: 1000rem; font-size: 1rem; background: var(--white); }
-.chip.on { border: 2px solid var(--grey-900); }
-.empty { padding: 2rem 1rem; text-align: center; font-size: 1rem; color: var(--grey-500); }
-.spin { width: 2rem; height: 2rem; margin: 2rem auto; border-radius: 50%; border: 3px solid var(--grey-25); border-top-color: var(--mvb-green); animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.skel { height: .875rem; border-radius: .25rem; background: linear-gradient(90deg, var(--grey-5), var(--grey-25), var(--grey-5)); background-size: 200% 100%; animation: skel 1.2s infinite; }
-@keyframes skel { to { background-position: -200% 0; } }
-.note { display: flex; gap: .5rem; padding: .75rem 1rem; border-radius: .75rem; background: var(--info-bg); color: var(--info-fg); font-size: 1rem; line-height: 1.5; }
-.note--warn { background: var(--warn-bg); color: var(--warn-fg); }
-
-/* Interaktive Karte */
-.mapwrap { display: grid; grid-template-columns: minmax(18rem, 24rem) 1fr; height: clamp(32rem, 74vh, 52rem); border: 1px solid var(--grey-50); border-radius: .75rem; overflow: hidden; background: var(--grey-5); }
-.mapwrap .map { position: relative; min-height: 0; }
-.mapside { display: flex; flex-direction: column; min-height: 0; background: var(--white); border-right: 1px solid var(--grey-50); }
-.mapside__head { display: grid; gap: .75rem; padding: 1rem; border-bottom: 1px solid var(--grey-50); }
-.mapside__body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 1rem; font-size: 1rem; line-height: 1.5; }
-@media (max-width: 860px) { .mapwrap { grid-template-columns: 1fr; height: auto; } .mapwrap .map { height: 60vh; order: -1; } .mapside { border-right: 0; border-top: 1px solid var(--grey-50); } .mapside__body { max-height: 60vh; } }
-.levels { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-.levels button { padding: .5rem; border: 1px solid var(--grey-100); border-radius: .5rem; font-size: .875rem; font-weight: 700; line-height: 1.3; text-align: center; }
-.levels button small { display: block; font-weight: 400; }
-.levels button.on { border: 2px solid var(--grey-900); background: var(--mvb-green); color: var(--on-green); }
-.mhead { font-size: .875rem; font-weight: 700; color: var(--grey-500); margin: 1rem 0 .5rem; }
-.linegrid { display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: 1rem; }
-.linegrid button { padding: 3px; border-radius: .5rem; transition: background-color .15s, opacity .2s; }
-.linegrid button:hover { background: var(--grey-5); }
-.linegrid button.dim { opacity: .35; }
-.linegrid button.on { background: var(--mvb-green-hover); }
-.stoplist { margin-top: .5rem; }
-.stoplist li { position: relative; padding: .3125rem 0 .3125rem 1.75rem; font-size: .875rem; cursor: pointer; }
-.stoplist li::before { content: ""; position: absolute; left: .4375rem; top: 0; bottom: 0; width: 5px; background: var(--c); }
-.stoplist li:first-child::before { top: 50%; } .stoplist li:last-child::before { bottom: 50%; }
-.stoplist li::after { content: ""; position: absolute; left: .25rem; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--c); }
-.stoplist li:hover { text-decoration: underline; }
-.stoplist small { color: var(--grey-500); }
-.rsum { display: grid; gap: .25rem; padding: 1rem; border-radius: .5rem; background: var(--grey-5); margin-bottom: 1rem; }
-.rsum b { font-size: 1.25rem; }
-.rleg { display: grid; grid-template-columns: 8px 1fr; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--grey-50); }
-.rleg > i { border-radius: 4px; background: var(--c); }
-.rleg.walk > i { background: repeating-linear-gradient(180deg, var(--line-walk) 0 4px, transparent 4px 8px); }
-.rleg__t { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; font-weight: 700; font-size: .9375rem; }
-.rleg__s { font-size: .875rem; color: var(--grey-500); margin-top: .25rem; }
-.rleg__live { font-size: .875rem; margin-top: .25rem; }
-.pickrow { display: grid; grid-template-columns: 1.5rem 1fr auto; gap: .5rem; align-items: center; }
-.pin { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; color: #252525; font-size: .75rem; font-weight: 700; background: var(--mvb-green); }
-.pin.b { background: #252525; color: #FFFFFF; }
-.maplibregl-popup-content { background: var(--white) !important; color: var(--grey-900); border-radius: .75rem !important; box-shadow: var(--shadow-200) !important; padding: .75rem 1rem !important; font-family: var(--font); }
-.maplibregl-popup-tip { border-top-color: var(--white) !important; border-bottom-color: var(--white) !important; }
-.pop b { display: block; margin-bottom: .5rem; font-size: 1rem; }
-.pop .btns { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .75rem; }
-.mk-cross { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--line-cross); border: 3px solid #FFFFFF; box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
-.mk-cross svg { width: 16px; height: 16px; }
-.mk-pin { padding: 4px 9px; border-radius: .5rem; background: var(--mvb-green); color: #252525; font-size: 12px; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); white-space: nowrap; border: 2px solid #FFFFFF; font-family: var(--font); }
-.mk-pin.b { background: #252525; color: #FFFFFF; }
-.mk-pin.x { background: #FFFFFF; color: #252525; border-color: var(--grey-50); }
-.dmap { position: relative; height: clamp(18rem, 42vh, 28rem); margin: 1rem 0; border: 1px solid var(--grey-50); border-radius: .75rem; overflow: hidden; background: var(--grey-5); }
-.dmap .map { position: absolute; inset: 0; }
-.dlegend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .875rem; }
-.dlegend span { display: inline-flex; align-items: center; gap: .5rem; }
-.dlegend i { display: inline-block; width: 26px; height: 6px; border-radius: 3px; }
-.dlegend i.closed { background: repeating-linear-gradient(90deg, var(--line-closed) 0 6px, transparent 6px 9px); }
-.dlegend i.cross { position: relative; width: 16px; height: 16px; border-radius: 50%; background: var(--line-cross); }
-.dlegend i.cross::before, .dlegend i.cross::after { content: ""; position: absolute; left: 3px; right: 3px; top: 7px; height: 2px; background: #FFFFFF; transform: rotate(45deg); }
-.dlegend i.cross::after { transform: rotate(-45deg); }
-.dlegend i.det { background: repeating-linear-gradient(90deg, var(--c, var(--mvb-green)) 0 10px, transparent 10px 13px); }
-
-/* Tickets – Preiszeile */
-.price { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; font-size: 1rem; }
-.price b { font-weight: 700; }
-
-/* Hinweis-Toast */
-.toast { position: fixed; left: 50%; bottom: 2rem; z-index: 9500; transform: translateX(-50%); padding: .75rem 1.25rem; border-radius: .5rem; background: #252525; color: #FFFFFF; font-size: 1rem; box-shadow: var(--shadow-200); max-width: calc(100vw - 2rem); animation: pop .25s ease; }
-
-/* =====================================================================
-   SEITENWECHSEL – Streifen fädeln ein → Thema → Streifen fädeln aus
-   ===================================================================== */
-.loader { position: fixed; inset: 0; z-index: 10000; overflow: hidden; pointer-events: all; }
-.loader__stripes i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 170%; transform: translateX(105%) skewX(-16deg); will-change: transform; }
-.loader__stripes i:nth-child(1) { background: var(--tr-stripe-1); }
-.loader__stripes i:nth-child(2) { background: var(--tr-stripe-2); }
-.loader__stripes i:nth-child(3) { background: linear-gradient(135deg, var(--tr-screen-from), var(--tr-stripe-3)); }
-.loader.is-in .loader__stripes i { animation: stripe-in .46s cubic-bezier(.75, 0, .25, 1) forwards; }
-.loader.is-in .loader__stripes i:nth-child(2) { animation-delay: .05s; }
-.loader.is-in .loader__stripes i:nth-child(3) { animation-delay: .1s; }
-.loader.is-splash .loader__stripes i { transform: translateX(-25%) skewX(-16deg); }
-@keyframes stripe-in { to { transform: translateX(-25%) skewX(-16deg); } }
-.loader__screen { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; opacity: 0; color: #FFFFFF; will-change: transform;
-  background: radial-gradient(900px 520px at 50% 38%, var(--tr-glow) 0%, transparent 70%), linear-gradient(135deg, var(--tr-screen-from), var(--tr-screen-to)); }
-.loader.is-splash .loader__screen, .loader.is-loading .loader__screen { opacity: 1; }
-.loader.is-out .loader__screen { animation: thread-out .55s cubic-bezier(.75, 0, .25, 1) forwards; }
-.loader.is-out .loader__stripes i { animation: stripe-out .5s cubic-bezier(.75, 0, .25, 1) forwards; }
-.loader.is-out .loader__stripes i:nth-child(3) { animation-delay: .12s; }
-.loader.is-out .loader__stripes i:nth-child(2) { animation-delay: .2s; }
-.loader.is-out .loader__stripes i:nth-child(1) { animation-delay: .28s; }
-@keyframes thread-out { from { transform: none; } to { transform: translateX(-130%) skewX(-16deg); } }
-@keyframes stripe-out { from { transform: translateX(-25%) skewX(-16deg); } to { transform: translateX(-200%) skewX(-16deg); } }
-.loader__brand { display: flex; align-items: center; gap: clamp(12px, 2vw, 20px); padding-inline: 16px; }
-.loader__logo { width: clamp(70px, 12vw, 120px); height: auto; flex: none; overflow: visible; }
-.loader__tram { fill: transparent; stroke: #FFFFFF; stroke-width: 10; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; }
-.loader__win { fill: var(--tr-screen-from); opacity: 0; }
-.loader__rail { fill: #FFFFFF; transform: scaleX(0); transform-origin: left center; }
-.loader__name { display: flex; font-size: clamp(26px, 6vw, 64px); font-weight: 900; letter-spacing: -.035em; white-space: nowrap; }
-.loader__name span { display: inline-block; opacity: 0; transform: translateY(8px); }
-.loader__bar { width: min(240px, 60vw); height: 3px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, .25); }
-.loader__bar span { display: block; width: 0; height: 100%; background: #FFFFFF; }
-.loader__text { opacity: 0; color: rgba(255, 255, 255, .86); font-size: 14px; }
-.loader.is-splash .loader__tram, .loader.is-loading .loader__tram { animation: draw .6s ease forwards, tram-fill .3s ease .5s forwards; }
-.loader.is-splash .loader__win, .loader.is-loading .loader__win { animation: show .2s ease .6s forwards; }
-.loader.is-splash .loader__rail, .loader.is-loading .loader__rail { animation: grow .45s cubic-bezier(.2, .8, .2, 1) .3s forwards; }
-.loader.is-splash .loader__name span, .loader.is-loading .loader__name span { animation: letter .34s cubic-bezier(.2, .8, .2, 1) calc(.25s + var(--i) * 30ms) forwards; }
-.loader.is-splash .loader__bar span, .loader.is-loading .loader__bar span { animation: bar 1.1s cubic-bezier(.4, 0, .2, 1) .2s forwards; }
-.loader.is-splash .loader__text, .loader.is-loading .loader__text { animation: show .3s ease .4s forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes tram-fill { to { fill: #FFFFFF; } }
-@keyframes show { to { opacity: 1; } }
-@keyframes grow { to { transform: scaleX(1); } }
-@keyframes letter { to { opacity: 1; transform: none; } }
-@keyframes bar { to { width: 100%; } }
-@media (max-width: 480px) { .loader__name { font-size: 26px; } .loader__brand { flex-direction: column; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-
-/* Ergänzungen */
-@media (max-width: 767px) { .stage.g { display: block; } }
-.tl__inner.centered { align-items: center; }
-.g-home > .rel, .g-home > .press, .g-home > .apps { grid-column: 2 / 14; }
-
-.m-only { display: none; }
-@media (max-width: 767px) {
-  .m-only { display: inline; } .d-only { display: none; }
-  .cf__form { row-gap: 0; }
-  .cf__start { border-radius: .5rem .5rem 0 0; }
-  .cf__dest { border-radius: 0 0 .5rem .5rem; border-top: 0; }
-  .cf__start .cf__label, .cf__dest .cf__label { line-height: 2rem; }
-  .cf .cf__swap { position: absolute; top: calc(1rem + 3.0625rem - 1rem); right: 2rem; width: 2rem; height: 2rem; background: var(--white); border: 1px solid var(--grey-300); border-radius: .5rem; }
-  .cf__submit { margin-top: 1.5rem; }
-  .cf__map { margin-top: 1rem; }
-  .cf--home .cf__when, .cf--home .cf__more { display: none; }
-  .cf__when, .cf__more, .cf__time { margin-top: 1rem; }
+/* Elemente mit dem Attribut hidden sollen IMMER unsichtbar sein. */
+[hidden] {
+	display: none !important;        /* !important gewinnt gegen jede andere Regel. */
 }
-.stage__fig .stage__copy { position: absolute; z-index: 2; }
-@media (max-width: 767px) { .coach { display: none; } }
+
+html {
+	overscroll-behavior: none;       /* Kein „elastisches“ Nachfedern beim Scrollen über den Rand hinaus. */
+	scroll-behavior: smooth;         /* Sprungmarken (#abschnitt) werden weich angescrollt statt zu springen. */
+	-webkit-text-size-adjust: 100%;  /* Das iPhone soll die Schrift nicht selbst vergrößern. */
+	text-size-adjust: 100%;          /* Dasselbe für andere Browser. */
+	background: var(--farbe-hintergrund); /* Hintergrundfarbe aus variables.css. */
+}
+
+body {
+	margin: 0;                       /* Browser geben dem body sonst 8px Rand – den wollen wir nicht. */
+	font-family: "Rubik", Arial, sans-serif; /* Schrift Rubik; falls sie nicht lädt: Arial, sonst irgendeine serifenlose. */
+	font-size: 17px;                 /* Grundschriftgröße der Seite. */
+	line-height: 1.5;                /* Zeilenabstand = 1,5 × Schriftgröße. Gut lesbar. */
+	color: var(--farbe-text);        /* Schriftfarbe. */
+	background: var(--farbe-hintergrund); /* Seitenhintergrund. */
+	overscroll-behavior: none;       /* Auch hier kein Nachfedern (manche Browser schauen auf body). */
+	touch-action: pan-x pan-y;       /* Auf dem Handy nur wischen erlauben, kein Zwei-Finger-Zoomen. */
+	-webkit-font-smoothing: antialiased; /* Schrift auf dem Mac etwas feiner darstellen. */
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;                       /* Überschriften haben vom Browser einen Abstand – wir setzen ihn selbst. */
+	line-height: 1.2;                /* Überschriften enger setzen als Fließtext. */
+}
+
+h1 {
+	font-size: 40px;                 /* Größte Überschrift (eine pro Seite). */
+	font-weight: 700;                /* 700 = fett. */
+}
+
+h2 {
+	font-size: 28px;                 /* Überschrift für Abschnitte. */
+	font-weight: 700;                /* fett */
+}
+
+h3 {
+	font-size: 19px;                 /* Kleine Überschrift, z. B. in Kacheln. */
+	font-weight: 700;                /* fett */
+}
+
+p {
+	margin: 0;                       /* Absätze ohne automatischen Abstand – Abstände setzen wir gezielt. */
+}
+
+a {
+	color: var(--farbe-link);        /* Linkfarbe aus variables.css. */
+}
+
+img {
+	display: block;                  /* Bilder als Block – sonst entsteht unten eine kleine Lücke. */
+	max-width: 100%;                 /* Ein Bild darf nie breiter als sein Behälter werden. */
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;                   /* Formular-Elemente übernehmen die Schrift der Seite (sonst nehmen Browser eine eigene). */
+	color: inherit;                  /* … und die Schriftfarbe. */
+}
+
+button {
+	cursor: pointer;                 /* Mauszeiger wird zur Hand – man sieht: anklickbar. */
+}
+
+/* Ein Symbol (Icon), erzeugt von symbol() in grundlagen.js. */
+.symbol {
+	width: 24px;                     /* Breite des Symbols. */
+	height: 24px;                    /* Höhe des Symbols. */
+	flex-shrink: 0;                  /* In einer Flex-Reihe soll das Symbol nie zusammengedrückt werden. */
+}
+
+/* Text nur für Bildschirmleser (für blinde Menschen), unsichtbar für alle anderen. */
+.nur-fuer-bildschirmleser {
+	position: absolute;              /* Aus dem normalen Fluss nehmen … */
+	width: 1px;                      /* … winzig machen … */
+	height: 1px;                     /* … */
+	overflow: hidden;                /* … und alles abschneiden, was übersteht. */
+	clip: rect(0 0 0 0);             /* Sicherheitshalber komplett wegschneiden. */
+}
+
+/* Tastatur-Fokus sichtbar machen (wichtig für Menschen ohne Maus). */
+:focus-visible {
+	outline: 3px solid var(--farbe-mvb-gruen); /* Grüner Rahmen um das Element, das gerade per Tab ausgewählt ist. */
+	outline-offset: 2px;             /* 2px Abstand zwischen Element und Rahmen. */
+}
+
+
+/* =====================================================================
+   2. SCROLLBAR (Farben in variables.css, Abschnitt 7 und 9)
+   ===================================================================== */
+
+html {
+	scrollbar-color: var(--scrollbar-schieber) var(--scrollbar-schiene); /* Firefox: erst Schieber-, dann Schienenfarbe. */
+}
+
+::-webkit-scrollbar {
+	width: var(--scrollbar-breite);  /* Chrome/Safari/Edge: Breite der senkrechten Scrollbar. */
+	height: var(--scrollbar-breite); /* … Höhe der waagerechten Scrollbar. */
+}
+
+::-webkit-scrollbar-track {
+	background: var(--scrollbar-schiene); /* Die Schiene, in der der Schieber läuft. */
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--scrollbar-schieber); /* Der Schieber. */
+	border-radius: var(--scrollbar-rundung); /* Runde Enden. */
+	border: 3px solid var(--scrollbar-schiene); /* Rand in Schienenfarbe – so wirkt der Schieber schmaler und schwebend. */
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--scrollbar-schieber-darueber); /* Farbe, wenn die Maus darüber ist. */
+}
+
+
+/* =====================================================================
+   3. SEITENBREITE UND ABSCHNITTE
+   ===================================================================== */
+
+/* Hält den Inhalt in der Mitte und begrenzt die Breite auf großen Bildschirmen. */
+.seitenbreite {
+	max-width: 1200px;               /* Nie breiter als 1200px – sonst werden Zeilen zu lang zum Lesen. */
+	margin-left: auto;               /* „auto“ links und rechts = mittig ausrichten. */
+	margin-right: auto;              /* (siehe oben) */
+	padding-left: 24px;              /* Abstand zum Bildschirmrand, damit Text nicht am Rand klebt. */
+	padding-right: 24px;             /* (siehe oben) */
+}
+
+/* Ein Abschnitt der Seite (z. B. „MVB-News“). */
+.abschnitt {
+	margin-top: 64px;                /* Großer Abstand nach oben trennt die Abschnitte voneinander. */
+}
+
+/* Überschrift-Zeile eines Abschnitts mit Link rechts. */
+.abschnitt-kopf {
+	display: flex;                   /* Flexbox: Kinder stehen nebeneinander. */
+	align-items: flex-end;           /* Unten bündig ausrichten. */
+	justify-content: space-between;  /* Erstes Kind ganz links, letztes ganz rechts. */
+	gap: 16px;                       /* Abstand zwischen den Kindern. */
+	flex-wrap: wrap;                 /* Wenn zu wenig Platz: in die nächste Zeile umbrechen. */
+	margin-bottom: 24px;             /* Abstand zum Inhalt darunter. */
+}
+
+/* Kurzer erklärender Text unter einer Überschrift. */
+.einleitung {
+	margin-top: 10px;                /* Kleiner Abstand zur Überschrift. */
+	font-size: 20px;                 /* Etwas größer als normaler Text. */
+	color: var(--farbe-text-grau);   /* Grau, damit die Überschrift wichtiger wirkt. */
+	max-width: 780px;                /* Nicht zu breit, damit man gut lesen kann. */
+}
+
+/* Kopf einer Unterseite: Brotkrumen + große Überschrift + Einleitung. */
+.seitenkopf {
+	padding-top: 32px;               /* Abstand unter dem Kopfbereich. */
+	padding-bottom: 8px;             /* Kleiner Abstand nach unten. */
+}
+
+/* Die „Brotkrumen“ zeigen, wo man ist: Startseite › Verbindungen */
+.brotkrumen {
+	display: flex;                   /* Einträge nebeneinander. */
+	flex-wrap: wrap;                 /* Bei wenig Platz umbrechen. */
+	gap: 6px;                        /* Abstand zwischen Einträgen. */
+	margin-bottom: 20px;             /* Abstand zur Überschrift. */
+	font-size: 14px;                 /* Kleine Schrift – ist nur eine Orientierungshilfe. */
+	color: var(--farbe-text-grau);   /* Grau. */
+}
+
+.brotkrumen a {
+	color: var(--farbe-text-grau);   /* Links in derselben grauen Farbe. */
+	text-decoration: none;           /* Ohne Unterstrich … */
+}
+
+.brotkrumen a:hover {
+	text-decoration: underline;      /* … aber mit Unterstrich, wenn die Maus darüber ist. */
+}
+
+/* Zwei Spalten nebeneinander (z. B. Störungen links, Netz rechts). */
+.zwei-spalten {
+	display: grid;                   /* Grid = Raster aus Spalten und Zeilen. */
+	grid-template-columns: 3fr 2fr;  /* Linke Spalte 3 Teile breit, rechte 2 Teile („fr“ = Anteil vom Platz). */
+	gap: 40px;                       /* Abstand zwischen den Spalten. */
+	align-items: start;              /* Jede Spalte nur so hoch wie ihr Inhalt. */
+}
+
+/* Lade-Kreisel, solange Daten geladen werden. */
+.lade-kreisel {
+	width: 32px;                     /* Größe des Kreises. */
+	height: 32px;                    /* (siehe oben) */
+	margin: 32px auto;               /* Mittig mit Abstand oben und unten. */
+	border: 3px solid var(--farbe-rahmen); /* Grauer Kreis … */
+	border-top-color: var(--farbe-mvb-gruen); /* … mit einem grünen Stück oben … */
+	border-radius: 50%;              /* 50 % Rundung macht aus einem Quadrat einen Kreis. */
+	animation: drehen 0.8s linear infinite; /* … das sich endlos dreht (Animation „drehen“ steht direkt darunter). */
+}
+
+/* @keyframes beschreibt eine Animation: „drehen“ dreht bis 360 Grad. */
+@keyframes drehen {
+	to {
+		transform: rotate(360deg);   /* Endzustand: einmal ganz herum gedreht. */
+	}
+}
+
+/* Text, wenn es nichts anzuzeigen gibt. */
+.leer-hinweis {
+	padding: 32px 16px;              /* Viel Luft drumherum. */
+	text-align: center;              /* Mittig. */
+	color: var(--farbe-text-grau);   /* Grau. */
+}
+
+
+/* =====================================================================
+   4. KOPFBEREICH (Logo und Menü oben)
+   ===================================================================== */
+
+.kopfbereich {
+	position: sticky;                /* „Klebt“ oben, wenn man nach unten scrollt. */
+	top: 0;                          /* Klebt ganz oben am Bildschirmrand. */
+	z-index: 100;                    /* Liegt über allem anderen (höhere Zahl = weiter vorne). */
+	background: var(--farbe-kachel); /* Weißer Hintergrund, damit darunter scrollender Inhalt nicht durchscheint. */
+	box-shadow: 0 2px 12px var(--farbe-schatten); /* Leichter Schatten nach unten trennt den Kopf vom Inhalt. */
+}
+
+/* Innere Zeile: Logo – Menü – Knöpfe */
+.kopfbereich-zeile {
+	display: flex;                   /* Alles nebeneinander. */
+	align-items: center;             /* Senkrecht mittig. */
+	gap: 24px;                       /* Abstand zwischen Logo, Menü und Knöpfen. */
+	height: 76px;                    /* Feste Höhe des Kopfbereichs. */
+}
+
+.logo {
+	display: flex;                   /* Zeichen und Schrift nebeneinander. */
+	align-items: center;             /* Senkrecht mittig. */
+	gap: 12px;                       /* Abstand zwischen Zeichen und Schriftzug. */
+	text-decoration: none;           /* Kein Unterstrich unter dem Logo-Link. */
+	color: var(--farbe-text);        /* Schriftfarbe statt Linkfarbe. */
+	margin-right: auto;              /* Schiebt alles Folgende nach rechts. */
+}
+
+.logo-zeichen {
+	width: 52px;                     /* Breite des grünen MVB-Zeichens. */
+	height: 48px;                    /* Höhe des Zeichens. */
+}
+
+.logo-schrift {
+	font-size: 14px;                 /* Kleine Schrift neben dem Zeichen. */
+	font-weight: 700;                /* fett */
+	line-height: 1.15;               /* Zwei Zeilen eng untereinander. */
+}
+
+/* Die Links im Kopfbereich */
+.hauptnavigation {
+	display: flex;                   /* Links nebeneinander. */
+	gap: 4px;                        /* Kleiner Abstand zwischen den Links. */
+}
+
+.hauptnavigation a {
+	padding: 8px 12px;               /* Innenabstand: oben/unten 8px, links/rechts 12px → größere Klickfläche. */
+	border-radius: 6px;              /* Leicht abgerundete Ecken beim Überfahren. */
+	color: var(--farbe-text);        /* Normale Schriftfarbe. */
+	font-size: 15px;                 /* Etwas kleiner als Fließtext. */
+	font-weight: 500;                /* 500 = halbfett. */
+	text-decoration: none;           /* Kein Unterstrich. */
+}
+
+.hauptnavigation a:hover {
+	background: var(--farbe-hintergrund-grau); /* Grauer Hintergrund beim Überfahren. */
+}
+
+/* Der Link der Seite, auf der man gerade ist. aria-current setzt seite.js. */
+.hauptnavigation a[aria-current="page"] {
+	color: var(--farbe-link);        /* Grüne Schrift … */
+	box-shadow: inset 0 -3px 0 var(--farbe-mvb-gruen); /* … und ein grüner Strich unten („inset“ = nach innen). */
+}
+
+/* Rechte Knöpfe: Dunkler Modus, Menü */
+.kopfbereich-knoepfe {
+	display: flex;                   /* Nebeneinander. */
+	gap: 8px;                        /* Kleiner Abstand. */
+}
+
+/* Ein Knopf nur mit Symbol */
+.symbol-knopf {
+	display: flex;                   /* Damit das Symbol zentriert werden kann. */
+	align-items: center;             /* Symbol senkrecht mittig … */
+	justify-content: center;         /* … und waagerecht mittig. */
+	width: 40px;                     /* Quadratisch 40 × 40. */
+	height: 40px;                    /* (siehe oben) */
+	border: 0;                       /* Kein Rahmen. */
+	border-radius: 8px;              /* Leicht abgerundet. */
+	background: transparent;         /* Durchsichtig. */
+	color: var(--farbe-text);        /* Symbol in Schriftfarbe. */
+}
+
+.symbol-knopf:hover {
+	background: var(--farbe-hintergrund-grau); /* Grau beim Überfahren. */
+}
+
+/* Der Menü-Knopf erscheint nur auf schmalen Bildschirmen (siehe Abschnitt 22). */
+.menue-knopf {
+	display: none;                   /* Auf großen Bildschirmen versteckt. */
+}
+
+
+/* =====================================================================
+   5. KNÖPFE
+   ===================================================================== */
+
+/* Grundform aller Knöpfe. Kann ein <a> oder ein <button> sein. */
+.knopf {
+	display: inline-flex;            /* Wie ein Wort im Text, aber Inhalt (Symbol + Text) nebeneinander. */
+	align-items: center;             /* Senkrecht mittig. */
+	justify-content: center;         /* Waagerecht mittig. */
+	gap: 8px;                        /* Abstand zwischen Symbol und Text. */
+	min-height: 44px;                /* Mindesthöhe 44px – gut mit dem Finger zu treffen. */
+	padding: 8px 20px;               /* Innenabstand. */
+	border: 2px solid transparent;   /* Unsichtbarer Rahmen, damit alle Knöpfe gleich hoch sind. */
+	border-radius: 8px;              /* Abgerundete Ecken. */
+	background: var(--farbe-hintergrund-grau); /* Grau als Standard. */
+	color: var(--farbe-text);        /* Schriftfarbe. */
+	font-size: 16px;                 /* Schriftgröße. */
+	font-weight: 700;                /* fett */
+	text-decoration: none;           /* Kein Unterstrich (falls es ein Link ist). */
+	transition: background 0.15s;    /* Farbwechsel beim Überfahren weich in 0,15 Sekunden. */
+}
+
+.knopf:hover {
+	background: var(--farbe-rahmen); /* Etwas dunkler beim Überfahren. */
+}
+
+/* Grüner Haupt-Knopf (z. B. „Verbindung finden“) */
+.knopf-gruen {
+	background: var(--farbe-mvb-gruen); /* Grün. */
+	color: var(--farbe-schrift-auf-gruen); /* Weiße Schrift. */
+}
+
+.knopf-gruen:hover {
+	background: var(--farbe-mvb-gruen-dunkel); /* Dunkleres Grün beim Überfahren. */
+}
+
+/* Knopf nur mit Rahmen (für weniger wichtige Aktionen) */
+.knopf-umrandet {
+	background: transparent;         /* Kein Hintergrund. */
+	border-color: var(--farbe-text); /* Rahmen in Schriftfarbe. */
+}
+
+.knopf-umrandet:hover {
+	background: var(--farbe-hintergrund-grau); /* Leicht grau beim Überfahren. */
+}
+
+/* Kleinere Variante */
+.knopf-klein {
+	min-height: 34px;                /* Niedriger. */
+	padding: 4px 12px;               /* Weniger Innenabstand. */
+	font-size: 14px;                 /* Kleinere Schrift. */
+}
+
+/* Knopf über die volle Breite */
+.knopf-volle-breite {
+	width: 100%;                     /* So breit wie der Behälter. */
+}
+
+/* Ausgegrauter Knopf (z. B. während etwas gesendet wird) */
+.knopf:disabled {
+	opacity: 0.5;                    /* Halb durchsichtig. */
+	cursor: not-allowed;             /* Mauszeiger zeigt: geht gerade nicht. */
+}
+
+
+/* =====================================================================
+   6. STARTSEITE: BÜHNE (großes Bild oben)
+   ===================================================================== */
+
+.buehne {
+	position: relative;              /* Damit Bild und Kasten sich daran ausrichten können. */
+	height: 520px;                   /* Höhe des Bildbereichs. */
+	background: var(--farbe-mvb-gruen-dunkel); /* Grün, solange das Foto noch lädt. */
+	overflow: hidden;                /* Alles, was übersteht, abschneiden. */
+}
+
+.buehne-bild {
+	position: absolute;              /* Liegt hinter dem Kasten … */
+	inset: 0;                        /* … und füllt die ganze Bühne (oben, rechts, unten, links = 0). */
+	width: 100%;                     /* volle Breite */
+	height: 100%;                    /* volle Höhe */
+	object-fit: cover;               /* Bild füllt die Fläche, ohne verzerrt zu werden (Ränder werden abgeschnitten). */
+}
+
+/* Leichter dunkler Verlauf links, damit der Kasten sich vom Foto abhebt. */
+.buehne::after {
+	content: "";                     /* ::after braucht immer content, sonst erscheint es nicht. */
+	position: absolute;              /* Frei über das Bild legen … */
+	inset: 0;                        /* … über die ganze Fläche. */
+	background: linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0)); /* Von 25 % dunkel links nach durchsichtig rechts. */
+}
+
+/* Der grüne Kasten mit der Schlagzeile. */
+.buehne-kasten {
+	position: relative;              /* relative + z-index legt den Kasten VOR den Verlauf. */
+	z-index: 1;                      /* (siehe oben) */
+	max-width: 440px;                /* Kasten nicht zu breit. */
+	margin-top: 96px;                /* Abstand vom oberen Rand der Bühne. */
+	padding: 28px;                   /* Innenabstand. */
+	border-radius: 16px;             /* Abgerundet. */
+	background: var(--farbe-mvb-gruen); /* Grün. */
+	color: var(--farbe-schrift-auf-gruen); /* Weiße Schrift. */
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); /* Großer weicher Schatten → wirkt schwebend. */
+}
+
+.buehne-dachzeile {
+	font-size: 17px;                 /* Kleine Zeile über der Schlagzeile („Neu bei der MVB“). */
+	margin-bottom: 6px;              /* Abstand zur Schlagzeile. */
+}
+
+.buehne-schlagzeile {
+	font-size: 30px;                 /* Große Schlagzeile. */
+	margin-bottom: 20px;             /* Abstand zum Knopf. */
+}
+
+/* Weißer Knopf im grünen Kasten */
+.buehne-kasten .knopf {
+	width: 100%;                     /* volle Breite des Kastens */
+	background: #FFFFFF;             /* Immer weiß – auch im dunklen Modus, weil der Kasten grün bleibt. */
+	color: #1F2421;                  /* Immer dunkle Schrift. */
+}
+
+
+/* =====================================================================
+   7. SUCHKASTEN (Start / Ziel)
+   ===================================================================== */
+
+.suchkasten {
+	position: relative;              /* Damit z-index wirkt. */
+	z-index: 2;                      /* Liegt über der Bühne. */
+	margin-top: -64px;               /* Negativer Abstand: Kasten rutscht 64px nach oben in die Bühne hinein. */
+	padding: 24px;                   /* Innenabstand. */
+	border-radius: 16px;             /* Abgerundet. */
+	background: var(--farbe-kachel); /* Weiß. */
+	box-shadow: 0 12px 32px var(--farbe-schatten); /* Schatten. */
+}
+
+/* Auf Unterseiten: Suchkasten ohne Überlappung */
+.suchkasten-flach {
+	margin-top: 0;                   /* Nicht nach oben schieben. */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen statt Schatten. */
+	box-shadow: none;                /* Kein Schatten. */
+}
+
+/* Raster: Start | Tauschen | Ziel | Knopf | Knopf */
+.suchkasten-zeile {
+	display: grid;                   /* Raster. */
+	grid-template-columns: 1fr auto 1fr auto auto; /* „auto“ = so breit wie der Inhalt, „1fr“ = Rest gleich verteilt. */
+	gap: 12px;                       /* Abstand zwischen den Teilen. */
+	align-items: end;                /* Unten bündig, damit Felder und Knöpfe auf einer Linie stehen. */
+}
+
+/* Zweite Zeile mit „Wann“ und Einstellungen */
+.suchkasten-optionen {
+	display: flex;                   /* Nebeneinander. */
+	flex-wrap: wrap;                 /* Umbrechen, wenn zu schmal. */
+	gap: 16px 32px;                  /* 16px Abstand zwischen Zeilen, 32px zwischen Spalten. */
+	margin-top: 16px;                /* Abstand zur ersten Zeile. */
+	align-items: end;                /* Unten bündig. */
+}
+
+/* Runder Knopf zum Tauschen von Start und Ziel */
+.tausch-knopf {
+	display: flex;                   /* Symbol zentrieren … */
+	align-items: center;             /* … senkrecht … */
+	justify-content: center;         /* … und waagerecht. */
+	width: 44px;                     /* Größe. */
+	height: 44px;                    /* (siehe oben) */
+	border: 1px solid var(--farbe-rahmen); /* Feiner Rahmen. */
+	border-radius: 50%;              /* Kreis. */
+	background: var(--farbe-kachel); /* Weiß. */
+	transition: transform 0.3s;      /* Drehung weich animieren. */
+}
+
+.tausch-knopf:hover {
+	transform: rotate(180deg);       /* Beim Überfahren einmal halb drehen – zeigt: hier wird getauscht. */
+}
+
+
+/* =====================================================================
+   8. EINGABEFELDER UND VORSCHLÄGE
+   ===================================================================== */
+
+/* Ein Feld = Beschriftung oben + Eingabe darunter */
+.feld {
+	position: relative;              /* Die Vorschlagsliste richtet sich an diesem Feld aus. */
+	display: flex;                   /* Flexbox … */
+	flex-direction: column;          /* … aber untereinander statt nebeneinander. */
+	gap: 6px;                        /* Abstand zwischen Beschriftung und Eingabe. */
+	min-width: 0;                    /* Darf schmaler werden als sein Inhalt (sonst sprengt es das Raster). */
+}
+
+.feld-beschriftung {
+	font-size: 14px;                 /* Kleine Beschriftung … */
+	font-weight: 700;                /* … in fett. */
+}
+
+/* Gilt für <input>, <select> und <textarea> mit dieser Klasse */
+.feld-eingabe {
+	width: 100%;                     /* volle Breite */
+	min-height: 48px;                /* angenehme Höhe */
+	padding: 10px 14px;              /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen-dunkel); /* gut sichtbarer Rahmen */
+	border-radius: 8px;              /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	font-size: 16px;                 /* 16px verhindert, dass das iPhone beim Antippen hineinzoomt. */
+}
+
+.feld-eingabe:focus {
+	outline: none;                   /* Browser-Rahmen aus … */
+	border-color: var(--farbe-mvb-gruen); /* … stattdessen grüner Rand … */
+	box-shadow: 0 0 0 3px var(--farbe-mvb-gruen-hell); /* … und heller grüner Schein. */
+}
+
+textarea.feld-eingabe {
+	min-height: 180px;               /* Großes Textfeld für das Motivationsschreiben. */
+	resize: vertical;                /* Nur in der Höhe größer ziehbar. */
+}
+
+/* Fehler-Zustand (die Klasse „fehler“ setzt bewerbung.js) */
+.feld.fehler .feld-eingabe {
+	border-color: var(--farbe-verspaetet); /* roter Rahmen */
+	background: var(--farbe-warnung-hintergrund); /* rötlicher Hintergrund */
+}
+
+.feld-fehlertext {
+	font-size: 14px;                 /* kleine Schrift */
+	color: var(--farbe-verspaetet);  /* rot */
+}
+
+.feld-hilfetext {
+	font-size: 14px;                 /* kleine Schrift */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+/* Liste mit Vorschlägen unter einem Feld */
+.vorschlaege {
+	position: absolute;              /* Schwebt über dem Inhalt darunter. */
+	top: 100%;                       /* Direkt unter dem Feld. */
+	left: 0;                         /* Linke Kante wie das Feld. */
+	right: 0;                        /* Rechte Kante wie das Feld. */
+	z-index: 50;                     /* Über anderem Inhalt. */
+	margin-top: 4px;                 /* Kleiner Abstand zum Feld. */
+	max-height: 360px;               /* Nicht zu lang … */
+	overflow-y: auto;                /* … sonst kann man darin scrollen. */
+	padding: 6px;                    /* Innenabstand. */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen. */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	box-shadow: 0 12px 32px var(--farbe-schatten); /* Schatten */
+}
+
+.vorschlaege-titel {
+	padding: 6px 10px;               /* Innenabstand */
+	font-size: 13px;                 /* klein */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.vorschlag {
+	display: flex;                   /* Symbol, Name, Linien nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 10px;                       /* Abstand */
+	width: 100%;                     /* volle Breite */
+	padding: 10px;                   /* Innenabstand */
+	border: 0;                       /* kein Rahmen */
+	border-radius: 8px;              /* abgerundet beim Überfahren */
+	background: transparent;         /* durchsichtig */
+	text-align: left;                /* Knöpfe zentrieren Text sonst – hier linksbündig. */
+}
+
+.vorschlag:hover,
+.vorschlag.ausgewaehlt {
+	background: var(--farbe-mvb-gruen-hell); /* Mit Maus oder Pfeiltaste ausgewählt: hellgrün. */
+}
+
+.vorschlag-linien {
+	margin-left: auto;               /* Linien-Zeichen ganz nach rechts schieben. */
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 3px;                        /* kleiner Abstand */
+	justify-content: flex-end;       /* rechtsbündig */
+}
+
+/* Kleines Kästchen zum Ankreuzen mit Text daneben */
+.ankreuzfeld {
+	display: flex;                   /* Kästchen und Text nebeneinander */
+	align-items: flex-start;         /* oben bündig (bei langem Text) */
+	gap: 10px;                       /* Abstand */
+	font-size: 15px;                 /* Schriftgröße */
+	cursor: pointer;                 /* ganze Zeile anklickbar */
+}
+
+.ankreuzfeld input {
+	width: 20px;                     /* Größe des Kästchens */
+	height: 20px;                    /* (siehe oben) */
+	margin: 2px 0 0;                 /* minimal nach unten, damit es zur ersten Textzeile passt */
+	accent-color: var(--farbe-mvb-gruen); /* Häkchen-Farbe grün. */
+}
+
+
+/* =====================================================================
+   9. HINWEIS-KASTEN
+   ===================================================================== */
+
+.hinweis-kasten {
+	padding: 24px;                   /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-left: 6px solid var(--farbe-mvb-gruen); /* Dicker grüner Streifen links fällt auf. */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+}
+
+.hinweis-kasten h2 {
+	display: flex;                   /* Symbol und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 12px;                       /* Abstand */
+	font-size: 21px;                 /* kleiner als normale h2 */
+	margin-bottom: 12px;             /* Abstand zur Liste */
+}
+
+.hinweis-kasten ul {
+	margin: 0;                       /* kein Außenabstand */
+	padding-left: 22px;              /* Platz für die Aufzählungspunkte. */
+}
+
+.hinweis-kasten li + li {
+	margin-top: 6px;                 /* „li + li“ = jeder Listenpunkt, der direkt auf einen anderen folgt. */
+}
+
+/* Kleiner blauer Info-Streifen (z. B. Anzahl der Ergebnisse) */
+.info-streifen {
+	display: inline-block;           /* nur so breit wie der Text */
+	padding: 10px 16px;              /* Innenabstand */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-hinweis-hintergrund); /* hellblau */
+	color: var(--farbe-hinweis-text); /* dunkelblau */
+	font-size: 15px;                 /* Schriftgröße */
+}
+
+/* Roter Warn-Streifen (z. B. „Gerade nicht erreichbar“) */
+.warn-streifen {
+	display: block;                  /* volle Breite */
+	padding: 12px 16px;              /* Innenabstand */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-warnung-hintergrund); /* hellrot */
+	color: var(--farbe-warnung-text); /* dunkelrot */
+	font-size: 15px;                 /* Schriftgröße */
+}
+
+
+/* =====================================================================
+   10. KACHELN UND KACHEL-RASTER
+   ===================================================================== */
+
+/* Raster, das sich selbst an die Breite anpasst: so viele Spalten
+   wie passen, jede mindestens 260px breit. */
+.kachel-raster {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); /* automatisch so viele Spalten wie passen */
+	gap: 20px;                       /* Abstand zwischen Kacheln */
+}
+
+/* Eine Kachel ist ein Link mit Titel, Text und Pfeil. */
+.kachel {
+	position: relative;              /* Der Pfeil richtet sich an der Kachel aus. */
+	display: flex;                   /* Inhalt … */
+	flex-direction: column;          /* … untereinander. */
+	gap: 8px;                        /* Abstand zwischen Titel und Text */
+	padding: 20px 52px 20px 20px;    /* Rechts mehr Platz für den Pfeil. */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	color: var(--farbe-text);        /* Schriftfarbe statt Linkfarbe */
+	text-decoration: none;           /* kein Unterstrich */
+	box-shadow: 0 4px 14px var(--farbe-schatten); /* leichter Schatten */
+	transition: transform 0.15s, box-shadow 0.15s; /* Anheben weich animieren. */
+}
+
+.kachel:hover {
+	transform: translateY(-3px);     /* Kachel hebt sich beim Überfahren 3px an. */
+	box-shadow: 0 10px 28px var(--farbe-schatten); /* größerer Schatten = höher */
+	border-color: var(--farbe-mvb-gruen); /* grüner Rahmen */
+}
+
+.kachel-text {
+	font-size: 15px;                 /* etwas kleiner */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+/* Pfeil rechts unten in der Kachel */
+.kachel-pfeil {
+	position: absolute;              /* Frei platziert innerhalb der Kachel … */
+	right: 18px;                     /* … 18px vom rechten Rand … */
+	bottom: 18px;                    /* … und 18px vom unteren Rand. */
+	color: var(--farbe-mvb-gruen);   /* grün */
+}
+
+/* Grünes Quadrat mit Symbol oben in einer Kachel */
+.kachel-symbol {
+	display: flex;                   /* Symbol zentrieren */
+	align-items: center;             /* senkrecht */
+	justify-content: center;         /* waagerecht */
+	width: 52px;                     /* Größe */
+	height: 52px;                    /* (siehe oben) */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-mvb-gruen); /* grün */
+	color: var(--farbe-schrift-auf-gruen); /* weißes Symbol */
+	margin-bottom: 4px;              /* Abstand zum Titel */
+}
+
+.kachel-symbol .symbol {
+	width: 30px;                     /* Symbol im Quadrat etwas größer */
+	height: 30px;                    /* (siehe oben) */
+}
+
+/* Ganz grüne Kachel (hebt ein Angebot hervor) */
+.kachel-gruen {
+	background: var(--farbe-mvb-gruen); /* grün */
+	border-color: var(--farbe-mvb-gruen); /* Rahmen ebenfalls grün */
+	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+}
+
+.kachel-gruen .kachel-text,
+.kachel-gruen .kachel-pfeil {
+	color: var(--farbe-schrift-auf-gruen); /* auch Text und Pfeil weiß */
+}
+
+/* Bild oben in einer Kachel */
+.kachel-bild {
+	width: 100%;                     /* volle Breite */
+	height: 140px;                   /* feste Höhe */
+	object-fit: cover;               /* füllen ohne Verzerren */
+	border-radius: 8px;              /* abgerundet */
+	margin-bottom: 4px;              /* Abstand zum Titel */
+}
+
+
+/* =====================================================================
+   11. PFEIL-LISTE (Liste von Links mit Pfeil rechts)
+   ===================================================================== */
+
+.pfeil-liste {
+	margin: 0;                       /* kein Außenabstand */
+	padding: 0;                      /* kein Einzug */
+	list-style: none;                /* Keine Aufzählungspunkte. */
+	border-top: 1px solid var(--farbe-rahmen); /* Linie über dem ersten Eintrag */
+}
+
+.pfeil-liste li {
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie unter jedem Eintrag. */
+}
+
+.pfeil-liste a {
+	display: flex;                   /* Bild, Text, Pfeil nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 16px;                       /* Abstand */
+	padding: 16px 8px;               /* Innenabstand */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	text-decoration: none;           /* kein Unterstrich */
+	font-weight: 500;                /* halbfett */
+}
+
+.pfeil-liste a:hover {
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün beim Überfahren */
+}
+
+.pfeil-liste .symbol {
+	margin-left: auto;               /* Pfeil ganz nach rechts. */
+	color: var(--farbe-mvb-gruen);   /* grün */
+}
+
+/* Kleines Bild links in der Pfeil-Liste */
+.pfeil-liste-bild {
+	width: 64px;                     /* Größe */
+	height: 64px;                    /* (siehe oben) */
+	border-radius: 8px;              /* abgerundet */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	overflow: hidden;                /* Inhalt an den runden Ecken abschneiden */
+	flex-shrink: 0;                  /* nie zusammendrücken */
+}
+
+.pfeil-liste small {
+	display: block;                  /* Eigene Zeile unter dem Titel. */
+	font-weight: 400;                /* normal */
+	font-size: 14px;                 /* klein */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+
+/* =====================================================================
+   12. NEUIGKEITEN-KARTEN
+   ===================================================================== */
+
+.neuigkeiten-raster {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(3, 1fr); /* Drei gleich breite Spalten. */
+	gap: 24px;                       /* Abstand */
+}
+
+.neuigkeit {
+	position: relative;              /* Pfeil richtet sich daran aus */
+	display: flex;                   /* Inhalt … */
+	flex-direction: column;          /* … untereinander */
+	gap: 10px;                       /* Abstand */
+	padding: 20px 20px 52px;         /* Unten Platz für den Pfeil. */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	text-decoration: none;           /* kein Unterstrich */
+	box-shadow: 0 4px 14px var(--farbe-schatten); /* Schatten */
+}
+
+.neuigkeit:hover {
+	border-color: var(--farbe-mvb-gruen); /* grüner Rahmen beim Überfahren */
+}
+
+/* Datum mit grünem Strich links */
+.neuigkeit-datum {
+	padding-left: 10px;              /* Abstand zum Strich */
+	border-left: 4px solid var(--farbe-mvb-gruen); /* grüner Strich */
+	font-size: 14px;                 /* klein */
+	font-weight: 700;                /* fett */
+}
+
+.neuigkeit-titel {
+	font-size: 19px;                 /* Titel etwas größer */
+	font-weight: 700;                /* fett */
+	line-height: 1.35;               /* etwas enger */
+}
+
+.neuigkeit .kachel-pfeil {
+	color: var(--farbe-text);        /* Pfeil hier in Schriftfarbe */
+}
+
+
+/* =====================================================================
+   13. STÖRUNGEN (Liste, Schilder, Aufklapp-Einträge)
+   ===================================================================== */
+
+/* Kasten „Baumaßnahmen & Störungen“ auf der Startseite */
+.stoerungs-kasten {
+	padding: 28px;                   /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 16px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+}
+
+.stoerungs-liste {
+	margin: 20px 0 24px;             /* oben 20, unten 24 Abstand */
+	padding: 0;                      /* kein Einzug */
+	list-style: none;                /* keine Punkte */
+	border-top: 1px solid var(--farbe-rahmen); /* Linie über dem ersten Eintrag */
+}
+
+/* Eine Störung = ein Knopf über die volle Breite */
+.stoerung {
+	display: flex;                   /* Text und Info-Symbol nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	justify-content: space-between;  /* Text links, Symbol rechts */
+	gap: 16px;                       /* Abstand */
+	width: 100%;                     /* volle Breite */
+	padding: 14px 4px;               /* Innenabstand */
+	border: 0;                       /* kein Rahmen … */
+	border-bottom: 1px solid var(--farbe-rahmen); /* … nur Linie unten */
+	background: transparent;         /* durchsichtig */
+	text-align: left;                /* linksbündig */
+}
+
+.stoerung:hover {
+	background: var(--farbe-hintergrund-grau); /* grau beim Überfahren */
+}
+
+.stoerung-titel {
+	font-weight: 700;                /* fett */
+}
+
+.stoerung-schilder {
+	display: flex;                   /* Schilder nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 6px;                        /* Abstand */
+	margin-top: 6px;                 /* Abstand zum Titel */
+}
+
+/* Ein kleines Schild wie „Umleitung“ oder „Sperrung“ */
+.schild {
+	display: inline-flex;            /* nur so breit wie der Text */
+	align-items: center;             /* senkrecht mittig */
+	padding: 2px 8px;                /* Innenabstand */
+	border-radius: 6px;              /* abgerundet */
+	font-size: 12px;                 /* klein */
+	font-weight: 700;                /* fett */
+	background: var(--farbe-hinweis-hintergrund); /* Standard: hellblau */
+	color: var(--farbe-hinweis-text); /* dunkelblau */
+}
+
+.schild-rot {
+	background: var(--farbe-warnung-hintergrund); /* hellrot */
+	color: var(--farbe-warnung-text); /* dunkelrot */
+}
+
+.schild-gruen {
+	background: var(--farbe-erfolg-hintergrund); /* hellgrün */
+	color: var(--farbe-erfolg-text); /* dunkelgrün */
+}
+
+/* Filter-Leiste auf der Störungsseite */
+.filter-leiste {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(3, 1fr); /* drei Felder nebeneinander */
+	gap: 16px;                       /* Abstand */
+	padding: 24px 0;                 /* Abstand oben/unten */
+	border-top: 1px solid var(--farbe-rahmen); /* Linie oben */
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie unten */
+	margin-bottom: 24px;             /* Abstand zum Inhalt */
+}
+
+/* Gruppe „Straßenbahn“ / „Bus“ */
+.stoerungs-gruppe {
+	margin-top: 40px;                /* Abstand zwischen den Gruppen */
+}
+
+.stoerungs-gruppe h2 {
+	display: flex;                   /* Zeichen und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 12px;                       /* Abstand */
+	margin-bottom: 12px;             /* Abstand zur Liste */
+}
+
+/* Aufklapp-Eintrag: Kopf zum Anklicken, Inhalt erscheint darunter */
+.aufklapp-eintrag {
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie unter jedem Eintrag */
+}
+
+.aufklapp-kopf {
+	display: flex;                   /* Text und Pfeil nebeneinander */
+	justify-content: space-between;  /* Text links, Pfeil rechts */
+	align-items: center;             /* senkrecht mittig */
+	gap: 16px;                       /* Abstand */
+	width: 100%;                     /* volle Breite */
+	padding: 18px 4px;               /* Innenabstand */
+	border: 0;                       /* kein Rahmen */
+	background: transparent;         /* durchsichtig */
+	text-align: left;                /* linksbündig */
+}
+
+.aufklapp-kopf .symbol {
+	transition: transform 0.2s;      /* Pfeil dreht sich weich. */
+}
+
+/* Wenn offen: Pfeil zeigt nach oben */
+.aufklapp-eintrag.offen .aufklapp-kopf .symbol {
+	transform: rotate(180deg);       /* um 180 Grad drehen */
+}
+
+.aufklapp-inhalt {
+	padding: 0 4px 28px;             /* Abstand zum nächsten Eintrag */
+}
+
+.datum-zeile {
+	font-size: 15px;                 /* etwas kleiner */
+	color: var(--farbe-text-grau);   /* grau */
+	margin-top: 4px;                 /* Abstand zum Titel */
+}
+
+/* Legende der Störungskarte */
+.karten-legende {
+	display: flex;                   /* Einträge nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 8px 20px;                   /* Abstand */
+	margin: 16px 0 8px;              /* Abstand oben/unten */
+	font-size: 14px;                 /* klein */
+}
+
+.karten-legende span {
+	display: inline-flex;            /* Farbfeld und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 8px;                        /* Abstand */
+}
+
+.legende-gesperrt {
+	width: 28px;                     /* Länge des Musters */
+	height: 6px;                     /* Dicke */
+	background: repeating-linear-gradient(90deg, var(--farbe-gesperrt) 0 6px, transparent 6px 10px); /* gestrichelt: 6px Farbe, 4px Lücke */
+}
+
+.legende-kreuz {
+	width: 18px;                     /* Größe */
+	height: 18px;                    /* (siehe oben) */
+	border-radius: 50%;              /* Kreis */
+	background: var(--farbe-sperr-kreuz); /* rot */
+}
+
+.legende-umleitung {
+	width: 28px;                     /* Länge */
+	height: 6px;                     /* Dicke */
+	border-radius: 3px;              /* runde Enden */
+	background: var(--farbe-legende, var(--farbe-mvb-gruen)); /* Farbe setzt das JavaScript passend zur Linie (sonst grün). */
+}
+
+/* Der Kartenbereich in einer Störungsmeldung */
+.stoerungskarte {
+	height: 380px;                   /* feste Höhe – eine Karte braucht eine Höhe */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	overflow: hidden;                /* Karte an den Ecken abschneiden */
+	margin-bottom: 20px;             /* Abstand zum Text */
+}
+
+/* Text, der von mvbnet.de übernommen wurde */
+.uebernommener-text p,
+.uebernommener-text ul {
+	margin: 0 0 14px;                /* Abstand unter Absätzen und Listen */
+}
+
+.uebernommener-text img {
+	height: auto;                    /* Seitenverhältnis behalten */
+	border-radius: 8px;              /* abgerundet */
+}
+
+.uebernommener-text h2,
+.uebernommener-text h3,
+.uebernommener-text h4,
+.uebernommener-text h5 {
+	font-size: 20px;                 /* einheitliche Größe für alle Zwischenüberschriften */
+	margin: 24px 0 10px;             /* Abstand oben/unten */
+}
+
+
+/* =====================================================================
+   14. LINIEN-ZEICHEN IM MUVIT-STIL UND STATUS-FARBEN
+   Aussehen: [Tram][9]   [Bus][73]
+   ===================================================================== */
+
+/* Behälter für Verkehrsmittel-Zeichen + Nummer */
+.linie {
+	display: inline-flex;            /* Zeichen und Nummer nebeneinander, im Textfluss */
+	align-items: center;             /* senkrecht mittig */
+	gap: 4px;                        /* kleiner Abstand */
+	vertical-align: middle;          /* Mittig zur Textzeile. */
+	flex-shrink: 0;                  /* nie zusammendrücken */
+}
+
+/* Gemeinsame Form von Zeichen und Nummer */
+.verkehrsmittel-zeichen,
+.linien-nummer {
+	display: inline-flex;            /* Text zentrieren … */
+	align-items: center;             /* … senkrecht … */
+	justify-content: center;         /* … und waagerecht */
+	height: 22px;                    /* Höhe */
+	min-width: 22px;                 /* Mindestbreite */
+	border: 1px solid rgba(255, 255, 255, 0.8); /* Feiner weißer Rand wie an der Haltestelle. */
+	border-radius: 4px;              /* leicht abgerundet */
+	color: #FFFFFF;                  /* weiße Schrift */
+	font-weight: 700;                /* fett */
+	line-height: 1;                  /* keine zusätzliche Zeilenhöhe */
+	white-space: nowrap;             /* Nummer nie umbrechen. */
+}
+
+/* Das kleine Zeichen „Tram“ oder „Bus“ */
+.verkehrsmittel-zeichen {
+	width: 22px;                     /* quadratisch */
+	font-size: 7px;                  /* Winzig, weil „Tram“ in 22px passen muss. */
+}
+
+.verkehrsmittel-zeichen.strassenbahn {
+	background: var(--farbe-zeichen-strassenbahn); /* rotes Quadrat */
+}
+
+.verkehrsmittel-zeichen.bus {
+	background: var(--farbe-zeichen-bus); /* lila */
+	border-radius: 50%;              /* Bus = Kreis */
+}
+
+/* Feld mit der Liniennummer. Die Farbe setzt das JavaScript je Linie. */
+.linien-nummer {
+	padding: 0 5px;                  /* etwas Platz links und rechts */
+	font-size: 12px;                 /* Schriftgröße */
+}
+
+.linien-nummer.bus {
+	border-radius: 11px;             /* Busnummern sind rund (Pillenform). */
+}
+
+/* Größere Variante, z. B. in Überschriften */
+.linie.gross .verkehrsmittel-zeichen,
+.linie.gross .linien-nummer {
+	height: 32px;                    /* größer */
+	min-width: 32px;                 /* (siehe oben) */
+	font-size: 16px;                 /* größere Schrift */
+}
+
+.linie.gross .verkehrsmittel-zeichen {
+	width: 32px;                     /* quadratisch */
+	font-size: 10px;                 /* „Tram“ muss weiterhin hineinpassen */
+}
+
+/* Status-Farben einer Fahrt */
+.status-puenktlich {
+	color: var(--farbe-puenktlich);  /* grün */
+}
+
+.status-frueher {
+	color: var(--farbe-frueher);     /* blau */
+}
+
+.status-leicht-verspaetet {
+	color: var(--farbe-leicht-verspaetet); /* orange */
+}
+
+.status-verspaetet {
+	color: var(--farbe-verspaetet);  /* rot */
+}
+
+.status-planmaessig {
+	color: var(--farbe-planmaessig); /* grau */
+}
+
+/* Geplante Uhrzeit durchgestrichen, wenn sich die Zeit geändert hat */
+.geplante-zeit {
+	color: var(--farbe-text-grau);   /* grau */
+	text-decoration: line-through;   /* durchgestrichen */
+	font-weight: 400;                /* nicht fett */
+}
+
+/* Legende der Status-Farben */
+.status-legende {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 8px 20px;                   /* Abstand */
+	margin: 16px 0;                  /* Abstand oben/unten */
+	font-size: 14px;                 /* klein */
+	font-weight: 500;                /* halbfett */
+}
+
+/* Kleiner farbiger Punkt vor einem Status */
+.status-punkt::before {
+	content: "";                     /* nötig, damit ::before erscheint */
+	display: inline-block;           /* bekommt Breite und Höhe */
+	width: 9px;                      /* Größe */
+	height: 9px;                     /* (siehe oben) */
+	margin-right: 6px;               /* Abstand zum Text */
+	border-radius: 50%;              /* Kreis */
+	background: currentColor;        /* currentColor = dieselbe Farbe wie die Schrift. */
+}
+
+/* Kleines Feld „Bstg. A“ (Bahnsteig) */
+.bahnsteig {
+	display: inline-block;           /* nur so breit wie der Text */
+	padding: 1px 6px;                /* Innenabstand */
+	border-radius: 5px;              /* abgerundet */
+	background: var(--farbe-hintergrund-grau); /* grau */
+	font-size: 13px;                 /* klein */
+	font-weight: 700;                /* fett */
+}
+
+
+/* =====================================================================
+   15. VERBINDUNGS-ERGEBNISSE (Zeitstrahl)
+   ===================================================================== */
+
+/* Reiter oben: Verbindung | Abfahrten | Interaktive Karte */
+.reiter {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 8px;                        /* Abstand */
+	margin: 8px 0 24px;              /* Abstand */
+}
+
+.reiter a {
+	display: inline-flex;            /* Symbol und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 8px;                        /* Abstand */
+	padding: 10px 18px;              /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen-dunkel); /* Rahmen */
+	border-radius: 999px;            /* Sehr große Rundung = Pillenform. */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	text-decoration: none;           /* kein Unterstrich */
+	font-weight: 500;                /* halbfett */
+}
+
+.reiter a[aria-current="page"] {
+	background: var(--farbe-mvb-gruen); /* aktiver Reiter grün */
+	border-color: var(--farbe-mvb-gruen); /* Rahmen grün */
+	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+}
+
+.ergebnisse {
+	display: grid;                   /* untereinander mit gleichem Abstand */
+	gap: 16px;                       /* Abstand */
+	margin-top: 24px;                /* Abstand zum Formular */
+}
+
+/* Eine gefundene Verbindung */
+.verbindung {
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	box-shadow: 0 4px 14px var(--farbe-schatten); /* Schatten */
+	overflow: hidden;                /* Inhalt an den Ecken abschneiden */
+}
+
+/* Kopf der Verbindung: anklicken klappt die Details auf */
+.verbindung-kopf {
+	display: grid;                   /* Raster */
+	grid-template-columns: 1fr auto; /* links Zeiten, rechts Status */
+	gap: 8px 16px;                   /* Abstand */
+	width: 100%;                     /* volle Breite */
+	padding: 18px 20px;              /* Innenabstand */
+	border: 0;                       /* kein Rahmen */
+	background: transparent;         /* durchsichtig */
+	text-align: left;                /* linksbündig */
+}
+
+.verbindung-kopf:hover {
+	background: var(--farbe-hintergrund-grau); /* grau beim Überfahren */
+}
+
+.verbindung-zeiten {
+	font-size: 21px;                 /* große Uhrzeiten */
+	font-weight: 700;                /* fett */
+}
+
+.verbindung-dauer {
+	font-size: 15px;                 /* kleiner */
+	font-weight: 400;                /* normal */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.verbindung-linien {
+	display: flex;                   /* Linien nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+	margin-top: 6px;                 /* Abstand zu den Zeiten */
+}
+
+/* Bunte Leiste: jedes Stück so lang wie die Fahrt in dieser Linie */
+.linien-leiste {
+	grid-column: 1 / -1;             /* Über beide Spalten (von der ersten bis zur letzten Linie). */
+	display: flex;                   /* Stücke nebeneinander */
+	gap: 3px;                        /* kleine Lücke */
+	height: 8px;                     /* Dicke */
+}
+
+.linien-leiste span {
+	border-radius: 4px;              /* runde Enden */
+	min-width: 6px;                  /* auch kurze Stücke sichtbar */
+}
+
+.verbindung-details {
+	padding: 20px;                   /* Innenabstand */
+	border-top: 1px solid var(--farbe-rahmen); /* Linie oben */
+}
+
+/* Zeitstrahl: eine Zeile pro Halt */
+.zeitstrahl-schritt {
+	display: grid;                   /* Raster */
+	grid-template-columns: 64px 24px 1fr; /* Uhrzeit | Linie mit Punkt | Text */
+	gap: 12px;                       /* Abstand */
+}
+
+.zeitstrahl-zeit {
+	font-weight: 700;                /* fett */
+	font-size: 16px;                 /* Schriftgröße */
+}
+
+/* Die senkrechte farbige Linie */
+.zeitstrahl-linie {
+	position: relative;              /* ::before richtet sich daran aus */
+	display: flex;                   /* Punkt zentrieren */
+	justify-content: center;         /* waagerecht mittig */
+}
+
+.zeitstrahl-linie::before {
+	content: "";                     /* nötig, damit es erscheint */
+	position: absolute;              /* frei platziert */
+	top: 10px;                       /* ab der Mitte des Punktes */
+	bottom: -10px;                   /* bis zum nächsten Punkt */
+	width: 6px;                      /* Dicke der Linie */
+	border-radius: 3px;              /* runde Enden */
+	background: var(--linienfarbe, var(--farbe-fussweg)); /* --linienfarbe setzt das JavaScript je Fahrt. */
+}
+
+/* Letzter Halt: keine Linie nach unten */
+.zeitstrahl-schritt.letzter .zeitstrahl-linie::before {
+	display: none;                   /* ausblenden */
+}
+
+/* Fußweg: gepunktet statt durchgezogen */
+.zeitstrahl-schritt.fussweg .zeitstrahl-linie::before {
+	width: 0;                        /* keine Fläche … */
+	border-left: 4px dotted var(--farbe-fussweg); /* … sondern gepunkteter Rand */
+	background: none;                /* kein Hintergrund */
+}
+
+.zeitstrahl-punkt {
+	position: relative;              /* Liegt über der Linie. */
+	width: 16px;                     /* Größe */
+	height: 16px;                    /* (siehe oben) */
+	margin-top: 4px;                 /* auf Höhe der ersten Textzeile */
+	border-radius: 50%;              /* Kreis */
+	background: var(--farbe-kachel); /* weiß innen */
+	border: 4px solid var(--linienfarbe, var(--farbe-fussweg)); /* farbiger Ring */
+}
+
+.zeitstrahl-text {
+	padding-bottom: 22px;            /* Abstand zum nächsten Schritt */
+	font-size: 16px;                 /* Schriftgröße */
+}
+
+.zeitstrahl-fahrt {
+	display: flex;                   /* Linie, Richtung, Status nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px 12px;                   /* Abstand */
+	margin: 6px 0;                   /* Abstand oben/unten */
+	font-size: 14px;                 /* klein */
+}
+
+
+/* =====================================================================
+   16. ABFAHRTSTAFEL
+   ===================================================================== */
+
+.abfahrtstafel {
+	margin-top: 20px;                /* Abstand zum Formular */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	overflow: hidden;                /* Ecken abschneiden */
+}
+
+.abfahrtstafel-kopf {
+	display: flex;                   /* Name links, Quelle rechts */
+	flex-wrap: wrap;                 /* umbrechen */
+	justify-content: space-between;  /* auseinander schieben */
+	align-items: center;             /* senkrecht mittig */
+	gap: 10px;                       /* Abstand */
+	padding: 16px 20px;              /* Innenabstand */
+	background: var(--farbe-mvb-gruen); /* grüner Kopf */
+	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+}
+
+/* Eine Abfahrt: Linie | Richtung | Zeit */
+.abfahrt {
+	display: grid;                   /* Raster */
+	grid-template-columns: auto 1fr auto; /* Linie so breit wie nötig, Richtung Rest, Zeit so breit wie nötig */
+	gap: 4px 16px;                   /* Abstand */
+	align-items: center;             /* senkrecht mittig */
+	padding: 14px 20px;              /* Innenabstand */
+	border-top: 1px solid var(--farbe-rahmen); /* Linie zwischen Abfahrten */
+}
+
+.abfahrt-richtung {
+	font-weight: 700;                /* fett */
+	white-space: nowrap;             /* nicht umbrechen … */
+	overflow: hidden;                /* … abschneiden … */
+	text-overflow: ellipsis;         /* … und mit „…“ enden. */
+}
+
+.abfahrt-zeit {
+	text-align: right;               /* rechtsbündig */
+	font-weight: 700;                /* fett */
+	white-space: nowrap;             /* nicht umbrechen */
+}
+
+.abfahrt-zeit small {
+	display: block;                  /* eigene Zeile */
+	font-weight: 400;                /* normal */
+	font-size: 13px;                 /* klein */
+}
+
+.abfahrt-zusatz {
+	grid-column: 2 / -1;             /* Unter Richtung und Zeit. */
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 4px 12px;                   /* Abstand */
+	font-size: 14px;                 /* klein */
+}
+
+/* Auswahl-Knöpfe wie „Alle | Straßenbahn | Bus“ */
+.auswahl-knoepfe {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 8px;                        /* Abstand */
+	margin-top: 16px;                /* Abstand nach oben */
+}
+
+.auswahl-knopf {
+	display: inline-flex;            /* Symbol und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+	padding: 8px 14px;               /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen-dunkel); /* Rahmen */
+	border-radius: 999px;            /* Pillenform */
+	background: var(--farbe-kachel); /* weiß */
+	font-size: 15px;                 /* Schriftgröße */
+}
+
+.auswahl-knopf.aktiv {
+	border: 2px solid var(--farbe-mvb-gruen); /* dicker grüner Rahmen = ausgewählt */
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün */
+}
+
+
+/* =====================================================================
+   17. INTERAKTIVE KARTE
+   ===================================================================== */
+
+.karten-bereich {
+	display: grid;                   /* Raster */
+	grid-template-columns: 360px 1fr; /* Links Seitenleiste 360px, rechts die Karte. */
+	height: 76vh;                    /* 76 % der Bildschirmhöhe („vh“ = Höhe des Browserfensters). */
+	min-height: 520px;               /* aber mindestens 520px */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 12px;             /* abgerundet */
+	overflow: hidden;                /* Ecken abschneiden */
+}
+
+.karten-seitenleiste {
+	display: flex;                   /* Kopf und Inhalt … */
+	flex-direction: column;          /* … untereinander */
+	min-height: 0;                   /* Nötig, damit der Inhalt darin scrollen kann. */
+	border-right: 1px solid var(--farbe-rahmen); /* Linie zur Karte */
+	background: var(--farbe-kachel); /* weiß */
+}
+
+.karten-seitenleiste-kopf {
+	display: grid;                   /* untereinander mit Abstand */
+	gap: 12px;                       /* Abstand */
+	padding: 16px;                   /* Innenabstand */
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie unten */
+}
+
+.karten-seitenleiste-inhalt {
+	flex: 1;                         /* Nimmt den restlichen Platz ein … */
+	overflow-y: auto;                /* … und scrollt, wenn der Inhalt länger ist. */
+	padding: 16px;                   /* Innenabstand */
+	font-size: 15px;                 /* Schriftgröße */
+}
+
+.karte {
+	position: relative;              /* MapLibre braucht einen positionierten Behälter */
+	min-height: 0;                   /* darf im Raster schrumpfen */
+}
+
+/* Ebene 1 / Ebene 2 */
+.ebenen-auswahl {
+	display: grid;                   /* Raster */
+	grid-template-columns: 1fr 1fr;  /* zwei gleich breite Knöpfe */
+	gap: 8px;                        /* Abstand */
+}
+
+.ebenen-auswahl button {
+	padding: 10px;                   /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen-dunkel); /* Rahmen */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	font-weight: 700;                /* fett */
+	font-size: 14px;                 /* Schriftgröße */
+}
+
+.ebenen-auswahl button small {
+	display: block;                  /* eigene Zeile */
+	font-weight: 400;                /* normal */
+}
+
+.ebenen-auswahl button.aktiv {
+	background: var(--farbe-mvb-gruen); /* grün = ausgewählt */
+	border-color: var(--farbe-mvb-gruen); /* Rahmen grün */
+	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+}
+
+/* Alle Linien als anklickbare Zeichen */
+.linien-auswahl {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 6px;                        /* Abstand */
+	margin: 8px 0 16px;              /* Abstand */
+}
+
+.linien-auswahl button {
+	padding: 3px;                    /* kleiner Rand um das Zeichen */
+	border: 0;                       /* kein Rahmen */
+	border-radius: 8px;              /* abgerundet */
+	background: transparent;         /* durchsichtig */
+}
+
+.linien-auswahl button:hover {
+	background: var(--farbe-hintergrund-grau); /* grau beim Überfahren */
+}
+
+.linien-auswahl button.aktiv {
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün = ausgewählt */
+}
+
+.zwischentitel {
+	margin: 16px 0 6px;              /* Abstand */
+	font-size: 13px;                 /* klein */
+	font-weight: 700;                /* fett */
+	color: var(--farbe-text-grau);   /* grau */
+	text-transform: uppercase;       /* In Großbuchstaben. */
+	letter-spacing: 0.05em;          /* Etwas mehr Abstand zwischen den Buchstaben. */
+}
+
+/* Haltestellen einer Linie untereinander mit farbiger Linie */
+.haltestellen-liste {
+	margin: 8px 0 0;                 /* Abstand oben */
+	padding: 0;                      /* kein Einzug */
+	list-style: none;                /* keine Punkte */
+}
+
+.haltestellen-liste li {
+	position: relative;              /* Linie und Punkt richten sich daran aus */
+	padding: 5px 0 5px 28px;         /* links Platz für Linie und Punkt */
+	cursor: pointer;                 /* anklickbar */
+}
+
+/* Senkrechte Linie */
+.haltestellen-liste li::before {
+	content: "";                     /* nötig */
+	position: absolute;              /* frei platziert */
+	left: 8px;                       /* Abstand von links */
+	top: 0;                          /* von ganz oben … */
+	bottom: 0;                       /* … bis ganz unten */
+	width: 5px;                      /* Dicke */
+	background: var(--linienfarbe);  /* Farbe der Linie (setzt JavaScript) */
+}
+
+/* Punkt für die Haltestelle */
+.haltestellen-liste li::after {
+	content: "";                     /* nötig */
+	position: absolute;              /* frei platziert */
+	left: 4px;                       /* über der Linie */
+	top: 50%;                        /* senkrecht in der Mitte … */
+	width: 13px;                     /* Größe */
+	height: 13px;                    /* (siehe oben) */
+	margin-top: -6.5px;              /* … minus halbe Höhe = genau mittig. */
+	border-radius: 50%;              /* Kreis */
+	background: #FFFFFF;             /* weiß */
+	border: 2px solid var(--linienfarbe); /* Ring in Linienfarbe */
+}
+
+.haltestellen-liste li:hover {
+	text-decoration: underline;      /* unterstreichen beim Überfahren */
+}
+
+/* Zusammenfassung einer berechneten Route */
+.routen-zusammenfassung {
+	padding: 14px;                   /* Innenabstand */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün */
+	margin-bottom: 12px;             /* Abstand */
+}
+
+.routen-abschnitt {
+	display: grid;                   /* Raster */
+	grid-template-columns: 8px 1fr;  /* links ein 8px breiter Farbstreifen, rechts Text */
+	gap: 12px;                       /* Abstand */
+	padding: 10px 0;                 /* Abstand oben/unten */
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie unten */
+}
+
+.routen-abschnitt-farbe {
+	border-radius: 4px;              /* runde Enden */
+	background: var(--linienfarbe, var(--farbe-fussweg)); /* Farbe der Linie */
+}
+
+.routen-abschnitt-titel {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+	font-weight: 700;                /* fett */
+}
+
+.routen-abschnitt-text {
+	font-size: 14px;                 /* klein */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+/* Beschriftungen auf der Karte (Start, Ziel, Umstieg) */
+.karten-beschriftung {
+	padding: 4px 10px;               /* Innenabstand */
+	border: 2px solid #FFFFFF;       /* weißer Rand, damit man sie auf der Karte sieht */
+	border-radius: 8px;              /* abgerundet */
+	background: var(--farbe-mvb-gruen); /* Start = grün */
+	color: #FFFFFF;                  /* weiße Schrift */
+	font-size: 12px;                 /* klein */
+	font-weight: 700;                /* fett */
+	white-space: nowrap;             /* nicht umbrechen */
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); /* Schatten */
+}
+
+.karten-beschriftung.ziel {
+	background: #1F2421;             /* Ziel = schwarz */
+}
+
+.karten-beschriftung.umstieg {
+	background: #FFFFFF;             /* Umstieg = weiß */
+	color: #1F2421;                  /* dunkle Schrift */
+	border-color: var(--farbe-rahmen); /* grauer Rand */
+}
+
+/* Rotes Sperr-Kreuz auf der Karte */
+.karten-kreuz {
+	display: flex;                   /* × zentrieren */
+	align-items: center;             /* senkrecht */
+	justify-content: center;         /* waagerecht */
+	width: 30px;                     /* Größe */
+	height: 30px;                    /* (siehe oben) */
+	border: 3px solid #FFFFFF;       /* weißer Ring */
+	border-radius: 50%;              /* Kreis */
+	background: var(--farbe-sperr-kreuz); /* rot */
+	color: #FFFFFF;                  /* weißes × */
+	font-size: 18px;                 /* Größe des × */
+	font-weight: 700;                /* fett */
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); /* Schatten */
+}
+
+/* Popup einer Haltestelle auf der Karte */
+.haltestellen-popup strong {
+	display: block;                  /* eigene Zeile */
+	margin-bottom: 6px;              /* Abstand */
+}
+
+.haltestellen-popup-knoepfe {
+	display: flex;                   /* Knöpfe nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 6px;                        /* Abstand */
+	margin-top: 10px;                /* Abstand */
+}
+
+.maplibregl-popup-content {
+	border-radius: 10px !important;  /* Popups der Kartenbibliothek an unseren Stil anpassen. */
+	font-family: "Rubik", Arial, sans-serif; /* unsere Schrift */
+	color: #1F2421;                  /* dunkle Schrift (Popup ist immer weiß) */
+}
+
+
+/* =====================================================================
+   18. FORMULARE (Anmeldung, Bewerbung, Stellen-Seite)
+   ===================================================================== */
+
+.formular-kasten {
+	max-width: 760px;                /* nicht zu breit */
+	margin: 0 auto;                  /* mittig */
+	padding: 32px;                   /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 16px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+}
+
+/* Felder im Raster: zwei Spalten */
+.formular-raster {
+	display: grid;                   /* Raster */
+	grid-template-columns: 1fr 1fr;  /* zwei gleich breite Spalten */
+	gap: 18px;                       /* Abstand */
+}
+
+/* Feld über beide Spalten */
+.ganze-breite {
+	grid-column: 1 / -1;             /* von der ersten bis zur letzten Spaltenlinie */
+}
+
+/* Auswahl wie Frau / Herr / Divers */
+.auswahl-reihe {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 10px;                       /* Abstand */
+}
+
+.auswahl-reihe label {
+	display: inline-flex;            /* Punkt und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 8px;                        /* Abstand */
+	padding: 8px 14px;               /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen-dunkel); /* Rahmen */
+	border-radius: 999px;            /* Pillenform */
+	cursor: pointer;                 /* anklickbar */
+}
+
+.auswahl-reihe input {
+	accent-color: var(--farbe-mvb-gruen); /* grüner Auswahlpunkt */
+}
+
+/* Schritte der Bewerbung: 1 2 3 4 5 */
+.schritte {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 8px;                        /* Abstand */
+	margin: 0 0 16px;                /* Abstand unten */
+	padding: 0;                      /* kein Einzug */
+	list-style: none;                /* keine Nummern vom Browser (wir zeigen eigene) */
+}
+
+.schritte li {
+	display: flex;                   /* Zahl und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 8px;                        /* Abstand */
+	padding: 6px 14px 6px 6px;       /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 999px;            /* Pillenform */
+	font-size: 14px;                 /* klein */
+}
+
+.schritte li span {
+	display: flex;                   /* Zahl zentrieren */
+	align-items: center;             /* senkrecht */
+	justify-content: center;         /* waagerecht */
+	width: 26px;                     /* Größe des Kreises */
+	height: 26px;                    /* (siehe oben) */
+	border-radius: 50%;              /* Kreis */
+	background: var(--farbe-hintergrund-grau); /* grau */
+	font-weight: 700;                /* fett */
+}
+
+.schritte li.aktiv {
+	border: 2px solid var(--farbe-mvb-gruen); /* aktueller Schritt: grüner Rahmen */
+}
+
+.schritte li.aktiv span,
+.schritte li.erledigt span {
+	background: var(--farbe-mvb-gruen); /* aktuelle und erledigte Schritte: grüner Kreis */
+	color: var(--farbe-schrift-auf-gruen); /* weiße Zahl */
+}
+
+/* Fortschrittsbalken */
+.fortschritt {
+	height: 6px;                     /* Dicke */
+	margin-bottom: 28px;             /* Abstand */
+	border-radius: 3px;              /* runde Enden */
+	background: var(--farbe-hintergrund-grau); /* grauer Hintergrund */
+	overflow: hidden;                /* der grüne Balken bleibt innerhalb */
+}
+
+.fortschritt-balken {
+	height: 100%;                    /* volle Höhe */
+	background: var(--farbe-mvb-gruen); /* grün */
+	transition: width 0.4s;          /* Balken wächst weich (die Breite setzt bewerbung.js). */
+}
+
+/* Felder zum Hochladen von Dateien */
+.datei-raster {
+	display: grid;                   /* Raster */
+	grid-template-columns: 1fr 1fr;  /* Vorderseite | Rückseite */
+	gap: 14px;                       /* Abstand */
+}
+
+.datei-feld {
+	position: relative;              /* das unsichtbare Datei-Feld richtet sich daran aus */
+	display: flex;                   /* Inhalt … */
+	flex-direction: column;          /* … untereinander */
+	align-items: center;             /* waagerecht mittig */
+	justify-content: center;         /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+	min-height: 150px;               /* Mindesthöhe */
+	padding: 16px;                   /* Innenabstand */
+	border: 2px dashed var(--farbe-rahmen-dunkel); /* Gestrichelter Rahmen = „hier etwas ablegen“. */
+	border-radius: 12px;             /* abgerundet */
+	text-align: center;              /* Text mittig */
+	cursor: pointer;                 /* anklickbar */
+}
+
+.datei-feld:hover,
+.datei-feld.darueber {
+	border-color: var(--farbe-mvb-gruen); /* grün beim Überfahren oder Hineinziehen einer Datei */
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün */
+}
+
+.datei-feld.hat-datei {
+	border-style: solid;             /* durchgezogener Rahmen = Datei ist da */
+	border-color: var(--farbe-mvb-gruen); /* grün */
+}
+
+/* Das echte Datei-Feld liegt unsichtbar über dem ganzen Kasten, damit man überall klicken kann. */
+.datei-feld input {
+	position: absolute;              /* frei platziert … */
+	inset: 0;                        /* … über die ganze Fläche */
+	opacity: 0;                      /* unsichtbar */
+	cursor: pointer;                 /* anklickbar */
+}
+
+.datei-feld small {
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.datei-feld .knopf {
+	position: relative;              /* Liegt über dem unsichtbaren Feld, damit „Entfernen“ klickbar ist … */
+	z-index: 2;                      /* … (höhere Ebene) */
+}
+
+.datei-gruppe-titel {
+	margin: 24px 0 10px;             /* Abstand */
+	font-size: 17px;                 /* Schriftgröße */
+}
+
+/* Ein Schritt der Bewerbung ist ein <fieldset>. Der Browser malt
+   darum normalerweise einen Rahmen – den brauchen wir nicht. */
+.bewerbungs-schritt {
+	margin: 0;                       /* kein Außenabstand */
+	padding: 0;                      /* kein Innenabstand */
+	border: none;                    /* kein Rahmen */
+	min-width: 0;                    /* fieldset wäre sonst nie schmaler als sein Inhalt */
+}
+
+/* Überschrift eines Schritts (<legend>) */
+.bewerbungs-schritt legend {
+	margin-bottom: 20px;             /* Abstand zu den Feldern */
+	padding: 0;                      /* kein Einzug */
+	font-size: 24px;                 /* groß */
+	font-weight: 700;                /* fett */
+}
+
+/* Gruppe aus Auswahlpunkten mit Überschrift (z. B. Anrede, Führerschein) */
+.auswahl-gruppe {
+	display: flex;                   /* Überschrift … */
+	flex-direction: column;          /* … und Auswahl untereinander */
+	gap: 8px;                        /* Abstand */
+}
+
+/* Dateiname bzw. Hinweis im Datei-Feld */
+.datei-name {
+	display: flex;                   /* Name und „Entfernen“ … */
+	flex-direction: column;          /* … untereinander */
+	align-items: center;             /* mittig */
+	gap: 6px;                        /* Abstand */
+	font-size: 14px;                 /* klein */
+	color: var(--farbe-text-grau);   /* grau */
+	word-break: break-all;           /* lange Dateinamen dürfen umbrechen */
+}
+
+/* Rot markiert, wenn ein Pflicht-Upload oder eine Pflicht-Auswahl fehlt */
+.datei-feld.fehler {
+	border-color: var(--farbe-verspaetet); /* roter Rahmen */
+	background: var(--farbe-warnung-hintergrund); /* rötlicher Hintergrund */
+}
+
+.auswahl-gruppe.fehler .auswahl-reihe label {
+	border-color: var(--farbe-verspaetet); /* rote Rahmen um die Auswahl */
+}
+
+/* Zeile mit Zurück / Weiter */
+.formular-knoepfe {
+	display: flex;                   /* nebeneinander */
+	justify-content: space-between;  /* Zurück links, Weiter rechts */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 12px;                       /* Abstand */
+	margin-top: 32px;                /* Abstand */
+	padding-top: 20px;               /* Abstand zur Linie */
+	border-top: 1px solid var(--farbe-rahmen); /* Linie oben */
+}
+
+/* Übersicht vor dem Absenden */
+.zusammenfassung {
+	display: grid;                   /* Raster */
+	grid-template-columns: 200px 1fr; /* Bezeichnung | Wert */
+	gap: 6px 16px;                   /* Abstand */
+	margin: 0 0 20px;                /* Abstand unten */
+	font-size: 15px;                 /* Schriftgröße */
+}
+
+.zusammenfassung dt {
+	color: var(--farbe-text-grau);   /* Bezeichnung grau */
+}
+
+.zusammenfassung dd {
+	margin: 0;                       /* Browser rückt dd sonst ein */
+	word-break: break-word;          /* Lange E-Mail-Adressen dürfen umbrechen. */
+}
+
+/* Stellen-Seite: zwei Spalten (Beschreibung | Ansprechperson) */
+.stellen-aufbau {
+	display: grid;                   /* Raster */
+	grid-template-columns: 2fr 1fr;  /* Beschreibung doppelt so breit */
+	gap: 32px;                       /* Abstand */
+	align-items: start;              /* nur so hoch wie der Inhalt */
+}
+
+.stellen-kasten {
+	padding: 28px;                   /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* Rahmen */
+	border-radius: 16px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	margin-bottom: 24px;             /* Abstand */
+}
+
+.stellen-fakten {
+	display: grid;                   /* untereinander */
+	gap: 12px;                       /* Abstand */
+	margin: 20px 0 28px;             /* Abstand */
+	padding: 0;                      /* kein Einzug */
+	list-style: none;                /* keine Punkte */
+}
+
+.stellen-fakten li {
+	display: flex;                   /* Symbol und Text nebeneinander */
+	gap: 12px;                       /* Abstand */
+	align-items: flex-start;         /* oben bündig */
+}
+
+.stellen-abschnitt-titel {
+	margin: 24px 0 12px;             /* Abstand */
+	padding: 8px 12px;               /* Innenabstand */
+	border-radius: 8px;              /* abgerundet */
+	background: var(--farbe-hintergrund-grau); /* grauer Balken */
+	font-size: 18px;                 /* Schriftgröße */
+}
+
+
+/* =====================================================================
+   19. FENSTER (Dialog) UND KURZHINWEIS
+   ===================================================================== */
+
+/* Dunkler Hintergrund hinter einem geöffneten Fenster */
+.fenster-hintergrund {
+	position: fixed;                 /* Bleibt beim Scrollen stehen. */
+	inset: 0;                        /* über den ganzen Bildschirm */
+	z-index: 500;                    /* über allem */
+	display: flex;                   /* Fenster zentrieren … */
+	align-items: center;             /* … senkrecht … */
+	justify-content: center;         /* … und waagerecht */
+	padding: 16px;                   /* Abstand zum Bildschirmrand */
+	background: rgba(0, 0, 0, 0.6);  /* 60 % schwarz – der Rest der Seite tritt zurück */
+}
+
+.fenster {
+	width: 100%;                     /* volle Breite … */
+	max-width: 760px;                /* … aber höchstens 760px */
+	max-height: calc(100vh - 32px);  /* Bildschirmhöhe minus Rand. calc() kann rechnen. */
+	overflow-y: auto;                /* bei langem Inhalt scrollen */
+	padding: 28px;                   /* Innenabstand */
+	border-radius: 16px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+}
+
+.fenster-kopf {
+	display: flex;                   /* Titel und Schließen-Knopf nebeneinander */
+	justify-content: space-between;  /* auseinander */
+	align-items: flex-start;         /* oben bündig */
+	gap: 16px;                       /* Abstand */
+	padding-bottom: 12px;            /* Abstand zur Linie */
+	margin-bottom: 20px;             /* Abstand zum Inhalt */
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie */
+}
+
+/* Kurzer Hinweis unten in der Mitte, verschwindet nach 3 Sekunden */
+.kurzhinweis {
+	position: fixed;                 /* fest im Bildschirm */
+	left: 50%;                       /* linke Kante in der Mitte … */
+	bottom: 24px;                    /* … 24px über dem unteren Rand */
+	z-index: 600;                    /* über allem */
+	transform: translateX(-50%);     /* Um die halbe eigene Breite nach links → genau mittig. */
+	padding: 12px 20px;              /* Innenabstand */
+	border-radius: 10px;             /* abgerundet */
+	background: #1F2421;             /* dunkel */
+	color: #FFFFFF;                  /* weiße Schrift */
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); /* Schatten */
+}
+
+
+/* =====================================================================
+   20. FUSSBEREICH
+   ===================================================================== */
+
+.fussbereich {
+	margin-top: 96px;                /* großer Abstand zum Inhalt */
+	padding: 48px 0 32px;            /* Innenabstand oben/unten */
+	background: var(--farbe-fussbereich); /* dunkelgrau */
+	color: var(--farbe-fussbereich-text); /* hellgrau */
+	font-size: 15px;                 /* etwas kleiner */
+}
+
+.fussbereich-spalten {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(4, 1fr); /* Vier Spalten mit Links. */
+	gap: 32px;                       /* Abstand */
+}
+
+.fussbereich h3 {
+	margin-bottom: 12px;             /* Abstand zur Liste */
+	color: #FFFFFF;                  /* weiß */
+	font-size: 16px;                 /* Schriftgröße */
+}
+
+.fussbereich ul {
+	margin: 0;                       /* kein Abstand */
+	padding: 0;                      /* kein Einzug */
+	list-style: none;                /* keine Punkte */
+}
+
+.fussbereich li + li {
+	margin-top: 6px;                 /* Abstand zwischen Links */
+}
+
+.fussbereich a {
+	color: var(--farbe-fussbereich-text); /* hellgrau */
+	text-decoration: none;           /* kein Unterstrich */
+}
+
+.fussbereich a:hover {
+	color: #FFFFFF;                  /* weiß beim Überfahren … */
+	text-decoration: underline;      /* … und unterstrichen */
+}
+
+.fussbereich-unten {
+	display: flex;                   /* Copyright links, Links rechts */
+	flex-wrap: wrap;                 /* umbrechen */
+	justify-content: space-between;  /* auseinander */
+	gap: 12px;                       /* Abstand */
+	margin-top: 40px;                /* Abstand zu den Spalten */
+	padding-top: 20px;               /* Abstand zur Linie */
+	border-top: 1px solid rgba(255, 255, 255, 0.15); /* Feine helle Linie. */
+	font-size: 14px;                 /* klein */
+}
+
+.fussbereich-unten nav {
+	display: flex;                   /* Links nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 16px;                       /* Abstand */
+}
+
+
+/* =====================================================================
+   21. HILFE-KNOPF (rechts unten)
+   ===================================================================== */
+
+.hilfe-knopf {
+	position: fixed;                 /* Bleibt immer an derselben Stelle im Bildschirm. */
+	right: 24px;                     /* 24px vom rechten Rand */
+	bottom: 24px;                    /* 24px vom unteren Rand */
+	z-index: 90;                     /* über dem Inhalt, unter dem Kopfbereich */
+	display: flex;                   /* Symbol zentrieren … */
+	align-items: center;             /* … senkrecht … */
+	justify-content: center;         /* … und waagerecht */
+	width: 56px;                     /* Größe */
+	height: 56px;                    /* (siehe oben) */
+	border: 2px solid #FFFFFF;       /* weißer Rand */
+	border-radius: 14px 14px 14px 2px; /* Eine spitze Ecke links unten – wie eine Sprechblase. */
+	background: var(--farbe-mvb-gruen); /* grün */
+	color: var(--farbe-schrift-auf-gruen); /* weißes Symbol */
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); /* Schatten */
+}
+
+.hilfe-knopf .symbol {
+	width: 30px;                     /* Symbol etwas größer */
+	height: 30px;                    /* (siehe oben) */
+}
+
+
+/* =====================================================================
+   22. ANPASSUNGEN FÜR TABLETS UND HANDYS
+   „@media (max-width: 1000px)“ heißt: Diese Regeln gelten nur, wenn das
+   Browserfenster höchstens 1000px breit ist. Sie überschreiben die oberen.
+   ===================================================================== */
+
+/* Tablets und kleine Laptops */
+@media (max-width: 1000px) {
+
+	.hauptnavigation {
+		display: none;               /* Links im Kopf ausblenden … */
+	}
+
+	.menue-knopf {
+		display: flex;               /* … und stattdessen den Menü-Knopf zeigen. */
+	}
+
+	/* Wenn das Menü offen ist (Klasse „offen“ setzt seite.js): Links untereinander unter dem Kopf. */
+	.hauptnavigation.offen {
+		display: flex;               /* wieder sichtbar */
+		flex-direction: column;      /* untereinander */
+		position: absolute;          /* schwebt über dem Inhalt */
+		top: 76px;                   /* Direkt unter dem Kopfbereich. */
+		left: 0;                     /* volle Breite … */
+		right: 0;                    /* … */
+		padding: 12px 24px 20px;     /* Innenabstand */
+		background: var(--farbe-kachel); /* weiß */
+		box-shadow: 0 12px 24px var(--farbe-schatten); /* Schatten */
+	}
+
+	.zwei-spalten,
+	.stellen-aufbau {
+		grid-template-columns: 1fr;  /* Nur noch eine Spalte. */
+	}
+
+	.neuigkeiten-raster {
+		grid-template-columns: 1fr 1fr; /* Zwei statt drei Spalten. */
+	}
+
+	.suchkasten-zeile {
+		grid-template-columns: 1fr auto 1fr; /* Knöpfe rutschen in die nächste Zeile. */
+	}
+
+	.fussbereich-spalten {
+		grid-template-columns: 1fr 1fr; /* zwei statt vier Spalten */
+	}
+
+	.karten-bereich {
+		grid-template-columns: 1fr;  /* Seitenleiste unter die Karte. */
+		height: auto;                /* Höhe ergibt sich aus dem Inhalt */
+	}
+
+	.karte {
+		height: 60vh;                /* Karte bekommt eigene Höhe */
+		order: -1;                   /* Karte zuerst anzeigen (order -1 = vor allem anderen). */
+	}
+
+	.karten-seitenleiste {
+		border-right: 0;             /* keine Linie rechts mehr … */
+		border-top: 1px solid var(--farbe-rahmen); /* … sondern oben */
+	}
+}
+
+/* Handys */
+@media (max-width: 640px) {
+
+	body {
+		font-size: 16px;             /* etwas kleinere Grundschrift */
+	}
+
+	h1 {
+		font-size: 30px;             /* kleinere Hauptüberschrift */
+	}
+
+	h2 {
+		font-size: 23px;             /* kleinere Abschnittsüberschrift */
+	}
+
+	.seitenbreite {
+		padding-left: 16px;          /* weniger Rand */
+		padding-right: 16px;         /* (siehe oben) */
+	}
+
+	.logo-schrift {
+		display: none;               /* Nur das Zeichen zeigen, Text braucht zu viel Platz. */
+	}
+
+	.buehne {
+		height: 420px;               /* niedrigere Bühne */
+	}
+
+	.buehne-kasten {
+		margin-top: 56px;            /* weniger Abstand oben */
+		padding: 20px;               /* weniger Innenabstand */
+	}
+
+	.buehne-schlagzeile {
+		font-size: 23px;             /* kleinere Schlagzeile */
+	}
+
+	.suchkasten {
+		padding: 16px;               /* weniger Innenabstand */
+	}
+
+	.suchkasten-zeile {
+		grid-template-columns: 1fr;  /* Alles untereinander. */
+	}
+
+	.tausch-knopf {
+		justify-self: end;           /* Tausch-Knopf rechts. */
+		transform: rotate(90deg);    /* Pfeile senkrecht, weil Start und Ziel untereinander stehen. */
+	}
+
+	.neuigkeiten-raster,
+	.formular-raster,
+	.datei-raster,
+	.filter-leiste,
+	.fussbereich-spalten,
+	.zusammenfassung {
+		grid-template-columns: 1fr;  /* alles einspaltig */
+	}
+
+	.formular-kasten,
+	.stellen-kasten,
+	.stoerungs-kasten {
+		padding: 20px;               /* weniger Innenabstand */
+	}
+}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!--
+	=====================================================================
+	unternehmen.html – UNTERNEHMEN
+	Aufbau wie index.html (dort ist jede Zeile von Kopf und Fuß erklärt).
+	Erklärt wird hier vor allem, was NUR auf dieser Seite vorkommt.
+	=====================================================================
+-->
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Unternehmen – MVB</title>
+	<meta name="description" content="Die Magdeburger Verkehrsbetriebe: Profil, Netzausbau, Presse und Karriere.">
+	<meta name="theme-color" content="#00A04B">
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<!-- data-bereich="unternehmen" → seite.js markiert diesen Menüpunkt. -->
+<body data-bereich="unternehmen">
+
+	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
+
+	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
+	<header class="kopfbereich">
+		<div class="seitenbreite kopfbereich-zeile">
+			<a class="logo" href="index.html">
+				<img class="logo-zeichen" src="assets/img/logo.svg" alt="">
+				<span class="logo-schrift">Magdeburger<br>Verkehrsbetriebe</span>
+			</a>
+			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
+				<a href="karte.html" data-bereich="karte">Liniennetz</a>
+				<a href="stoerungen.html" data-bereich="stoerungen">Störungen</a>
+				<a href="tickets.html" data-bereich="tickets">Tickets</a>
+				<a href="service.html" data-bereich="service">Service</a>
+				<a href="karriere.html" data-bereich="karriere">Karriere</a>
+				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
+			</nav>
+			<div class="kopfbereich-knoepfe">
+				<a class="symbol-knopf" href="konto.html" aria-label="Mein Konto"><span data-symbol="person"></span></a>
+				<button class="symbol-knopf" id="farbschema-knopf" type="button" aria-label="Dunkler Modus"></button>
+				<button class="symbol-knopf menue-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"></button>
+			</div>
+		</div>
+	</header>
+
+	<main id="inhalt">
+
+		<!-- Seitenkopf: Brotkrumen (wo bin ich?), Überschrift, kurze Einleitung. -->
+		<div class="seitenbreite seitenkopf">
+			<!-- <nav> mit aria-label: Bildschirmleser sagen „Brotkrumen“. -->
+			<nav class="brotkrumen" aria-label="Brotkrumen">
+				<a href="index.html">Startseite</a>
+				<span>›</span>
+				<span>Unternehmen</span>
+			</nav>
+			<h1>Die MVB bewegt Magdeburg</h1>
+			<p class="einleitung">Mit Straßenbahn und Bus bringen die Magdeburger Verkehrsbetriebe die Landeshauptstadt rund um die Uhr in Bewegung – zuverlässig und klimafreundlich.</p>
+		</div>
+		<div class="seitenbreite">
+			<section class="abschnitt" style="margin-top:24px">
+				<div class="kachel-raster">
+					<a class="kachel" href="neuigkeiten.html">
+						<span class="kachel-symbol"><span data-symbol="zeitung"></span></span>
+						<h3>Neuigkeiten</h3>
+						<span class="kachel-text">Baustellen, Angebote und Projekte – live von mvbnet.de.</span>
+						<span class="kachel-pfeil" data-symbol="pfeil"></span>
+					</a>
+					<a class="kachel kachel-gruen" href="karriere.html">
+						<span class="kachel-symbol"><span data-symbol="koffer"></span></span>
+						<h3>Karriere</h3>
+						<span class="kachel-text">Offene Stellen und Ausbildung – direkt hier bewerben.</span>
+						<span class="kachel-pfeil" data-symbol="pfeil"></span>
+					</a>
+					<a class="kachel" href="linien.html">
+						<span class="kachel-symbol"><span data-symbol="strassenbahn"></span></span>
+						<h3>Unser Netz</h3>
+						<span class="kachel-text">Alle Straßenbahn- und Buslinien im Überblick.</span>
+						<span class="kachel-pfeil" data-symbol="pfeil"></span>
+					</a>
+				</div>
+			</section>
+			<section class="abschnitt">
+				<h2 style="margin-bottom:12px">Mehr über die MVB</h2>
+				<ul class="pfeil-liste">
+					<li><a href="https://www.mvbnet.de/unternehmen/unternehmensprofil/" target="_blank" rel="noopener"><span>Wir über uns<small>Unternehmensprofil, Geschichte und Verantwortung</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/unternehmen/zahlen-fakten/" target="_blank" rel="noopener"><span>Zahlen und Fakten<small>Linien, Fahrzeuge, Fahrgäste</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/unternehmen/netzausbau/" target="_blank" rel="noopener"><span>Netzausbau<small>Bauprojekte für das Straßenbahnnetz</small></span><span data-symbol="nachAussen"></span></a></li>
+					<li><a href="https://www.mvbnet.de/presse/" target="_blank" rel="noopener"><span>Presse<small>Pressemitteilungen und Kontakt für Medien</small></span><span data-symbol="nachAussen"></span></a></li>
+				</ul>
+			</section>
+		</div>
+
+	</main>
+
+	<!-- ===================== FUSSBEREICH (wie index.html) ===================== -->
+	<footer class="fussbereich">
+		<div class="seitenbreite">
+			<div class="fussbereich-spalten">
+				<div>
+					<h3>Unterwegs</h3>
+					<ul>
+						<li><a href="verbindungen.html">Verbindungen</a></li>
+						<li><a href="abfahrten.html">Abfahrten</a></li>
+						<li><a href="karte.html">Interaktive Karte</a></li>
+						<li><a href="linien.html">Alle Linien</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Aktuell</h3>
+					<ul>
+						<li><a href="stoerungen.html">Störungen</a></li>
+						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
+						<li><a href="tickets.html">Tickets</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>MVB</h3>
+					<ul>
+						<li><a href="unternehmen.html">Unternehmen</a></li>
+						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="service.html">Service und Kontakt</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Kontakt</h3>
+					<ul>
+						<li><a href="tel:+493915480">0391 548-0</a></li>
+						<li><a href="https://www.mvbnet.de" target="_blank" rel="noopener">mvbnet.de</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="fussbereich-unten">
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG · Inhalte von mvbnet.de</p>
+				<nav aria-label="Rechtliches">
+					<a href="https://www.mvbnet.de/impressum/" target="_blank" rel="noopener">Impressum</a>
+					<a href="https://www.mvbnet.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<button class="hilfe-knopf" id="hilfe-knopf" type="button" aria-label="Hilfe"></button>
+
+	<!-- ===================== SKRIPTE (Reihenfolge wie index.html) ===================== -->
+	<script src="assets/js/grundlagen.js"></script>
+	<script src="assets/js/seite.js"></script>
+	<script src="assets/js/linien.js"></script>
+	<script src="assets/js/liniennetz.js"></script>
+	<script src="assets/js/fahrplan.js"></script>
+	<script src="assets/js/meldungen.js"></script>
+	<script src="assets/js/karten.js"></script>
+	<script src="assets/js/bausteine.js"></script>
+</body>
+</html>

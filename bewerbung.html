@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<!--
+	=====================================================================
+	bewerbung.html – BEWERBUNG IN 5 SCHRITTEN
+	Aufbau wie index.html (dort ist jede Zeile von Kopf und Fuß erklärt).
+	Erklärt wird hier vor allem, was NUR auf dieser Seite vorkommt.
+	=====================================================================
+-->
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Bewerbung – Karriere bei der MVB</title>
+	<meta name="description" content="Online bei den Magdeburger Verkehrsbetrieben bewerben.">
+	<meta name="theme-color" content="#00A04B">
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<!-- data-bereich="karriere" → seite.js markiert diesen Menüpunkt. -->
+<body data-bereich="karriere">
+
+	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
+
+	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
+	<header class="kopfbereich">
+		<div class="seitenbreite kopfbereich-zeile">
+			<a class="logo" href="index.html">
+				<img class="logo-zeichen" src="assets/img/logo.svg" alt="">
+				<span class="logo-schrift">Magdeburger<br>Verkehrsbetriebe</span>
+			</a>
+			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
+				<a href="karte.html" data-bereich="karte">Liniennetz</a>
+				<a href="stoerungen.html" data-bereich="stoerungen">Störungen</a>
+				<a href="tickets.html" data-bereich="tickets">Tickets</a>
+				<a href="service.html" data-bereich="service">Service</a>
+				<a href="karriere.html" data-bereich="karriere">Karriere</a>
+				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
+			</nav>
+			<div class="kopfbereich-knoepfe">
+				<a class="symbol-knopf" href="konto.html" aria-label="Mein Konto"><span data-symbol="person"></span></a>
+				<button class="symbol-knopf" id="farbschema-knopf" type="button" aria-label="Dunkler Modus"></button>
+				<button class="symbol-knopf menue-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"></button>
+			</div>
+		</div>
+	</header>
+
+	<main id="inhalt">
+
+		<!-- Seitenkopf: Brotkrumen (wo bin ich?), Überschrift, kurze Einleitung. -->
+		<div class="seitenbreite seitenkopf">
+			<!-- <nav> mit aria-label: Bildschirmleser sagen „Brotkrumen“. -->
+			<nav class="brotkrumen" aria-label="Brotkrumen">
+				<a href="index.html">Startseite</a>
+				<span>›</span>
+				<a href="karriere.html">Karriere</a>
+				<span>›</span>
+				<span>Bewerbung</span>
+			</nav>
+			<h1>Deine Bewerbung</h1>
+			<p class="einleitung"><span id="bewerbung-fuer">Initiativbewerbung oder Bewerbung auf eine Stelle</span> – in fünf Schritten. Deine Eingaben werden automatisch als Entwurf gespeichert.</p>
+		</div>
+		<div class="seitenbreite">
+			<div class="formular-kasten">
+
+				<!-- Die fünf Schritte als Kreise (bewerbung.js färbt sie). <ol> = nummerierte Liste. -->
+				<ol class="schritte">
+					<li><span>1</span>Persönliche Daten</li>
+					<li><span>2</span>Qualifikation</li>
+					<li><span>3</span>Unterlagen</li>
+					<li><span>4</span>Motivation</li>
+					<li><span>5</span>Prüfen und Absenden</li>
+				</ol>
+				<!-- Grüner Balken: Die Breite setzt bewerbung.js. -->
+				<div class="fortschritt"><div class="fortschritt-balken"></div></div>
+
+				<!-- novalidate: Der Browser zeigt keine eigenen Fehlerblasen – das macht bewerbung.js schöner. -->
+				<form id="bewerbungsformular" novalidate>
+
+					<!-- ========== SCHRITT 1: PERSÖNLICHE DATEN ========== -->
+					<!-- <fieldset> fasst zusammengehörende Felder zusammen, <legend> ist ihre Überschrift. -->
+					<fieldset class="bewerbungs-schritt">
+						<legend>Persönliche Daten</legend>
+						<div class="formular-raster">
+							<!-- Auswahl mit Punkten (type="radio"): Gleicher name = nur einer wählbar. -->
+							<div class="auswahl-gruppe ganze-breite" data-beschriftung="Anrede">
+								<span class="feld-beschriftung">Anrede *</span>
+								<div class="auswahl-reihe">
+									<label><input type="radio" name="anrede" value="Frau" required>Frau</label>
+									<label><input type="radio" name="anrede" value="Herr">Herr</label>
+									<label><input type="radio" name="anrede" value="Divers">Divers</label>
+									<label><input type="radio" name="anrede" value="Keine Angabe">Keine Angabe</label>
+								</div>
+								<span class="feld-fehlertext"></span>
+							</div>
+							<label class="feld">
+								<span class="feld-beschriftung">Vorname *</span>
+								<!-- autocomplete hilft dem Browser beim automatischen Ausfüllen. -->
+								<input class="feld-eingabe" type="text" name="vorname" required autocomplete="given-name">
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld">
+								<span class="feld-beschriftung">Nachname *</span>
+								<input class="feld-eingabe" type="text" name="nachname" required autocomplete="family-name">
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld">
+								<span class="feld-beschriftung">Geburtsdatum *</span>
+								<!-- type="date" zeigt einen Kalender. -->
+								<input class="feld-eingabe" type="date" name="geburtsdatum" required autocomplete="bday">
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld">
+								<span class="feld-beschriftung">Staatsangehörigkeit</span>
+								<input class="feld-eingabe" type="text" name="staatsangehoerigkeit" autocomplete="country-name">
+							</label>
+							<label class="feld">
+								<span class="feld-beschriftung">E-Mail *</span>
+								<input class="feld-eingabe" type="email" name="email" required autocomplete="email">
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld">
+								<span class="feld-beschriftung">Telefon *</span>
+								<!-- type="tel" öffnet auf dem Handy die Zahlentastatur. pattern = erlaubte Zeichen. -->
+								<input class="feld-eingabe" type="tel" name="telefon" required pattern="[0-9 +\/\(\)\-]{6,}" autocomplete="tel">
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld ganze-breite">
+								<span class="feld-beschriftung">Straße und Hausnummer *</span>
+								<input class="feld-eingabe" type="text" name="strasse" required autocomplete="street-address">
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld">
+								<span class="feld-beschriftung">Postleitzahl *</span>
+								<!-- pattern="[0-9]{5}" = genau fünf Ziffern. inputmode="numeric" = Zahlentastatur. -->
+								<input class="feld-eingabe" type="text" name="postleitzahl" required pattern="[0-9]{5}" inputmode="numeric" autocomplete="postal-code">
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld">
+								<span class="feld-beschriftung">Ort *</span>
+								<input class="feld-eingabe" type="text" name="ort" required autocomplete="address-level2">
+								<span class="feld-fehlertext"></span>
+							</label>
+						</div>
+					</fieldset>
+
+					<!-- ========== SCHRITT 2: QUALIFIKATION ========== -->
+					<!-- hidden: Am Anfang ist nur Schritt 1 sichtbar. -->
+					<fieldset class="bewerbungs-schritt" hidden>
+						<legend>Qualifikation</legend>
+						<div class="formular-raster">
+							<label class="feld ganze-breite">
+								<span class="feld-beschriftung">Stelle *</span>
+								<!-- Die echten Stellen trägt bewerbung.js ein. -->
+								<select class="feld-eingabe" name="stelle" required>
+									<option value="Initiativbewerbung">Initiativbewerbung</option>
+								</select>
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld">
+								<span class="feld-beschriftung">Frühester Beginn *</span>
+								<input class="feld-eingabe" type="date" name="beginn" required>
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld">
+								<span class="feld-beschriftung">Höchster Schulabschluss *</span>
+								<select class="feld-eingabe" name="schulabschluss" required>
+									<!-- value="" = nichts gewählt → required meldet einen Fehler. -->
+									<option value="">Bitte wählen</option>
+									<option>Hauptschulabschluss</option>
+									<option>Realschulabschluss</option>
+									<option>Fachhochschulreife</option>
+									<option>Abitur</option>
+									<option>Studium</option>
+									<option>Anderer Abschluss</option>
+								</select>
+								<span class="feld-fehlertext"></span>
+							</label>
+							<label class="feld ganze-breite">
+								<span class="feld-beschriftung">Berufsausbildung oder Studium</span>
+								<input class="feld-eingabe" type="text" name="ausbildung" placeholder="z. B. Kfz-Mechatroniker (2019)">
+							</label>
+							<!-- Kästchen (type="checkbox"): mehrere wählbar. -->
+							<div class="auswahl-gruppe ganze-breite" data-beschriftung="Führerscheinklassen">
+								<span class="feld-beschriftung">Führerscheinklassen</span>
+								<div class="auswahl-reihe">
+									<label><input type="checkbox" name="fuehrerschein" value="B">B</label>
+									<label><input type="checkbox" name="fuehrerschein" value="BE">BE</label>
+									<label><input type="checkbox" name="fuehrerschein" value="C">C</label>
+									<label><input type="checkbox" name="fuehrerschein" value="D">D</label>
+									<label><input type="checkbox" name="fuehrerschein" value="Straßenbahn">Straßenbahn</label>
+								</div>
+							</div>
+							<label class="feld ganze-breite">
+								<span class="feld-beschriftung">Berufserfahrung</span>
+								<!-- <textarea> = mehrzeiliges Textfeld. rows = sichtbare Zeilen. -->
+								<textarea class="feld-eingabe" name="erfahrung" rows="4" placeholder="Wo hast du bisher gearbeitet?"></textarea>
+							</label>
+						</div>
+					</fieldset>
+
+					<!-- ========== SCHRITT 3: UNTERLAGEN ========== -->
+					<fieldset class="bewerbungs-schritt" hidden>
+						<legend>Unterlagen</legend>
+						<p class="feld-hilfetext">Klicke in ein Feld oder ziehe eine Datei hinein. Pflicht sind Lebenslauf und die Vorderseite von Zeugnis 1.</p>
+
+						<h3 class="datei-gruppe-titel">Lebenslauf</h3>
+						<div class="datei-raster">
+						<label class="datei-feld" data-beschriftung="Lebenslauf">
+							<input type="file" name="lebenslauf" accept=".pdf,.jpg,.jpeg,.png" required>
+							<span data-symbol="hochladen"></span>
+							<strong>Lebenslauf *</strong>
+							<span class="datei-name">PDF, JPG oder PNG · max. 10 MB</span>
+						</label>
+						</div>
+
+						<h3 class="datei-gruppe-titel">Zeugnis 1</h3>
+						<!-- Zwei Felder nebeneinander: Vorderseite | Rückseite -->
+						<div class="datei-raster">
+						<label class="datei-feld" data-beschriftung="Zeugnis 1 – Vorderseite">
+							<input type="file" name="zeugnis1-vorderseite" accept=".pdf,.jpg,.jpeg,.png" required>
+							<span data-symbol="hochladen"></span>
+							<strong>Zeugnis 1 – Vorderseite *</strong>
+							<span class="datei-name">PDF, JPG oder PNG · max. 10 MB</span>
+						</label>
+						<label class="datei-feld" data-beschriftung="Zeugnis 1 – Rückseite">
+							<input type="file" name="zeugnis1-rueckseite" accept=".pdf,.jpg,.jpeg,.png">
+							<span data-symbol="hochladen"></span>
+							<strong>Zeugnis 1 – Rückseite</strong>
+							<span class="datei-name">PDF, JPG oder PNG · max. 10 MB</span>
+						</label>
+						</div>
+
+						<h3 class="datei-gruppe-titel">Zeugnis 2</h3>
+						<div class="datei-raster">
+						<label class="datei-feld" data-beschriftung="Zeugnis 2 – Vorderseite">
+							<input type="file" name="zeugnis2-vorderseite" accept=".pdf,.jpg,.jpeg,.png">
+							<span data-symbol="hochladen"></span>
+							<strong>Zeugnis 2 – Vorderseite</strong>
+							<span class="datei-name">PDF, JPG oder PNG · max. 10 MB</span>
+						</label>
+						<label class="datei-feld" data-beschriftung="Zeugnis 2 – Rückseite">
+							<input type="file" name="zeugnis2-rueckseite" accept=".pdf,.jpg,.jpeg,.png">
+							<span data-symbol="hochladen"></span>
+							<strong>Zeugnis 2 – Rückseite</strong>
+							<span class="datei-name">PDF, JPG oder PNG · max. 10 MB</span>
+						</label>
+						</div>
+
+						<h3 class="datei-gruppe-titel">Führerschein</h3>
+						<div class="datei-raster">
+						<label class="datei-feld" data-beschriftung="Führerschein – Vorderseite">
+							<input type="file" name="fuehrerschein-vorderseite" accept=".pdf,.jpg,.jpeg,.png">
+							<span data-symbol="hochladen"></span>
+							<strong>Führerschein – Vorderseite</strong>
+							<span class="datei-name">PDF, JPG oder PNG · max. 10 MB</span>
+						</label>
+						<label class="datei-feld" data-beschriftung="Führerschein – Rückseite">
+							<input type="file" name="fuehrerschein-rueckseite" accept=".pdf,.jpg,.jpeg,.png">
+							<span data-symbol="hochladen"></span>
+							<strong>Führerschein – Rückseite</strong>
+							<span class="datei-name">PDF, JPG oder PNG · max. 10 MB</span>
+						</label>
+						</div>
+
+						<h3 class="datei-gruppe-titel">Sonstiges</h3>
+						<div class="datei-raster">
+						<label class="datei-feld" data-beschriftung="Weitere Nachweise">
+							<input type="file" name="sonstiges" accept=".pdf,.jpg,.jpeg,.png">
+							<span data-symbol="hochladen"></span>
+							<strong>Weitere Nachweise</strong>
+							<span class="datei-name">PDF, JPG oder PNG · max. 10 MB</span>
+						</label>
+						</div>
+					</fieldset>
+
+					<!-- ========== SCHRITT 4: MOTIVATION ========== -->
+					<fieldset class="bewerbungs-schritt" hidden>
+						<legend>Motivation</legend>
+						<label class="feld">
+							<span class="feld-beschriftung">Warum möchtest du zur MVB?</span>
+							<textarea class="feld-eingabe" name="motivation" rows="8" placeholder="Erzähl uns von dir: Was reizt dich an der Stelle, was bringst du mit?"></textarea>
+							<!-- Zeichenzähler (bewerbung.js). -->
+							<span class="feld-hilfetext" id="zeichen-zaehler">0 / 200 Zeichen</span>
+							<span class="feld-fehlertext"></span>
+						</label>
+						<h3 class="datei-gruppe-titel">… oder ein Anschreiben hochladen</h3>
+						<div class="datei-raster">
+						<label class="datei-feld" data-beschriftung="Anschreiben">
+							<input type="file" name="anschreiben" accept=".pdf,.jpg,.jpeg,.png">
+							<span data-symbol="hochladen"></span>
+							<strong>Anschreiben</strong>
+							<span class="datei-name">PDF, JPG oder PNG · max. 10 MB</span>
+						</label>
+						</div>
+					</fieldset>
+
+					<!-- ========== SCHRITT 5: PRÜFEN UND ABSENDEN ========== -->
+					<fieldset class="bewerbungs-schritt" hidden>
+						<legend>Prüfen und Absenden</legend>
+						<!-- Übersicht aller Eingaben (bewerbung.js). -->
+						<dl class="zusammenfassung" id="zusammenfassung"></dl>
+						<div class="auswahl-gruppe">
+							<label class="ankreuzfeld">
+								<input type="checkbox" name="datenschutz" value="ja" required>
+								<span>Ich bin einverstanden, dass meine Daten zur Bearbeitung der Bewerbung gespeichert werden. *</span>
+							</label>
+							<span class="feld-fehlertext"></span>
+						</div>
+					</fieldset>
+
+					<!-- Knöpfe unten. Welche sichtbar sind, steuert bewerbung.js. -->
+					<div class="formular-knoepfe">
+						<button class="knopf knopf-umrandet" id="zurueck" type="button"><span data-symbol="pfeilLinks"></span>Zurück</button>
+						<!-- margin-left:auto schiebt den Knopf nach rechts, auch wenn „Zurück“ versteckt ist. -->
+						<button class="knopf knopf-gruen" id="weiter" type="button" style="margin-left:auto">Weiter<span data-symbol="pfeil"></span></button>
+						<button class="knopf knopf-gruen" id="absenden" type="submit" style="margin-left:auto" hidden>Bewerbung absenden</button>
+					</div>
+				</form>
+
+				<!-- Dankeschön (erscheint nach dem Absenden). -->
+				<div id="fertig" class="leer-hinweis" hidden>
+					<span data-symbol="haken"></span>
+					<h2>Geschafft!</h2>
+					<p></p>
+					<a class="knopf knopf-gruen" href="karriere.html">Zurück zu den Stellen</a>
+				</div>
+			</div>
+		</div>
+
+	</main>
+
+	<!-- ===================== FUSSBEREICH (wie index.html) ===================== -->
+	<footer class="fussbereich">
+		<div class="seitenbreite">
+			<div class="fussbereich-spalten">
+				<div>
+					<h3>Unterwegs</h3>
+					<ul>
+						<li><a href="verbindungen.html">Verbindungen</a></li>
+						<li><a href="abfahrten.html">Abfahrten</a></li>
+						<li><a href="karte.html">Interaktive Karte</a></li>
+						<li><a href="linien.html">Alle Linien</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Aktuell</h3>
+					<ul>
+						<li><a href="stoerungen.html">Störungen</a></li>
+						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
+						<li><a href="tickets.html">Tickets</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>MVB</h3>
+					<ul>
+						<li><a href="unternehmen.html">Unternehmen</a></li>
+						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="service.html">Service und Kontakt</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Kontakt</h3>
+					<ul>
+						<li><a href="tel:+493915480">0391 548-0</a></li>
+						<li><a href="https://www.mvbnet.de" target="_blank" rel="noopener">mvbnet.de</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="fussbereich-unten">
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG · Inhalte von mvbnet.de</p>
+				<nav aria-label="Rechtliches">
+					<a href="https://www.mvbnet.de/impressum/" target="_blank" rel="noopener">Impressum</a>
+					<a href="https://www.mvbnet.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<button class="hilfe-knopf" id="hilfe-knopf" type="button" aria-label="Hilfe"></button>
+
+	<!-- ===================== SKRIPTE (Reihenfolge wie index.html) ===================== -->
+	<script src="assets/js/grundlagen.js"></script>
+	<script src="assets/js/seite.js"></script>
+	<script src="assets/js/linien.js"></script>
+	<script src="assets/js/liniennetz.js"></script>
+	<script src="assets/js/fahrplan.js"></script>
+	<script src="assets/js/meldungen.js"></script>
+	<script src="assets/js/karten.js"></script>
+	<script src="assets/js/bausteine.js"></script>
+	<!-- Nur für diese Seite. -->
+	<script src="assets/js/seiten/bewerbung.js"></script>
+</body>
+</html>

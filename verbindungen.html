@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<!--
+	=====================================================================
+	verbindungen.html – VERBINDUNGEN SUCHEN
+	Aufbau wie index.html (dort ist jede Zeile von Kopf und Fuß erklärt).
+	Erklärt wird hier vor allem, was NUR auf dieser Seite vorkommt.
+	=====================================================================
+-->
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Verbindungen – MVB</title>
+	<meta name="description" content="Verbindungen in Magdeburg suchen – mit Echtzeit, Umstiegen und Fußwegen.">
+	<meta name="theme-color" content="#00A04B">
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<!-- data-bereich="verbindungen" → seite.js markiert diesen Menüpunkt. -->
+<body data-bereich="verbindungen">
+
+	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
+
+	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
+	<header class="kopfbereich">
+		<div class="seitenbreite kopfbereich-zeile">
+			<a class="logo" href="index.html">
+				<img class="logo-zeichen" src="assets/img/logo.svg" alt="">
+				<span class="logo-schrift">Magdeburger<br>Verkehrsbetriebe</span>
+			</a>
+			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
+				<a href="karte.html" data-bereich="karte">Liniennetz</a>
+				<a href="stoerungen.html" data-bereich="stoerungen">Störungen</a>
+				<a href="tickets.html" data-bereich="tickets">Tickets</a>
+				<a href="service.html" data-bereich="service">Service</a>
+				<a href="karriere.html" data-bereich="karriere">Karriere</a>
+				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
+			</nav>
+			<div class="kopfbereich-knoepfe">
+				<a class="symbol-knopf" href="konto.html" aria-label="Mein Konto"><span data-symbol="person"></span></a>
+				<button class="symbol-knopf" id="farbschema-knopf" type="button" aria-label="Dunkler Modus"></button>
+				<button class="symbol-knopf menue-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"></button>
+			</div>
+		</div>
+	</header>
+
+	<main id="inhalt">
+
+		<!-- Seitenkopf: Brotkrumen (wo bin ich?), Überschrift, kurze Einleitung. -->
+		<div class="seitenbreite seitenkopf">
+			<!-- <nav> mit aria-label: Bildschirmleser sagen „Brotkrumen“. -->
+			<nav class="brotkrumen" aria-label="Brotkrumen">
+				<a href="index.html">Startseite</a>
+				<span>›</span>
+				<span>Verbindungen</span>
+			</nav>
+			<h1>Verbindungen</h1>
+			<p class="einleitung">Von Haltestelle zu Haltestelle oder von Adresse zu Adresse – mit Echtzeit der MVB.</p>
+		</div>
+		<div class="seitenbreite">
+			<!-- Reiter: drei Seiten, die zusammengehören. aria-current="page" markiert die aktuelle (grüner Strich). -->
+			<nav class="reiter" aria-label="Fahrinfo">
+				<a href="verbindungen.html" aria-current="page"><span data-symbol="route"></span>Verbindung</a>
+				<a href="abfahrten.html"><span data-symbol="uhr"></span>Abfahrt</a>
+				<a href="karte.html"><span data-symbol="karte"></span>Interaktive Karte</a>
+			</nav>
+
+			<!-- Suchformular. „suchkasten-flach“: ohne Überlappung mit einem Bild (style.css 7). -->
+			<form class="suchkasten suchkasten-flach" id="suchformular" autocomplete="off">
+				<div class="suchkasten-zeile">
+					<label class="feld" id="start">
+						<span class="feld-beschriftung">Start</span>
+						<input class="feld-eingabe" type="text" placeholder="Haltestelle oder Adresse">
+						<div class="vorschlaege" hidden></div>
+					</label>
+					<button class="tausch-knopf" id="tauschen" type="button" aria-label="Start und Ziel tauschen"><span data-symbol="tauschen"></span></button>
+					<label class="feld" id="ziel">
+						<span class="feld-beschriftung">Ziel</span>
+						<input class="feld-eingabe" type="text" placeholder="Haltestelle oder Adresse">
+						<div class="vorschlaege" hidden></div>
+					</label>
+					<!-- Nimmt den eigenen Standort als Start (fragt den Browser um Erlaubnis). -->
+					<button class="knopf" id="mein-standort" type="button"><span data-symbol="ort"></span>Mein Standort</button>
+					<button class="knopf knopf-gruen" type="submit"><span data-symbol="suche"></span>Suchen</button>
+				</div>
+				<div class="suchkasten-optionen">
+					<label class="feld">
+						<span class="feld-beschriftung">Wann</span>
+						<select class="feld-eingabe" id="wann">
+							<option value="jetzt">Jetzt losfahren</option>
+							<option value="abfahrt">Abfahrt um …</option>
+							<option value="ankunft">Ankunft um …</option>
+						</select>
+					</label>
+					<label class="feld" id="zeit-feld" hidden>
+						<span class="feld-beschriftung">Datum und Uhrzeit</span>
+						<input class="feld-eingabe" type="datetime-local">
+					</label>
+					<label class="feld">
+						<span class="feld-beschriftung">Verkehrsmittel</span>
+						<select class="feld-eingabe" id="verkehrsmittel">
+							<option value="">Alle (auch Regionalzug)</option>
+							<option value="nahverkehr">Nur Straßenbahn und Bus</option>
+						</select>
+					</label>
+					<!-- „ankreuzfeld“ = Kästchen mit Text daneben (style.css 8). -->
+					<label class="ankreuzfeld">
+						<input type="checkbox" id="barrierefrei">
+						<span>Barrierefrei (ohne Treppen)</span>
+					</label>
+				</div>
+			</form>
+
+			<!-- Legende der Echtzeit-Farben (wie in der Muvit-App). Die Farben kommen aus variables.css. -->
+			<div class="status-legende">
+				<span class="status-punkt status-puenktlich">Pünktlich</span>
+				<span class="status-punkt status-frueher">Früher</span>
+				<span class="status-punkt status-leicht-verspaetet">Leicht verspätet (1–4 Min.)</span>
+				<span class="status-punkt status-verspaetet">Verspätet (ab 5 Min.) / fällt aus</span>
+				<span class="status-punkt status-planmaessig">Planmäßig (ohne Echtzeit)</span>
+			</div>
+
+			<!-- Hier erscheinen die gefundenen Verbindungen (verbindungen.js). -->
+			<section class="ergebnisse" id="ergebnisse" aria-live="polite"></section>
+		</div>
+
+	</main>
+
+	<!-- ===================== FUSSBEREICH (wie index.html) ===================== -->
+	<footer class="fussbereich">
+		<div class="seitenbreite">
+			<div class="fussbereich-spalten">
+				<div>
+					<h3>Unterwegs</h3>
+					<ul>
+						<li><a href="verbindungen.html">Verbindungen</a></li>
+						<li><a href="abfahrten.html">Abfahrten</a></li>
+						<li><a href="karte.html">Interaktive Karte</a></li>
+						<li><a href="linien.html">Alle Linien</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Aktuell</h3>
+					<ul>
+						<li><a href="stoerungen.html">Störungen</a></li>
+						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
+						<li><a href="tickets.html">Tickets</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>MVB</h3>
+					<ul>
+						<li><a href="unternehmen.html">Unternehmen</a></li>
+						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="service.html">Service und Kontakt</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Kontakt</h3>
+					<ul>
+						<li><a href="tel:+493915480">0391 548-0</a></li>
+						<li><a href="https://www.mvbnet.de" target="_blank" rel="noopener">mvbnet.de</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="fussbereich-unten">
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG · Inhalte von mvbnet.de</p>
+				<nav aria-label="Rechtliches">
+					<a href="https://www.mvbnet.de/impressum/" target="_blank" rel="noopener">Impressum</a>
+					<a href="https://www.mvbnet.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<button class="hilfe-knopf" id="hilfe-knopf" type="button" aria-label="Hilfe"></button>
+
+	<!-- ===================== SKRIPTE (Reihenfolge wie index.html) ===================== -->
+	<script src="assets/js/grundlagen.js"></script>
+	<script src="assets/js/seite.js"></script>
+	<script src="assets/js/linien.js"></script>
+	<script src="assets/js/liniennetz.js"></script>
+	<script src="assets/js/fahrplan.js"></script>
+	<script src="assets/js/meldungen.js"></script>
+	<script src="assets/js/karten.js"></script>
+	<script src="assets/js/bausteine.js"></script>
+	<!-- Nur für diese Seite. -->
+	<script src="assets/js/seiten/verbindungen.js"></script>
+</body>
+</html>

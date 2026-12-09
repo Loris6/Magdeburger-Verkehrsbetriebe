@@ -1,0 +1,9 @@
+<!-- Logo-Zeichen der MVB: grünes Feld mit weißem „M“ aus zwei Schienen-Linien. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 48">
+	<!-- Grünes Feld mit runden Ecken -->
+	<rect width="52" height="48" rx="12" fill="#00A04B"/>
+	<!-- Weißes „M“ als dicker Strich (fill="none" = nur Linie, keine Fläche) -->
+	<path d="M11 36 V14 L26 28 L41 14 V36" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+	<!-- Schmale Linie darunter wie eine Schiene -->
+	<path d="M11 41 H41" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
