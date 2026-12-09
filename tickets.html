@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<!--
+	=====================================================================
+	tickets.html – TICKETS UND ABOS
+	Aufbau wie index.html (dort ist jede Zeile von Kopf und Fuß erklärt).
+	Erklärt wird hier vor allem, was NUR auf dieser Seite vorkommt.
+	=====================================================================
+-->
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Fahrpreise – MVB</title>
+	<meta name="description" content="Tickets, Abos und Deutschlandticket bei der MVB.">
+	<meta name="theme-color" content="#018E4A">
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<!-- data-bereich="tickets" → seite.js markiert diesen Menüpunkt. -->
+<body data-bereich="tickets">
+
+	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
+
+	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
+	<header class="kopfbereich" id="kopfbereich">
+		<div class="kopfbereich-leiste">
+			<a class="logo" href="index.html"><img class="logo-zeichen logo-hell" src="assets/img/mvb-logo.png" alt="MVB Startseite"><img class="logo-zeichen logo-dunkel" src="assets/img/mvb-logo-weiss.png" alt=""></a>
+			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="index.html" data-bereich="start">Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets">Fahrpreise</a>
+				<a href="service.html" data-bereich="service">Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto">MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
+			</nav>
+			<div class="kopfbereich-knoepfe">
+				<button class="symbol-knopf" id="darstellung-knopf" type="button" aria-label="Barrierefreiheit und Darstellung" aria-expanded="false"><span data-symbol="barrierefreiheit"></span></button>
+				<button class="symbol-knopf" id="suche-knopf" type="button" aria-label="Suche"><span data-symbol="suche"></span></button>
+				<button class="symbol-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"><span data-symbol="menue"></span></button>
+			</div>
+			<nav class="menue-karte" id="menue" aria-label="Alle Seiten" hidden>
+				<a href="index.html" data-bereich="start"><span data-symbol="haus"></span>Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen"><span data-symbol="karte"></span>Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Fahrpreise</a>
+				<a href="service.html" data-bereich="service"><span data-symbol="info"></span>Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto"><span data-symbol="person"></span>MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen"><span data-symbol="herz"></span>Unternehmen</a>
+				<a href="linien.html" data-bereich="linien"><span data-symbol="ebenen"></span>Netz &amp; Linien</a>
+				<a href="karriere.html" data-bereich="karriere"><span data-symbol="rakete"></span>Karriere</a>
+				<a href="neuigkeiten.html" data-bereich="neuigkeiten"><span data-symbol="zeitung"></span>Neuigkeiten</a>
+				<a href="zukunft.html" data-bereich="zukunft"><span data-symbol="stern"></span>Zukunftsprojekte</a>
+			</nav>
+			<div class="menue-karte" id="darstellung" hidden>
+				<button id="farbschema-knopf" type="button">Dunkler Modus</button>
+				<button id="bewegung-knopf" type="button">Bewegungen reduzieren</button>
+			</div>
+		</div>
+	</header>
+
+	<main id="inhalt">
+
+		<!-- Seitenkopf: Brotkrumen (wo bin ich?), Überschrift, kurze Einleitung. -->
+		<div class="seitenbreite seitenkopf">
+			<nav class="brotkrumen" aria-label="Brotkrumen">
+				<a href="index.html">Startseite</a>
+				<span>›</span>
+				<span>Fahrpreise</span>
+			</nav>
+			<h1>Fahrpreise</h1>
+			<p class="einleitung">Alle Preise für die Preisstufe Magdeburg (010), gültig ab 1. August 2026. In der MVB App und bei FAIRTIQ sind viele Fahrkarten günstiger.</p>
+			<!-- Sprungmarken: springen zu den Abschnitten weiter unten (href="#…" = id auf derselben Seite). -->
+			<nav class="sprung-leiste" aria-label="Abschnitte">
+				<a href="#einzelfahrkarten">Einzelfahrkarten</a>
+				<a href="#tagesfahrkarten">Tagesfahrkarten</a>
+				<a href="#zeitfahrkarten">Monatskarten</a>
+				<a href="#abos">Abos</a>
+				<a href="#verkaufsstellen">Verkaufsstellen</a>
+			</nav>
+		</div>
+		<div class="seitenbreite">
+			<section class="abschnitt" id="einzelfahrkarten">
+				<h2 class="abschnitt-titel">Einzelfahrkarten</h2>
+				<p class="abschnitt-text">Für eine Fahrt. Umsteigen nur in Fahrtrichtung, keine Rück-, Rund- oder Ringfahrten.</p>
+				<!-- tabelle-rahmen: Auf dem Handy lässt sich die Tabelle seitlich wischen, statt die Seite zu sprengen. -->
+				<div class="tabelle-rahmen">
+					<table class="tabelle preistabelle">
+						<thead>
+							<tr>
+								<th scope="col">Fahrkarte</th>
+								<th scope="col">Gültig für</th>
+								<th scope="col">Preis</th>
+								<th scope="col">App-Preis</th>
+							</tr>
+						</thead>
+						<tbody>
+						<tr>
+							<th scope="row">Kurzstrecke</th>
+							<td>1 Person ab Einstieg bis zur 3. Haltestelle (Einstieg zählt nicht mit), höchstens 30 Minuten, nur bei der MVB</td>
+							<td class="preis">2,00 €</td>
+							<td class="preis">1,80 € (FAIRTIQ)</td>
+						</tr>
+						<tr>
+							<th scope="row">Einzelkarte</th>
+							<td>1 Person ab dem 15. Geburtstag, 60 Minuten ab Entwertung</td>
+							<td class="preis">3,30 €</td>
+							<td class="preis">3,00 €</td>
+						</tr>
+						<tr>
+							<th scope="row">Einzelfahrkarte Kind</th>
+							<td>1 Kind vom 6. bis 15. Geburtstag – oder 1 Hund, 1 Handwagen, 1 Fahrradanhänger oder 1 sperriger Gegenstand; 60 Minuten</td>
+							<td class="preis">2,50 €</td>
+							<td class="preis">2,30 €</td>
+						</tr>
+						<tr>
+							<th scope="row">Fahrradkarte MVB</th>
+							<td>1 Fahrrad oder 1 nicht zusammengeklappter E-Tretroller, so lange wie die Hauptfahrkarte (mit Deutschland-Ticket: 60 Minuten)</td>
+							<td class="preis">3,00 €</td>
+							<td class="preis">–</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+			<section class="abschnitt" id="tagesfahrkarten">
+				<h2 class="abschnitt-titel">Tagesfahrkarten</h2>
+				<p class="abschnitt-text">24 Stunden ab Entwertung auf allen Linien in alle Richtungen. Nicht übertragbar.</p>
+				<!-- tabelle-rahmen: Auf dem Handy lässt sich die Tabelle seitlich wischen, statt die Seite zu sprengen. -->
+				<div class="tabelle-rahmen">
+					<table class="tabelle preistabelle">
+						<thead>
+							<tr>
+								<th scope="col">Fahrkarte</th>
+								<th scope="col">Gültig für</th>
+								<th scope="col">Preis</th>
+								<th scope="col">App-Preis</th>
+							</tr>
+						</thead>
+						<tbody>
+						<tr>
+							<th scope="row">24-Stunden-Karte</th>
+							<td>1 Person ab dem 15. Geburtstag – bis zu 3 Kinder vom 6. bis 15. Geburtstag fahren kostenlos mit</td>
+							<td class="preis">6,50 €</td>
+							<td class="preis">5,90 €</td>
+						</tr>
+						<tr>
+							<th scope="row">24-Stunden-Karte Kind</th>
+							<td>1 Kind vom 6. bis 15. Geburtstag – oder 1 Hund, 1 Handwagen, 1 Fahrradanhänger oder 1 sperriger Gegenstand</td>
+							<td class="preis">4,90 €</td>
+							<td class="preis">4,50 €</td>
+						</tr>
+						<tr>
+							<th scope="row">24-Stunden-Karte Gruppe</th>
+							<td>Gruppen ab 16 Personen, Preis pro Person</td>
+							<td class="preis">2,60 €</td>
+							<td class="preis">–</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+			<section class="abschnitt" id="zeitfahrkarten">
+				<h2 class="abschnitt-titel">Monatskarten ohne Abo</h2>
+				<p class="abschnitt-text">Vom ersten Geltungstag 0 Uhr bis zum gleichen Kalendertag im Folgemonat 4 Uhr. 1 Fahrrad fährt kostenlos mit.</p>
+				<!-- tabelle-rahmen: Auf dem Handy lässt sich die Tabelle seitlich wischen, statt die Seite zu sprengen. -->
+				<div class="tabelle-rahmen">
+					<table class="tabelle preistabelle">
+						<thead>
+							<tr>
+								<th scope="col">Fahrkarte</th>
+								<th scope="col">Gültig für</th>
+								<th scope="col">Preis</th>
+								<th scope="col">App-Preis</th>
+							</tr>
+						</thead>
+						<tbody>
+						<tr>
+							<th scope="row">Monatskarte</th>
+							<td>1 Person, alle Linien in der Preisstufe Magdeburg</td>
+							<td class="preis">82,00 €</td>
+							<td class="preis">–</td>
+						</tr>
+						<tr>
+							<th scope="row">Monatskarte ermäßigt</th>
+							<td>Schulpflichtige vom 6. bis 15. Geburtstag, Schüler ab 15, Studenten und Auszubildende</td>
+							<td class="preis">62,00 €</td>
+							<td class="preis">–</td>
+						</tr>
+						<tr>
+							<th scope="row">Sozialticket</th>
+							<td>Inhaber eines gültigen Stadtpasses bzw. der Otto-City-Card</td>
+							<td class="preis">19,00 €</td>
+							<td class="preis">–</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+			<section class="abschnitt" id="abos">
+				<h2 class="abschnitt-titel">Abos</h2>
+				<p class="abschnitt-text">Monatlich abgebucht und monatlich kündbar. Abschluss im Kundenzentrum (sofort zum Mitnehmen) oder in einem MVB-Häuschen bis zum 10. des Vormonats.</p>
+				<!-- tabelle-rahmen: Auf dem Handy lässt sich die Tabelle seitlich wischen, statt die Seite zu sprengen. -->
+				<div class="tabelle-rahmen">
+					<table class="tabelle preistabelle">
+						<thead>
+							<tr>
+								<th scope="col">Fahrkarte</th>
+								<th scope="col">Gültig für</th>
+								<th scope="col">Preis</th>
+								<th scope="col">Hinweis</th>
+							</tr>
+						</thead>
+						<tbody>
+						<tr>
+							<th scope="row">Persönliche Abo-Monatskarte</th>
+							<td>1 Person, bis zu 3 Kinder (6 bis 15) und 1 Fahrrad kostenlos</td>
+							<td class="preis">55,00 € / Monat</td>
+							<td>Nicht übertragbar</td>
+						</tr>
+						<tr>
+							<th scope="row">Abo-Monatskarte mit Abo-Plus</th>
+							<td>Übertragbar, am Wochenende verbundweit, abends und am Wochenende 1 weitere Person, 1 Hund und 1 Fahrrad kostenlos</td>
+							<td class="preis">70,00 € / Monat</td>
+							<td>Nur als Chipkarte</td>
+						</tr>
+						<tr>
+							<th scope="row">Ermäßigte Abo-Monatskarte</th>
+							<td>Schulpflichtige, Schüler, Studenten und Auszubildende</td>
+							<td class="preis">49,40 € / Monat</td>
+							<td>Mit Berechtigungsnachweis</td>
+						</tr>
+						<tr>
+							<th scope="row">Ermäßigte Abo-Monatskarte ab 65</th>
+							<td>1 Person ab 65 Jahren</td>
+							<td class="preis">49,40 € / Monat</td>
+							<td>Mit Lichtbildausweis</td>
+						</tr>
+						<tr>
+							<th scope="row">Deutschland-Ticket</th>
+							<td>1 Person, deutschlandweit im Regional- und Nahverkehr</td>
+							<td class="preis">63,00 € / Monat</td>
+							<td>Mit Lichtbildausweis</td>
+						</tr>
+						<tr>
+							<th scope="row">Fahrradmonatskarte</th>
+							<td>1 Fahrrad in MVB-Fahrzeugen</td>
+							<td class="preis">7,00 € / Monat</td>
+							<td>Nicht übertragbar</td>
+						</tr>
+						<tr>
+							<th scope="row">Schülerticket Magdeburg</th>
+							<td>Kinder, Schüler und Auszubildende in Magdeburg</td>
+							<td class="preis">kostenlos oder 9,00 € / Monat</td>
+							<td>Nur als Chipkarte</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+			<!-- Mehr zu einzelnen Fahrkarten: jede Seite öffnet auf dieser Webseite (seite.html). -->
+			<section class="abschnitt">
+				<h2 class="abschnitt-titel">Mehr zu Fahrkarten und Abos</h2>
+				<div class="link-raster">
+					<a href="seite.html?id=deutschlandticket">Deutschlandticket</a>
+					<a href="seite.html?id=abo-uebersicht">Abo abschließen und ändern</a>
+					<a href="seite.html?id=handyticket">Handyticket</a>
+					<a href="seite.html?id=schuelerticket">Schülerticket</a>
+					<a href="seite.html?id=semesterticket">Semesterticket</a>
+					<a href="seite.html?id=jobticket">Jobticket</a>
+					<a href="seite.html?id=sozialticket">Sozialticket</a>
+					<a href="seite.html?id=mieterticket">Mieterticket</a>
+					<a href="seite.html?id=sondertickets">Sondertickets</a>
+					<a href="seite.html?id=chipkarte">Chipkarte</a>
+					<a href="seite.html?id=connect">connect</a>
+					<a href="seite.html?id=kuendigung-abo-monatskarte">Abo kündigen</a>
+					<a href="seite.html?id=tarifbestimmungen">Tarifbestimmungen</a>
+					<a href="seite.html?id=befoerderungsbedingungen">Beförderungsbedingungen</a>
+				</div>
+			</section>
+
+			<!-- ===== VERKAUFSSTELLEN ===== -->
+			<section class="abschnitt" id="verkaufsstellen">
+				<h2 class="abschnitt-titel">Verkaufsstellen</h2>
+				<p class="abschnitt-text">Wo gibt es Fahrscheine, Monatskarten und Abo-Karten? Mit Öffnungszeiten, Zahlung per EC-Karte, Barrierefreiheit und dem Weg dorthin in Google Maps.</p>
+				<!-- Filter: Ein Haken blendet alle Verkaufsstellen aus, die das nicht können. fahrpreise.js liest die Haken aus. -->
+				<div class="verkaufsstellen-filter">
+					<label class="feld">
+						<span class="feld-beschriftung">Suchen</span>
+						<input class="feld-eingabe" id="verkaufsstellen-suche" type="search" placeholder="Stadtteil, Haltestelle oder Name">
+					</label>
+					<label class="filter-chip"><input type="checkbox" value="monatskarten">Monatskarten</label>
+					<label class="filter-chip"><input type="checkbox" value="aboKarten">Abo-Karten</label>
+					<label class="filter-chip"><input type="checkbox" value="ecZahlung">EC-Karte</label>
+					<label class="filter-chip"><input type="checkbox" value="barrierefrei">Barrierefrei</label>
+				</div>
+				<!-- Hier setzt fahrpreise.js eine Karte pro Verkaufsstelle ein. -->
+				<div class="verkaufsstellen-raster" id="verkaufsstellen-liste">
+					<div class="lade-kreisel"></div>
+				</div>
+				<!-- Automaten: feste Angaben, keine Liste nötig. -->
+				<div class="kachel-raster automaten">
+					<div class="kachel">
+						<span class="kachel-symbol"><span data-symbol="strassenbahn"></span></span>
+						<h3>Automaten in Bahn und Bus</h3>
+						<span class="kachel-text">In fast allen Fahrzeugen: alle Fahrkarten außer 4er-Karten und Abo-Karten, sofort gültig. Bezahlen mit Bargeld, EC-Karte, Kreditkarte oder kontaktlos.</span>
+					</div>
+					<div class="kachel">
+						<span class="kachel-symbol"><span data-symbol="haltestelle"></span></span>
+						<h3>Automaten an Haltestellen</h3>
+						<span class="kachel-text">Rund um die Uhr Fahrkarten für die gewünschte Preisstufe – Kurzstrecken gibt es hier nicht.</span>
+					</div>
+					<div class="kachel">
+						<span class="kachel-symbol"><span data-symbol="telefon"></span></span>
+						<h3>Abo-Büro</h3>
+						<span class="kachel-text"><a href="tel:+493915481229">0391 548 1229</a> oder <a href="tel:+493915481327">0391 548 1327</a> · <a href="mailto:abo@mvbnet.de">abo@mvbnet.de</a></span>
+					</div>
+				</div>
+			</section>
+		</div>
+
+	</main>
+
+	<!-- ===================== FUSSBEREICH (wie index.html) ===================== -->
+	<footer class="fussbereich">
+		<div class="seitenbreite">
+			<div class="fussbereich-spalten">
+				<div>
+					<h3>Unterwegs</h3>
+					<ul>
+						<li><a href="verbindungen.html">Verbindungen</a></li>
+						<li><a href="abfahrten.html">Abfahrten</a></li>
+						<li><a href="karte.html">Interaktive Karte</a></li>
+						<li><a href="linien.html">Alle Linien</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Aktuell</h3>
+					<ul>
+						<li><a href="stoerungen.html">Störungen</a></li>
+						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
+						<li><a href="tickets.html">Fahrpreise</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>MVB</h3>
+					<ul>
+						<li><a href="unternehmen.html">Unternehmen</a></li>
+						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="zukunft.html">Zukunftsprojekte</a></li>
+						<li><a href="service.html">Service und Kontakt</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Kontakt</h3>
+					<ul>
+						<li><a href="tel:+493915480">0391 548-0</a></li>
+						<li><a href="tel:+498005481245">Kundenservice 0800 548 1245</a></li>
+						<li><a href="mailto:info@mvbnet.de">info@mvbnet.de</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="fussbereich-unten">
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG</p>
+				<nav aria-label="Rechtliches">
+					<a href="seite.html?id=impressum">Impressum</a>
+					<a href="seite.html?id=datenschutzbestimmungen">Datenschutz</a>
+					<a href="seite.html?id=barrierefreiheitserklaerung">Barrierefreiheit</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<button class="hilfe-knopf" id="hilfe-knopf" type="button" aria-label="Hilfe"></button>
+
+	<!-- ===================== SKRIPTE (Reihenfolge wie index.html) ===================== -->
+	<script src="assets/js/grundlagen.js"></script>
+	<script src="assets/js/seite.js"></script>
+	<script src="assets/js/linien.js"></script>
+	<script src="assets/js/liniennetz.js"></script>
+	<script src="assets/js/fahrplan.js"></script>
+	<script src="assets/js/meldungen.js"></script>
+	<script src="assets/js/karten.js"></script>
+	<script src="assets/js/bausteine.js"></script>
+	<!-- Nur für diese Seite: Verkaufsstellen anzeigen und filtern. -->
+	<script src="assets/js/seiten/fahrpreise.js"></script>
+</body>
+</html>

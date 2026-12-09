@@ -1,140 +1,137 @@
 /* =====================================================================
-   MVB – ALLE FARBEN AN EINER STELLE
-   Aufbau, Maße und Abstände entsprechen 1:1 dem BVG-Vorbild.
-   Überall, wo die BVG Gelb nutzt, steht hier die MVB-Hauptfarbe.
+   variables.css – ALLE FARBEN DER WEBSEITE AN EINER STELLE
+   =====================================================================
+
+   WAS IST DAS?
+   Hier stehen „CSS-Variablen“ (Fachwort: Custom Properties). Eine Variable
+   ist ein Name für einen Wert, z. B.  --farbe-mvb-gruen: #018E4A;
+   In style.css wird die Farbe dann so benutzt:  color: var(--farbe-mvb-gruen);
+
+   WARUM?
+   Willst du eine Farbe ändern, änderst du sie nur HIER – und sie ändert
+   sich auf der ganzen Webseite. Du musst nicht 50 Stellen suchen.
+
+   LEGENDE (Inhalt dieser Datei)
+     1. Hauptfarbe der MVB (Grün)
+     2. Farben für Flächen, Schrift und Rahmen
+     3. Farben für Hinweise und Schilder
+     4. Status-Farben (pünktlich, verspätet …)
+     5. Linienfarben (Straßenbahn, Bus, Nacht)
+     6. Farben für die Karte
+     7. Scrollbar (rechter Rand) – hell
+     8. Dunkler Modus – alle Farben, die sich im Dunkeln ändern
+     9. Scrollbar – dunkel
    ===================================================================== */
 
+
+/* ":root" bedeutet: das oberste Element der Seite (<html>).
+   Variablen, die hier stehen, gelten überall auf der Seite. */
 :root {
-  /* ---------- MVB-Hauptfarbe (ersetzt das BVG-Gelb #F0D722) ----------
-     Falls das Grün nicht stimmt: nur diese Zeilen ändern. */
-  --mvb-green: #00A04B;            /* Hauptfarbe (Buttons, Kacheln, Marker) */
-  --mvb-green-hover: #B9E4C9;      /* helle Fläche beim Überfahren von Kacheln (BVG: #F1E48E) */
-  --mvb-green-dark: #00703A;       /* Übergangs-Animation, dunkle Flächen */
-  --on-green: #252525;             /* Schrift auf Grün (wie bei der BVG: dunkel auf Akzent) */
 
-  /* ---------- Graustufen & Grundfarben (BVG-Palette) ---------- */
-  --white: #FFFFFF;
-  --grey-5: #F3F3F3;
-  --grey-25: #E1E1E1;
-  --grey-50: #CCCCCC;
-  --grey-75: #B0B0B0;
-  --grey-100: #9A9A9A;
-  --grey-300: #757575;
-  --grey-500: #585858;
-  --grey-600: #424242;
-  --grey-900: #252525;
-  --link: #2A4EC0;                 /* Textlinks & Fokusrahmen */
-  --info-bg: #D8E3EF;              /* Hinweis / Tag „Umleitung“ */
-  --info-fg: #004573;
-  --warn-bg: #FFDAD1;              /* Tag „Störung“ */
-  --warn-fg: #8C0006;
-  --success-bg: #CFE7D1;
-  --success-fg: #254A2F;
-  --coach-bg: #D8E3EF;             /* Sprechblase „Hast du Fragen?“ */
-  --coach-fg: #004573;
+	/* ---------- 1. Hauptfarbe der MVB (Grün) ---------- */
+	--farbe-mvb-gruen: #018E4A;              /* Das MVB-Grün für Knöpfe, Markierungen, Symbole. Falls es nicht stimmt: nur hier ändern. */
+	--farbe-mvb-gruen-dunkel: #00703A;       /* Dunkleres Grün: wenn man mit der Maus über einen grünen Knopf fährt. */
+	--farbe-mvb-gruen-hell: #E3F4EA;         /* Sehr helles Grün: Hintergrund beim Überfahren von Kacheln. */
+	--farbe-schrift-auf-gruen: #FFFFFF;      /* Schriftfarbe auf grünem Hintergrund (weiß ist dort gut lesbar). */
 
-  /* ---------- Flächen ---------- */
-  --bg: var(--white);
-  --bg-subtle: var(--grey-5);
-  --fg: var(--grey-900);
-  --fg-subtle: var(--grey-500);
-  --border: var(--grey-50);
-  --border-strong: var(--grey-300);
-  --footer-bg: var(--grey-600);
-  --footer-fg: var(--grey-50);
-  --footer-head: var(--grey-25);
+	/* ---------- 2. Flächen, Schrift und Rahmen ---------- */
+	--farbe-hintergrund: #FFFFFF;            /* Hintergrund der ganzen Seite. */
+	--farbe-hintergrund-grau: #F3F4F3;       /* Leicht grauer Hintergrund für abgesetzte Bereiche. */
+	--farbe-kachel: #FFFFFF;                 /* Hintergrund von Kacheln, Kästen und Formularen. */
+	--farbe-text: #1F2421;                   /* Normale Schriftfarbe (fast schwarz – reines Schwarz wirkt zu hart). */
+	--farbe-text-grau: #5B635F;              /* Graue Schrift für Nebeninformationen (z. B. Datum). */
+	--farbe-rahmen: #D5DAD7;                 /* Farbe von Linien und Rahmen um Kacheln. */
+	--farbe-rahmen-dunkel: #7A837E;          /* Dunklerer Rahmen, z. B. um Eingabefelder (damit man sie gut sieht). */
+	--farbe-link: #00703A;                   /* Farbe von Textlinks. */
+	--farbe-schatten: rgba(20, 40, 30, 0.10);/* Farbe des Schattens unter Kacheln (rgba = Farbe + Durchsichtigkeit 0.10 = 10 %). */
+	--farbe-fussbereich: #2B312E;            /* Hintergrund des Fußbereichs ganz unten. */
+	--farbe-fussbereich-text: #D5DAD7;       /* Schrift im Fußbereich. */
 
-  /* ---------- Schatten (BVG shadow-100 … 300) ---------- */
-  --shadow-color: rgba(37, 37, 37, .07);
-  --shadow-100: 0 1px 1px var(--shadow-color), 0 3px 4px 1px var(--shadow-color), 0 4px 9px 2px var(--shadow-color);
-  --shadow-200: 0 2px 4px 2px var(--shadow-color), 0 8px 8px 1px var(--shadow-color), 0 14px 28px 3px var(--shadow-color);
-  --shadow-300: 0 4px 8px 4px var(--shadow-color), 0 16px 16px 2px var(--shadow-color), 0 32px 64px 5px var(--shadow-color);
+	/* ---------- 3. Hinweise und Schilder ---------- */
+	--farbe-hinweis-hintergrund: #E2ECF6;    /* Blauer Hinweis-Kasten (z. B. „Es wurden 11 Ergebnisse gefunden“). */
+	--farbe-hinweis-text: #144A78;           /* Schrift im blauen Hinweis-Kasten. */
+	--farbe-warnung-hintergrund: #FCE3DF;    /* Roter Kasten für Warnungen und Schild „Sperrung“. */
+	--farbe-warnung-text: #8C1A10;           /* Schrift auf rotem Kasten. */
+	--farbe-erfolg-hintergrund: #DDF1E3;     /* Grüner Kasten, z. B. Schild „Wieder regulär“. */
+	--farbe-erfolg-text: #1D5A33;            /* Schrift auf grünem Kasten. */
 
-  /* ---------- Status (Muvit-System) ---------- */
-  --st-ontime: #1E8E3E;
-  --st-early: #2F6FA8;
-  --st-slight: #D9661F;
-  --st-late: #C62828;
-  --st-plan: #757575;
+	/* ---------- 4. Status-Farben (wie in Muvit) ---------- */
+	--farbe-puenktlich: #1E8E3E;             /* grün  = pünktlich */
+	--farbe-frueher: #2F6FA8;                /* blau  = fährt früher als geplant */
+	--farbe-leicht-verspaetet: #D9661F;      /* orange = 1 bis 4 Minuten zu spät */
+	--farbe-verspaetet: #C62828;             /* rot   = ab 5 Minuten zu spät oder fällt aus */
+	--farbe-planmaessig: #7A837E;            /* grau  = keine Echtzeit, nur Fahrplan */
 
-  /* ---------- Verkehrsmittel-Zeichen & Linienfarben (aus Muvit) ---------- */
-  --mode-tram: #BA2619;
-  --mode-bus: #4B1C76;
-  --line-tram-1: #A42D51;
-  --line-tram-2: #59639F;
-  --line-tram-3: #EAD248;
-  --line-tram-4: #8EC33B;
-  --line-tram-5: #AF843F;
-  --line-tram-6: #663C88;
-  --line-tram-8: #D9762F;
-  --line-tram-9: #2C6352;
-  --line-tram-10: #2C93B8;
-  --line-tram-13: #191919;
-  --line-tram-15: #7A7A7E;
-  --line-night: #1E3264;
-  --line-bus: #3A3F37;
-  --line-bus-map: #4B1C76;
-  --line-sev: #BA2715;
-  --line-walk: #7A7A7E;
-  --line-closed: #9AA19D;
-  --line-cross: #D7261E;
+	/* ---------- 5. Linienfarben (aus Muvit) ---------- */
+	--farbe-zeichen-strassenbahn: #BA2619;   /* rotes Quadrat „Tram“ vor jeder Straßenbahnlinie */
+	--farbe-zeichen-bus: #4B1C76;            /* lila Kreis „Bus“ vor jeder Buslinie */
+	--farbe-linie-strassenbahn-1: #A42D51;
+	--farbe-linie-strassenbahn-2: #59639F;
+	--farbe-linie-strassenbahn-3: #EAD248;
+	--farbe-linie-strassenbahn-4: #8EC33B;
+	--farbe-linie-strassenbahn-5: #AF843F;
+	--farbe-linie-strassenbahn-6: #663C88;
+	--farbe-linie-strassenbahn-8: #D9762F;
+	--farbe-linie-strassenbahn-9: #2C6352;
+	--farbe-linie-strassenbahn-10: #2C93B8;
+	--farbe-linie-strassenbahn-13: #191919;
+	--farbe-linie-strassenbahn-15: #7A7A7E;  /* Sonderlinie */
+	--farbe-linie-nacht: #1E3264;            /* alle Nachtlinien N1, N2 … */
+	--farbe-linie-bus: #3A3F37;              /* Feld mit der Busnummer (dunkel, wie an der Haltestelle) */
+	--farbe-linie-bus-auf-karte: #4B1C76;    /* Buslinien auf der Karte (lila, damit man sie vom Hintergrund unterscheidet) */
+	--farbe-linie-ersatzverkehr: #BA2715;    /* Schienenersatzverkehr (SEV) */
+	--farbe-fussweg: #7A7A7E;                /* gepunktete Linie für Fußwege */
 
-  /* ---------- Seitenwechsel-Animation (Streifen) ---------- */
-  --tr-stripe-1: #C8D400;
-  --tr-stripe-2: #6CCB8F;
-  --tr-stripe-3: var(--mvb-green);
-  --tr-screen-from: var(--mvb-green-dark);
-  --tr-screen-to: var(--mvb-green);
-  --tr-glow: #2ED47A;
+	/* ---------- 6. Karte ---------- */
+	--farbe-sperr-kreuz: #D7261E;            /* rotes X: Haltestelle entfällt */
+	--farbe-haltestellen-schild: #FFD500;    /* gelbes Haltestellen-Schild („H“) */
+	--farbe-haltestellen-schild-rand: #00703A; /* grünes H und Rand des Schilds */
 }
 
-/* =====================================================================
-   SCROLLBAR – eigener Stil, Farbe nach Laune ändern (hell / dunkel getrennt)
-   ===================================================================== */
+
+/* ---------- 7. Scrollbar (der Balken rechts) – heller Modus ----------
+   Eigene Variablen, damit du die Farbe nach Laune ändern kannst. */
 :root {
-  --scrollbar-size: 12px;
-  --scrollbar-radius: 10px;
-  --scrollbar-track: #F3F3F3;
-  --scrollbar-thumb: #00A04B;
-  --scrollbar-thumb-hover: #00703A;
-  --scrollbar-thumb-border: #F3F3F3;
-}
-:root[data-theme="dark"] {
-  --scrollbar-track: #151917;
-  --scrollbar-thumb: #2ED47A;
-  --scrollbar-thumb-hover: #6CE6A2;
-  --scrollbar-thumb-border: #151917;
+	--scrollbar-breite: 12px;                /* wie breit der Balken ist */
+	--scrollbar-rundung: 10px;               /* wie rund die Ecken des Schiebers sind */
+	--scrollbar-schiene: #F3F4F3;            /* Farbe der Schiene, in der der Schieber läuft */
+	--scrollbar-schieber: #018E4A;           /* Farbe des Schiebers, den man mit der Maus zieht */
+	--scrollbar-schieber-darueber: #00703A;  /* Farbe des Schiebers, wenn die Maus darüber ist */
 }
 
-/* =====================================================================
-   DARK MODE
-   ===================================================================== */
-:root[data-theme="dark"] {
-  --white: #1B1F1D;
-  --bg: #121614;
-  --bg-subtle: #1D2321;
-  --fg: #EEF1EF;
-  --fg-subtle: #B5BCB8;
-  --grey-5: #1D2321;
-  --grey-25: #2B322F;
-  --grey-50: #39413D;
-  --grey-300: #8A938E;
-  --grey-500: #B5BCB8;
-  --grey-900: #EEF1EF;
-  --border: #39413D;
-  --border-strong: #8A938E;
-  --link: #8FB0FF;
-  --info-bg: #1C3550;
-  --info-fg: #B9D3F0;
-  --warn-bg: #4A1F1A;
-  --warn-fg: #FFB3A6;
-  --coach-bg: #1C3550;
-  --coach-fg: #B9D3F0;
-  --mvb-green-hover: #1E4A33;
-  --footer-bg: #0C0F0E;
-  --shadow-color: rgba(0, 0, 0, .35);
-  --st-ontime: #86EA8C;
-  --st-early: #8DB4D6;
-  --st-slight: #F0954F;
-  --st-late: #F07068;
+
+/* ---------- 8. Dunkler Modus ----------
+   Wenn am <html>-Element  data-farbschema="dunkel"  steht (das setzt
+   seite.js), gelten diese Werte statt der oberen. Alles, was hier nicht
+   steht, bleibt wie oben. */
+:root[data-farbschema="dunkel"] {
+	--farbe-hintergrund: #131418;            /* fast schwarzer Seitenhintergrund */
+	--farbe-hintergrund-grau: #1B211E;       /* etwas hellere Bereiche */
+	--farbe-kachel: #1E2522;                 /* Kacheln heben sich leicht vom Hintergrund ab */
+	--farbe-text: #EEF1EF;                   /* helle Schrift auf dunklem Grund */
+	--farbe-text-grau: #A9B2AD;              /* graue Nebenschrift, etwas heller als im hellen Modus */
+	--farbe-rahmen: #36403B;                 /* dunkle Rahmen */
+	--farbe-rahmen-dunkel: #7F8984;          /* Rahmen um Eingabefelder */
+	--farbe-link: #6FDDA0;                   /* helles Grün für Links (dunkles Grün wäre schlecht lesbar) */
+	--farbe-mvb-gruen-hell: #1C3A2B;         /* dunkles Grün statt hellem beim Überfahren */
+	--farbe-schatten: rgba(0, 0, 0, 0.45);   /* kräftigerer Schatten, sonst sieht man ihn nicht */
+	--farbe-fussbereich: #0B0E0D;
+	--farbe-hinweis-hintergrund: #1B3550;
+	--farbe-hinweis-text: #BFD8F2;
+	--farbe-warnung-hintergrund: #4A1F1A;
+	--farbe-warnung-text: #FFB8AC;
+	--farbe-erfolg-hintergrund: #1C3A2B;
+	--farbe-erfolg-text: #A8E6BD;
+	--farbe-puenktlich: #86EA8C;
+	--farbe-frueher: #8DB4D6;
+	--farbe-leicht-verspaetet: #F0954F;
+	--farbe-verspaetet: #F07068;
+}
+
+
+/* ---------- 9. Scrollbar – dunkler Modus (eigene Farbe!) ---------- */
+:root[data-farbschema="dunkel"] {
+	--scrollbar-schiene: #151917;            /* dunkle Schiene */
+	--scrollbar-schieber: #2ED47A;           /* leuchtendes Grün, damit man den Schieber im Dunkeln sieht */
+	--scrollbar-schieber-darueber: #6CE6A2;  /* noch heller beim Darüberfahren */
 }

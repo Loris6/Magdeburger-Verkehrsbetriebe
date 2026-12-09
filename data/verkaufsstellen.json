@@ -1,0 +1,624 @@
+{
+ "stand": "2026-12-09",
+ "quelle": "MVB-Verkaufsstellen (Partneragenturen, Häuschen, Kundenzentrum)",
+ "hinweis": "barrierefrei: true = ja, false = nein, null = keine Angabe. Bitte selbst ergänzen.",
+ "verkaufsstellen": [
+  {
+   "art": "kundenzentrum",
+   "name": "MVB-Kundenzentrum",
+   "adresse": "Otto-von-Guericke-Straße 25",
+   "stadtteil": "Altstadt",
+   "haltestelle": "Verkehrsbetriebe",
+   "oeffnungszeiten": [
+    "Mo, Di, Do: 09:00 – 17:00 Uhr",
+    "Mi, Fr: 09:00 – 13:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": true,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Alle Angelegenheiten rund um die MVB. Abo-Karten werden hier sofort ausgestellt. Erreichbar mit 3, 8, 9, 13 (Verkehrsbetriebe), 2, 5 (Leiterstraße) und 1, 4, 6 (City Carré)."
+  },
+  {
+   "art": "haeuschen",
+   "name": "MVB-Häuschen Ernst-Reuter-Allee/Breiter Weg",
+   "adresse": "Ernst-Reuter-Allee / Breiter Weg",
+   "stadtteil": "Altstadt",
+   "haltestelle": "Alter Markt",
+   "oeffnungszeiten": [
+    "Mo – Fr: 06:15 – 20:00 Uhr",
+    "Sa: 10:00 – 17:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": true,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Preisstufe im marego-Verbund. Abo-Bestellscheine bis zum 10. des Vormonats."
+  },
+  {
+   "art": "haeuschen",
+   "name": "MVB-Häuschen Kastanienstraße",
+   "adresse": "Lübecker Straße / Kastanienstraße",
+   "stadtteil": "Neue Neustadt",
+   "haltestelle": "Kastanienstraße",
+   "oeffnungszeiten": [
+    "Mo – Fr: 08:00 – 13:30 Uhr",
+    "Sa: geschlossen"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": true,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Preisstufe im marego-Verbund."
+  },
+  {
+   "art": "haeuschen",
+   "name": "Infopoint am Zentralen Omnibusbahnhof",
+   "adresse": "Zentraler Omnibusbahnhof (ZOB)",
+   "stadtteil": "Altstadt",
+   "haltestelle": "Hauptbahnhof/ZOB",
+   "oeffnungszeiten": [
+    "Mo – Fr: 09:00 – 17:00 Uhr",
+    "Sa: geschlossen"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": true,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Preisstufe im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Lotto-Eichner",
+   "adresse": "Berliner Chaussee 48 – 50",
+   "stadtteil": "Brückfeld",
+   "haltestelle": "Arenen",
+   "oeffnungszeiten": [
+    "Mo – Fr: 09:00 – 18:00 Uhr",
+    "Sa: 09:00 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund – auch Monatskarten."
+  },
+  {
+   "art": "partner",
+   "name": "Elb-Eck",
+   "adresse": "Schönebecker Straße 97",
+   "stadtteil": "Buckau",
+   "haltestelle": "Neue Straße / Thiemstraße",
+   "oeffnungszeiten": [
+    "Mo – So: 09:00 – 21:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": null,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Tabac&co im Sket E-Center",
+   "adresse": "Schönebecker Straße 66",
+   "stadtteil": "Buckau",
+   "haltestelle": "Buckau (Wasserwerk)",
+   "oeffnungszeiten": [
+    "Mo – Sa: 08:30 – 19:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Dr. Eckert Lotto / Zeitschriften",
+   "adresse": "Breiter Weg 31",
+   "stadtteil": "Altstadt",
+   "haltestelle": "Am Katharinenturm",
+   "oeffnungszeiten": [
+    "Mo – Sa: 06:30 – 18:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "MMKT Touristeninfo Alter Markt",
+   "adresse": "Alter Markt",
+   "stadtteil": "Altstadt",
+   "haltestelle": "Allee-Center",
+   "oeffnungszeiten": [
+    "Mo – Sa: 09:30 – 18:00 Uhr",
+    "So: 09:30 – 15:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund – auch Monatskarten."
+  },
+  {
+   "art": "partner",
+   "name": "Dr. Eckert Lotto",
+   "adresse": "Breiter Weg 39 – 40",
+   "stadtteil": "Altstadt",
+   "haltestelle": "Opernhaus",
+   "oeffnungszeiten": [
+    "Mo – Sa: 06:00 – 18:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "MMKT Touristeninfo Willy-Brandt-Platz",
+   "adresse": "Willy-Brandt-Platz (Bahnhofsvorplatz)",
+   "stadtteil": "Altstadt",
+   "haltestelle": "Hauptbahnhof/Willy-Brandt-Platz",
+   "oeffnungszeiten": [
+    "Mo – Sa: 09:00 – 16:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund – auch Monatskarten."
+  },
+  {
+   "art": "partner",
+   "name": "Lottoannahmestelle Alter Markt",
+   "adresse": "Breiter Weg 23 – 26",
+   "stadtteil": "Altstadt",
+   "haltestelle": "Alter Markt",
+   "oeffnungszeiten": [
+    "Mo – Sa: 09:00 – 19:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Kiosk Blume",
+   "adresse": "Cracauer Straße 60",
+   "stadtteil": "Cracau",
+   "haltestelle": "Am Cracauer Tor",
+   "oeffnungszeiten": [
+    "Mo – Fr: 08:00 – 19:00 Uhr",
+    "Sa: 08:00 – 13:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": null,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Presse-Tabak-Lotto Kiosk",
+   "adresse": "Hopfenplatz 5",
+   "stadtteil": "Hopfengarten",
+   "haltestelle": "Hopfenbreite",
+   "oeffnungszeiten": [
+    "Mo – Sa: 07:30 – 13:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Nepumuk Reisen · Lotto Toto",
+   "adresse": "Hanns-Eisler-Platz 11",
+   "stadtteil": "Kannenstieg",
+   "haltestelle": "Hanns-Eisler-Platz",
+   "oeffnungszeiten": [
+    "Mo – Fr: 09:00 – 17:30 Uhr",
+    "Sa: 09:00 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": false,
+   "ecZahlung": null,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund – auch Monatskarten."
+  },
+  {
+   "art": "partner",
+   "name": "Presse-Sound und Soft",
+   "adresse": "Semmelweisstraße 13",
+   "stadtteil": "Leipziger Straße",
+   "haltestelle": "Raiffeisenstraße",
+   "oeffnungszeiten": [
+    "Mo – Fr: 07:30 – 18:00 Uhr",
+    "Sa: 07:30 – 14:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Lotto / Tabakwaren Willeikis",
+   "adresse": "Lübecker Straße 109",
+   "stadtteil": "Neue Neustadt",
+   "haltestelle": "Kastanienstraße",
+   "oeffnungszeiten": [
+    "Mo – Fr: 08:00 – 18:00 Uhr",
+    "Sa: 08:00 – 13:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "EDEKA Scharke",
+   "adresse": "Am Polderdeich 21",
+   "stadtteil": "Neue Neustadt",
+   "haltestelle": "Pettenkoferstraße",
+   "oeffnungszeiten": [
+    "Mo – Sa: 07:00 – 20:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund – auch Monatskarten."
+  },
+  {
+   "art": "partner",
+   "name": "Presse Sound und Soft (Florapark)",
+   "adresse": "Olvenstedter Graseweg 37",
+   "stadtteil": "Neustädter Feld",
+   "haltestelle": "Florapark",
+   "oeffnungszeiten": [
+    "Mo – Sa: 09:00 – 20:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund – auch Monatskarten."
+  },
+  {
+   "art": "partner",
+   "name": "Edeka Scharke Hermann-Bruse-Platz",
+   "adresse": "Hermann-Bruse-Platz",
+   "stadtteil": "Neustädter Feld",
+   "haltestelle": "Hermann-Bruse-Platz",
+   "oeffnungszeiten": [
+    "Mo – Sa: 07:00 – 20:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": false,
+   "ecZahlung": false,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund – auch Monatskarten."
+  },
+  {
+   "art": "partner",
+   "name": "Lotto Neustädter Platz",
+   "adresse": "Neustädter Platz 11",
+   "stadtteil": "Neustädter See",
+   "haltestelle": "Neustädter Platz",
+   "oeffnungszeiten": [
+    "Mo – Fr: 09:00 – 18:00 Uhr",
+    "Sa: 09:00 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": false,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Lotto Olvenstedter Scheid",
+   "adresse": "Olvenstedter Scheid 34",
+   "stadtteil": "Olvenstedt",
+   "haltestelle": "Brunnenstieg",
+   "oeffnungszeiten": [
+    "Mo – Fr: 09:00 – 17:00 Uhr",
+    "Sa: 09:00 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Büro- und Schreibservice",
+   "adresse": "Bruno-Taut-Ring 3c",
+   "stadtteil": "Olvenstedt",
+   "haltestelle": "Am Stern",
+   "oeffnungszeiten": [
+    "Mo, Mi, Fr: 09:00 – 15:00 Uhr",
+    "Di, Do: 12:00 – 18:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": null,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Tabakbörse",
+   "adresse": "Halberstädter Chaussee 51",
+   "stadtteil": "Ottersleben",
+   "haltestelle": "Adolf-Jentzen-Straße",
+   "oeffnungszeiten": [
+    "Mo – Fr: 08:00 – 18:00 Uhr",
+    "Sa: 08:00 – 13:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Lotto Pilz",
+   "adresse": "Kosmos-Promenade 6",
+   "stadtteil": "Reform",
+   "haltestelle": "Galileostraße",
+   "oeffnungszeiten": [
+    "Mo – Fr: 08:00 – 18:00 Uhr",
+    "Sa: 08:00 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": null,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Bördepark, Service Center im E-Center",
+   "adresse": "Salbker Chaussee 67",
+   "stadtteil": "Reform",
+   "haltestelle": "Bördepark Ost",
+   "oeffnungszeiten": [
+    "Mo – Fr: 08:00 – 21:00 Uhr",
+    "Sa: 08:00 – 20:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": null,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Getränke-Quelle",
+   "adresse": "Scheidebuschstraße 30",
+   "stadtteil": "Rothensee",
+   "haltestelle": "Hohenwarther Straße / Schule Rothensee",
+   "oeffnungszeiten": [
+    "Mo – Fr: 10:00 – 18:00 Uhr",
+    "Sa: 08:00 – 14:00 Uhr",
+    "So: 09:00 – 18:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Getränkeverkauf Lindner",
+   "adresse": "Alt Salbke 90 – 91",
+   "stadtteil": "Salbke",
+   "haltestelle": "Salbker Platz",
+   "oeffnungszeiten": [
+    "Mo – Sa: 09:00 – 18:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Tabakwaren Birkenhoff",
+   "adresse": "Große Diesdorfer Straße 184",
+   "stadtteil": "Stadtfeld",
+   "haltestelle": "Eisnerstraße",
+   "oeffnungszeiten": [
+    "Mo – Fr: 08:30 – 18:00 Uhr",
+    "Sa: 08:30 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Lotto Point Genrich",
+   "adresse": "Große Diesdorfer Straße 162",
+   "stadtteil": "Stadtfeld",
+   "haltestelle": "Westfriedhof",
+   "oeffnungszeiten": [
+    "Mo – Fr: 09:00 – 12:00 und 14:00 – 18:00 Uhr",
+    "Sa: 09:00 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Lotto Große Diesdorfer Straße",
+   "adresse": "Große Diesdorfer Straße 28",
+   "stadtteil": "Stadtfeld",
+   "haltestelle": "Arndtstraße",
+   "oeffnungszeiten": [
+    "Mo – Sa: 08:00 – 18:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Lotto Olvenstedter Platz",
+   "adresse": "Olvenstedter Platz 2",
+   "stadtteil": "Stadtfeld",
+   "haltestelle": "Olvenstedter Platz",
+   "oeffnungszeiten": [
+    "Mo: 08:00 – 14:00 Uhr",
+    "Di – Fr: 08:00 – 18:00 Uhr",
+    "Sa: 08:00 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Blumeninsel Gerber",
+   "adresse": "Olvenstedter Platz",
+   "stadtteil": "Stadtfeld",
+   "haltestelle": "Olvenstedter Platz",
+   "oeffnungszeiten": [
+    "Mo – Sa: 08:00 – 18:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Lotto Toto",
+   "adresse": "Olvenstedter Straße 65",
+   "stadtteil": "Stadtfeld",
+   "haltestelle": "Wilhelmstädter Platz",
+   "oeffnungszeiten": [
+    "Mo – Fr: 09:00 – 22:00 Uhr",
+    "Sa: 09:00 – 13:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": null,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Esso Tankstelle",
+   "adresse": "Westring 48",
+   "stadtteil": "Stadtfeld",
+   "haltestelle": "Liebknechtstraße",
+   "oeffnungszeiten": [
+    "Mo – So: rund um die Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": true,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  },
+  {
+   "art": "partner",
+   "name": "Genrich DHL Paketshop",
+   "adresse": "Maxim-Gorki-Straße 24a",
+   "stadtteil": "Stadtfeld",
+   "haltestelle": "Gerhart-Hauptmann-Straße",
+   "oeffnungszeiten": [
+    "Mo – Fr: 09:00 – 12:00 und 14:00 – 18:00 Uhr",
+    "Sa: 09:00 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": true,
+   "aboKarten": false,
+   "ecZahlung": null,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund – auch Monatskarten."
+  },
+  {
+   "art": "partner",
+   "name": "Tabakwaren Halberstädter Straße",
+   "adresse": "Halberstädter Straße 115",
+   "stadtteil": "Sudenburg",
+   "haltestelle": "Eiskellerplatz",
+   "oeffnungszeiten": [
+    "Mo – Fr: 09:00 – 18:00 Uhr",
+    "Sa: 09:00 – 12:00 Uhr"
+   ],
+   "fahrscheine": true,
+   "monatskarten": false,
+   "aboKarten": false,
+   "ecZahlung": null,
+   "barrierefrei": null,
+   "hinweis": "Fahrkarten für jede Tarifzone im marego-Verbund."
+  }
+ ]
+}

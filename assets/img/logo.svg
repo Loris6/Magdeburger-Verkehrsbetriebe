@@ -1,0 +1,7 @@
+<!-- Logo der MVB: grüne Sprechblase mit weißem „MVB“. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 59 54">
+	<!-- Die Sprechblase: Rechteck mit runden Ecken und kleiner Spitze unten. -->
+	<path d="M10 2h39a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H33l-3.5 7.5L26 44H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z" fill="#018E4A"/>
+	<!-- Schriftzug mittig (text-anchor="middle" = x ist die Mitte des Textes). -->
+	<text x="29.5" y="29" text-anchor="middle" font-family="Rubik, Arial, sans-serif" font-weight="900" font-size="15.5" fill="#FFFFFF">MVB</text>
+</svg>

@@ -1,66 +1,328 @@
-<!doctype html>
+<!DOCTYPE html>
+<!--
+	=====================================================================
+	index.html – STARTSEITE
+
+	SO IST EINE HTML-SEITE AUFGEBAUT
+	  <html>            die ganze Seite
+	    <head>          unsichtbare Angaben: Titel, Zeichensatz, CSS-Dateien
+	    <body>          alles, was man sieht
+	      <header>      Kopfbereich mit Logo und Menü
+	      <main>        der eigentliche Inhalt dieser Seite
+	      <footer>      Fußbereich mit Links
+	      <script>      JavaScript-Dateien (ganz am Ende, damit die Seite zuerst erscheint)
+
+	Ein Element besteht aus Start-Tag, Inhalt und End-Tag:
+	  <p class="einleitung">Hallo</p>
+	  class="…" verbindet das Element mit einer Regel in style.css (.einleitung { … }).
+	  id="…" ist ein eindeutiger Name, über den JavaScript das Element findet.
+
+	LEGENDE DIESER SEITE
+	  1. Kopf (head)
+	  2. Kopfbereich (Logo, Menü, Knöpfe) – auf allen Seiten gleich
+	  3. Bühne (großes Bild mit grünem Kasten)
+	  4. Suchkasten (Start / Ziel)
+	  5. Schnellzugriff-Kacheln
+	  6. Störungen und Hinweise
+	  7. MVB-News
+	  8. Fußbereich – auf allen Seiten gleich
+	  9. Skripte
+	=====================================================================
+-->
+<!-- lang="de": Die Seite ist deutsch (wichtig für Vorlesefunktion und Silbentrennung). -->
 <html lang="de">
+
+<!-- ===================== 1. KOPF (head) ===================== -->
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>MVB – Magdeburger Verkehrsbetriebe</title>
-  <meta name="description" content="Verbindungen, Abfahrten in Echtzeit, interaktives Liniennetz, Störungsmeldungen, Tickets und Karriere bei den Magdeburger Verkehrsbetrieben.">
-  <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="manifest" href="manifest.webmanifest">
-  <script>
-    /* Hell/Dunkel vor dem ersten Zeichnen setzen (kein Aufblitzen) */
-    (function () { try { var p = JSON.parse(localStorage.getItem('mvb.theme')); var d = p ? p === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.dataset.theme = d ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; } })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
-  <!-- Alle Farben: assets/css/variables.css -->
-  <link rel="stylesheet" href="assets/css/variables.css">
-  <link rel="stylesheet" href="assets/css/style.css">
+	<!-- Zeichensatz UTF-8: damit ä, ö, ü und ß richtig erscheinen. -->
+	<meta charset="utf-8">
+	<!-- Auf dem Handy: Seite so breit wie der Bildschirm. Zoomen ist abgeschaltet (Wunsch: kein Hineinzoomen). -->
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<!-- Text im Browser-Tab und in Suchmaschinen. -->
+	<title>MVB – Magdeburger Verkehrsbetriebe</title>
+	<!-- Kurzbeschreibung für Suchmaschinen. -->
+	<meta name="description" content="Fahrplanauskunft, Abfahrten, Liniennetz, Störungen und Karriere bei den Magdeburger Verkehrsbetrieben.">
+	<!-- Farbe der Browserleiste auf dem Handy (MVB-Grün). -->
+	<meta name="theme-color" content="#018E4A">
+	<!-- Kleines Bild im Browser-Tab. -->
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<!-- Angaben für „Zum Startbildschirm hinzufügen“. -->
+	<link rel="manifest" href="manifest.webmanifest">
+	<!-- Aussehen der Karte (nur auf Seiten mit Karte nötig). -->
+	<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+	<!-- ZUERST die Farben (variables.css), DANN das Aussehen (style.css), weil style.css die Farben benutzt. -->
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
-  <a class="sr" href="#app">Zum Hauptinhalt springen</a>
-  <header class="hd" id="hd"></header>
-  <div class="hd-overlay"></div>
-  <div class="page page--home" id="page">
-    <main id="app" tabindex="-1"></main>
-    <footer class="ft g" id="ft"></footer>
-  </div>
-  <div id="help"></div>
-  <div id="modal"></div>
 
-  <!-- Seitenwechsel: Streifen fädeln ein → Thema → Streifen fädeln aus -->
-  <div class="loader is-splash" id="loader" aria-hidden="true">
-    <div class="loader__stripes"><i></i><i></i><i></i></div>
-    <div class="loader__screen">
-      <div class="loader__brand">
-        <svg class="loader__logo" viewBox="0 0 300 180" aria-hidden="true">
-          <path class="loader__tram" d="M30 40 Q30 20 52 20 L240 20 Q266 22 278 60 L288 110 Q290 124 276 124 L36 124 Q30 124 30 116 Z"/>
-          <rect class="loader__win" x="48" y="38" width="44" height="34" rx="5"/><rect class="loader__win" x="106" y="38" width="44" height="34" rx="5"/><rect class="loader__win" x="164" y="38" width="44" height="34" rx="5"/><path class="loader__win" d="M222 38 L250 38 Q262 42 268 72 L222 72 Z"/>
-          <path d="M140 20 L128 2 L172 2" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
-          <rect class="loader__rail" x="10" y="140" width="290" height="10" rx="5"/>
-        </svg>
-        <span class="loader__name" data-loader-name>MVB</span>
-      </div>
-      <div class="loader__bar"><span></span></div>
-      <p class="loader__text">Magdeburger Verkehrsbetriebe</p>
-    </div>
-  </div>
+<!-- data-bereich sagt seite.js, welcher Menüpunkt unterstrichen wird („start“ = Startseite). -->
+<body data-bereich="start">
 
-  <noscript><div class="wrap" style="padding:120px 0"><p>Bitte JavaScript aktivieren, um die Seite der MVB zu nutzen.</p></div></noscript>
+	<!-- Unsichtbarer Link für Tastatur-Nutzer: springt direkt zum Inhalt. -->
+	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
 
-  <script src="assets/js/nozoom.js"></script>
-  <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-  <script src="assets/js/core.js"></script>
-  <script src="assets/js/lines.js"></script>
-  <script src="assets/js/data.js"></script>
-  <script src="assets/js/transit.js"></script>
-  <script src="assets/js/maps.js"></script>
-  <script src="assets/js/components.js"></script>
-  <script src="assets/js/pages.js"></script>
-  <script src="assets/js/verbindungen.js"></script>
-  <script src="assets/js/karriere.js"></script>
-  <script src="assets/js/app.js"></script>
+	<!-- ===================== 2. KOPFBEREICH (auf allen Seiten gleich) ===================== -->
+	<!-- <header> = Kopfbereich. Klasse „kopfbereich“: bleibt oben stehen, blendet sich beim Herunterscrollen aus (style.css 4, seite.js 2). -->
+	<header class="kopfbereich" id="kopfbereich">
+		<!-- Die weiße, abgerundete Leiste. Sie „schwebt“ mit Abstand zum Rand (style.css 4). -->
+		<div class="kopfbereich-leiste">
+			<!-- Logo: das echte MVB-Logo, ein Link zur Startseite. Zwei Bilder: grün für den hellen, weiß für den dunklen Modus – CSS zeigt immer nur eines (Abschnitt 4). alt="MVB Startseite" wird vorgelesen. -->
+			<a class="logo" href="index.html"><img class="logo-zeichen logo-hell" src="assets/img/mvb-logo.png" alt="MVB Startseite"><img class="logo-zeichen logo-dunkel" src="assets/img/mvb-logo-weiss.png" alt=""></a>
+			<!-- Links in der Leiste (auf schmalen Bildschirmen ausgeblendet). data-bereich muss zum <body data-bereich="…"> der Zielseite passen – dann unterstreicht seite.js den Link. -->
+			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="index.html" data-bereich="start">Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets">Fahrpreise</a>
+				<a href="service.html" data-bereich="service">Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto">MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
+			</nav>
+			<!-- Drei Knöpfe rechts. aria-expanded="false" heißt: die zugehörige Karte ist zu (seite.js ändert das). -->
+			<div class="kopfbereich-knoepfe">
+				<button class="symbol-knopf" id="darstellung-knopf" type="button" aria-label="Barrierefreiheit und Darstellung" aria-expanded="false"><span data-symbol="barrierefreiheit"></span></button>
+				<button class="symbol-knopf" id="suche-knopf" type="button" aria-label="Suche"><span data-symbol="suche"></span></button>
+				<button class="symbol-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"><span data-symbol="menue"></span></button>
+			</div>
+			<!-- Menü-Karte: klappt unter dem Menü-Knopf auf. hidden = am Anfang unsichtbar. -->
+			<nav class="menue-karte" id="menue" aria-label="Alle Seiten" hidden>
+				<a href="index.html" data-bereich="start"><span data-symbol="haus"></span>Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen"><span data-symbol="karte"></span>Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Fahrpreise</a>
+				<a href="service.html" data-bereich="service"><span data-symbol="info"></span>Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto"><span data-symbol="person"></span>MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen"><span data-symbol="herz"></span>Unternehmen</a>
+				<a href="linien.html" data-bereich="linien"><span data-symbol="ebenen"></span>Netz &amp; Linien</a>
+				<a href="karriere.html" data-bereich="karriere"><span data-symbol="rakete"></span>Karriere</a>
+				<a href="neuigkeiten.html" data-bereich="neuigkeiten"><span data-symbol="zeitung"></span>Neuigkeiten</a>
+				<!-- <hr> = waagerechte Trennlinie. -->
+				<a href="zukunft.html" data-bereich="zukunft"><span data-symbol="stern"></span>Zukunftsprojekte</a>
+			</nav>
+			<!-- Darstellungs-Karte: klappt unter dem Barrierefreiheits-Knopf auf. Inhalt der Knöpfe setzt seite.js. -->
+			<div class="menue-karte" id="darstellung" hidden>
+				<button id="farbschema-knopf" type="button">Dunkler Modus</button>
+				<button id="bewegung-knopf" type="button">Bewegungen reduzieren</button>
+			</div>
+		</div>
+	</header>
+
+	<!-- <main> = Hauptinhalt. id="inhalt" ist das Ziel des „Zum Inhalt springen“-Links. -->
+	<main id="inhalt">
+
+		<!-- ===================== 3. BÜHNE ===================== -->
+		<!-- <section> = ein inhaltlicher Abschnitt. -->
+		<section class="buehne">
+			<!-- Das Bild setzt startseite.js (neueste MVB-Meldung). hidden = erst unsichtbar. -->
+			<img class="buehne-bild" id="buehne-bild" alt="" hidden>
+			<div class="seitenbreite">
+				<!-- Grüner Kasten mit Schlagzeile. -->
+				<div class="buehne-kasten">
+					<p class="buehne-dachzeile">Neu bei der MVB</p>
+					<!-- <h1> = wichtigste Überschrift der Seite (nur einmal pro Seite). -->
+					<h1 class="buehne-schlagzeile" id="buehne-schlagzeile">Gut unterwegs in Magdeburg</h1>
+					<!-- Den Link-Ziel setzt startseite.js auf die passende Meldung. -->
+					<a class="knopf" id="buehne-link" href="neuigkeiten.html">Mehr erfahren <span data-symbol="pfeil"></span></a>
+				</div>
+			</div>
+		</section>
+
+		<div class="seitenbreite">
+
+			<!-- ===================== 4. SUCHKASTEN ===================== -->
+			<!-- <form> = Formular. startseite.js fängt das Abschicken ab und öffnet verbindungen.html. -->
+			<form class="suchkasten" id="suchformular" autocomplete="off">
+				<!-- Erste Zeile: Start | Tauschen | Ziel | Suchen | Abfahrten -->
+				<div class="suchkasten-zeile">
+					<!-- <label> verbindet Beschriftung und Eingabe: Klick auf den Text setzt den Cursor ins Feld. -->
+					<label class="feld" id="start">
+						<span class="feld-beschriftung">Start</span>
+						<!-- type="text" = einfaches Textfeld. placeholder = grauer Beispieltext. -->
+						<input class="feld-eingabe" type="text" placeholder="Haltestelle oder Adresse">
+						<!-- Hier erscheinen die Vorschläge beim Tippen (bausteine.js). -->
+						<div class="vorschlaege" hidden></div>
+					</label>
+					<!-- aria-label: Bildschirmleser lesen „Start und Ziel tauschen“ vor, weil der Knopf nur ein Symbol hat. -->
+					<button class="tausch-knopf" id="tauschen" type="button" aria-label="Start und Ziel tauschen"><span data-symbol="tauschen"></span></button>
+					<label class="feld" id="ziel">
+						<span class="feld-beschriftung">Ziel</span>
+						<input class="feld-eingabe" type="text" placeholder="Haltestelle oder Adresse">
+						<div class="vorschlaege" hidden></div>
+					</label>
+					<!-- type="submit": schickt das Formular ab. -->
+					<button class="knopf knopf-gruen" type="submit"><span data-symbol="suche"></span>Verbindung finden</button>
+					<a class="knopf" href="abfahrten.html"><span data-symbol="uhr"></span>Abfahrten</a>
+				</div>
+				<!-- Zweite Zeile: Wann? -->
+				<div class="suchkasten-optionen">
+					<label class="feld">
+						<span class="feld-beschriftung">Wann</span>
+						<!-- <select> = Auswahlliste, <option> = ein Eintrag. value ist der Wert für JavaScript. -->
+						<select class="feld-eingabe" id="wann">
+							<option value="jetzt">Jetzt losfahren</option>
+							<option value="abfahrt">Abfahrt um …</option>
+							<option value="ankunft">Ankunft um …</option>
+						</select>
+					</label>
+					<!-- Datum und Uhrzeit – nur sichtbar bei „Abfahrt um / Ankunft um“. -->
+					<label class="feld" id="zeit-feld" hidden>
+						<span class="feld-beschriftung">Datum und Uhrzeit</span>
+						<!-- datetime-local = Feld mit Kalender und Uhrzeit. -->
+						<input class="feld-eingabe" type="datetime-local">
+					</label>
+				</div>
+			</form>
+
+			<!-- ===================== 5. SCHNELLZUGRIFF ===================== -->
+			<section class="abschnitt">
+				<!-- „kachel-raster“ legt die Kacheln automatisch in Spalten (style.css 10). -->
+				<div class="kachel-raster">
+					<!-- Eine Kachel ist ein großer Link mit Symbol, Titel, Text und Pfeil. -->
+					<a class="kachel" href="karte.html">
+						<span class="kachel-symbol"><span data-symbol="karte"></span></span>
+						<!-- <h3> = Überschrift dritter Ordnung. -->
+						<h3>Interaktive Karte</h3>
+						<span class="kachel-text">Ganzes Liniennetz, schnellster Weg mit Umstiegen.</span>
+						<!-- Die zweite Klasse kommt beim Einsetzen mit (siehe seite.js). -->
+						<span class="kachel-pfeil" data-symbol="pfeil"></span>
+					</a>
+					<a class="kachel" href="abfahrten.html">
+						<span class="kachel-symbol"><span data-symbol="echtzeit"></span></span>
+						<h3>Abfahrten live</h3>
+						<span class="kachel-text">Nächste Bahnen und Busse mit Verspätung.</span>
+						<span class="kachel-pfeil" data-symbol="pfeil"></span>
+					</a>
+					<a class="kachel" href="tickets.html">
+						<span class="kachel-symbol"><span data-symbol="fahrkarte"></span></span>
+						<h3>Tickets und Preise</h3>
+						<span class="kachel-text">Einzelfahrt, Tageskarte, Deutschlandticket.</span>
+						<span class="kachel-pfeil" data-symbol="pfeil"></span>
+					</a>
+					<!-- „kachel-gruen“: komplett grüne Kachel, hebt die Jobs hervor. -->
+					<a class="kachel kachel-gruen" href="karriere.html">
+						<span class="kachel-symbol"><span data-symbol="koffer"></span></span>
+						<h3>Jetzt bewerben</h3>
+						<span class="kachel-text">Fahrdienst, Technik, Ausbildung – direkt hier bewerben.</span>
+						<span class="kachel-pfeil" data-symbol="pfeil"></span>
+					</a>
+				</div>
+			</section>
+
+			<!-- ===================== 6. STÖRUNGEN UND HINWEISE ===================== -->
+			<!-- Zwei Spalten: links Störungen, rechts wichtige Hinweise. -->
+			<section class="abschnitt zwei-spalten">
+				<div class="stoerungs-kasten">
+					<div class="abschnitt-kopf">
+						<h2>Baumaßnahmen und Störungen</h2>
+						<a href="stoerungen.html">Alle anzeigen</a>
+					</div>
+					<!-- <ul> = Liste ohne Nummern. startseite.js füllt sie. Bis dahin dreht der Lade-Kreisel. -->
+					<ul class="stoerungs-liste" id="stoerungen">
+						<li class="lade-kreisel"></li>
+					</ul>
+				</div>
+				<!-- Rechte Spalte: zwei Kästen untereinander. -->
+				<div class="spalten-stapel">
+					<!-- <aside> = Nebeninhalt. -->
+					<aside class="hinweis-kasten">
+						<h2><span data-symbol="info"></span> Wichtige Hinweise</h2>
+						<ul id="hinweise">
+							<li class="lade-kreisel"></li>
+						</ul>
+					</aside>
+					<!-- Pünktlichkeit im ganzen Netz in Prozent. bausteine.js (Abschnitt 5) füllt den Kasten. -->
+					<section class="puenktlichkeit-kasten">
+						<h2>Pünktlichkeit jetzt</h2>
+						<div id="puenktlichkeit"></div>
+					</section>
+				</div>
+			</section>
+
+			<!-- ===================== 7. MVB-NEWS ===================== -->
+			<section class="abschnitt">
+				<div class="abschnitt-kopf">
+					<h2>MVB-News</h2>
+					<a href="neuigkeiten.html">Alle Neuigkeiten</a>
+				</div>
+				<!-- startseite.js setzt hier die drei neuesten Meldungen ein. -->
+				<div class="neuigkeiten-raster" id="neuigkeiten">
+					<div class="lade-kreisel"></div>
+				</div>
+			</section>
+
+		</div>
+	</main>
+
+	<!-- ===================== 8. FUSSBEREICH ===================== -->
+	<!-- <footer> = Fußbereich, dunkel (style.css 20). -->
+	<footer class="fussbereich">
+		<div class="seitenbreite">
+			<!-- Vier Spalten mit Links. -->
+			<div class="fussbereich-spalten">
+				<div>
+					<h3>Unterwegs</h3>
+					<ul>
+						<li><a href="verbindungen.html">Verbindungen</a></li>
+						<li><a href="abfahrten.html">Abfahrten</a></li>
+						<li><a href="karte.html">Interaktive Karte</a></li>
+						<li><a href="linien.html">Alle Linien</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Aktuell</h3>
+					<ul>
+						<li><a href="stoerungen.html">Störungen</a></li>
+						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
+						<li><a href="tickets.html">Fahrpreise</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>MVB</h3>
+					<ul>
+						<li><a href="unternehmen.html">Unternehmen</a></li>
+						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="zukunft.html">Zukunftsprojekte</a></li>
+						<li><a href="service.html">Service und Kontakt</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Kontakt</h3>
+					<ul>
+						<!-- tel: öffnet auf dem Handy die Telefon-App. -->
+						<li><a href="tel:+493915480">0391 548-0</a></li>
+						<li><a href="tel:+498005481245">Kundenservice 0800 548 1245</a></li>
+						<li><a href="mailto:info@mvbnet.de">info@mvbnet.de</a></li>
+					</ul>
+				</div>
+			</div>
+			<!-- Untere Zeile: Hinweis und rechtliche Links. -->
+			<div class="fussbereich-unten">
+				<!-- &copy; ist das ©-Zeichen. -->
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG</p>
+				<nav aria-label="Rechtliches">
+					<a href="seite.html?id=impressum">Impressum</a>
+					<a href="seite.html?id=datenschutzbestimmungen">Datenschutz</a>
+					<a href="seite.html?id=barrierefreiheitserklaerung">Barrierefreiheit</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<!-- Runder Hilfe-Knopf unten rechts (Symbol setzt seite.js). -->
+	<button class="hilfe-knopf" id="hilfe-knopf" type="button" aria-label="Hilfe"></button>
+
+	<!-- ===================== 9. SKRIPTE =====================
+		Reihenfolge ist wichtig: Jede Datei darf nur benutzen, was VOR ihr geladen wurde.
+		grundlagen → seite → linien → liniennetz → fahrplan → meldungen → karten → bausteine → Seiten-Skript -->
+	<!-- Kartenbibliothek MapLibre (nur auf Seiten mit Karte). -->
+	<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+	<script src="assets/js/grundlagen.js"></script>
+	<script src="assets/js/seite.js"></script>
+	<script src="assets/js/linien.js"></script>
+	<script src="assets/js/liniennetz.js"></script>
+	<script src="assets/js/fahrplan.js"></script>
+	<script src="assets/js/meldungen.js"></script>
+	<script src="assets/js/karten.js"></script>
+	<script src="assets/js/bausteine.js"></script>
+	<!-- Nur für diese Seite. -->
+	<script src="assets/js/seiten/startseite.js"></script>
 </body>
 </html>

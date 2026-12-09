@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!--
+	=====================================================================
+	abfahrten.html – ABFAHRTEN AN EINER HALTESTELLE
+	Aufbau wie index.html (dort ist jede Zeile von Kopf und Fuß erklärt).
+	Erklärt wird hier vor allem, was NUR auf dieser Seite vorkommt.
+	=====================================================================
+-->
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Abfahrten – MVB</title>
+	<meta name="description" content="Live-Abfahrten an allen Haltestellen der MVB mit Verspätungen.">
+	<meta name="theme-color" content="#018E4A">
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<!-- data-bereich="verbindungen" → seite.js markiert diesen Menüpunkt. -->
+<body data-bereich="verbindungen">
+
+	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
+
+	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
+	<header class="kopfbereich" id="kopfbereich">
+		<div class="kopfbereich-leiste">
+			<a class="logo" href="index.html"><img class="logo-zeichen logo-hell" src="assets/img/mvb-logo.png" alt="MVB Startseite"><img class="logo-zeichen logo-dunkel" src="assets/img/mvb-logo-weiss.png" alt=""></a>
+			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="index.html" data-bereich="start">Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets">Fahrpreise</a>
+				<a href="service.html" data-bereich="service">Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto">MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
+			</nav>
+			<div class="kopfbereich-knoepfe">
+				<button class="symbol-knopf" id="darstellung-knopf" type="button" aria-label="Barrierefreiheit und Darstellung" aria-expanded="false"><span data-symbol="barrierefreiheit"></span></button>
+				<button class="symbol-knopf" id="suche-knopf" type="button" aria-label="Suche"><span data-symbol="suche"></span></button>
+				<button class="symbol-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"><span data-symbol="menue"></span></button>
+			</div>
+			<nav class="menue-karte" id="menue" aria-label="Alle Seiten" hidden>
+				<a href="index.html" data-bereich="start"><span data-symbol="haus"></span>Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen"><span data-symbol="karte"></span>Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Fahrpreise</a>
+				<a href="service.html" data-bereich="service"><span data-symbol="info"></span>Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto"><span data-symbol="person"></span>MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen"><span data-symbol="herz"></span>Unternehmen</a>
+				<a href="linien.html" data-bereich="linien"><span data-symbol="ebenen"></span>Netz &amp; Linien</a>
+				<a href="karriere.html" data-bereich="karriere"><span data-symbol="rakete"></span>Karriere</a>
+				<a href="neuigkeiten.html" data-bereich="neuigkeiten"><span data-symbol="zeitung"></span>Neuigkeiten</a>
+				<a href="zukunft.html" data-bereich="zukunft"><span data-symbol="stern"></span>Zukunftsprojekte</a>
+			</nav>
+			<div class="menue-karte" id="darstellung" hidden>
+				<button id="farbschema-knopf" type="button">Dunkler Modus</button>
+				<button id="bewegung-knopf" type="button">Bewegungen reduzieren</button>
+			</div>
+		</div>
+	</header>
+
+	<main id="inhalt">
+
+		<!-- Seitenkopf: Brotkrumen (wo bin ich?), Überschrift, kurze Einleitung. -->
+		<div class="seitenbreite seitenkopf">
+			<!-- <nav> mit aria-label: Bildschirmleser sagen „Brotkrumen“. -->
+			<nav class="brotkrumen" aria-label="Brotkrumen">
+				<a href="index.html">Startseite</a>
+				<span>›</span>
+				<a href="verbindungen.html">Verbindungen</a>
+				<span>›</span>
+				<span>Abfahrten</span>
+			</nav>
+			<h1>Abfahrten</h1>
+			<p class="einleitung">Die nächsten Bahnen und Busse an deiner Haltestelle – alle 30 Sekunden aktualisiert.</p>
+		</div>
+		<div class="seitenbreite">
+			<!-- Reiter: drei Seiten, die zusammengehören. aria-current="page" markiert die aktuelle (grüner Strich). -->
+			<nav class="reiter" aria-label="Fahrinfo">
+				<a href="verbindungen.html"><span data-symbol="route"></span>Verbindung</a>
+				<a href="abfahrten.html" aria-current="page"><span data-symbol="uhr"></span>Abfahrt</a>
+				<a href="karte.html"><span data-symbol="karte"></span>Interaktive Karte</a>
+			</nav>
+
+			<div class="suchkasten suchkasten-flach">
+				<!-- Eine Zeile: Haltestelle | In der Nähe -->
+				<div class="suchkasten-optionen" style="margin-top:0">
+					<label class="feld" id="haltestelle" style="flex:1">
+						<span class="feld-beschriftung">Haltestelle</span>
+						<input class="feld-eingabe" type="text" placeholder="z. B. Alter Markt">
+						<div class="vorschlaege" hidden></div>
+					</label>
+					<button class="knopf" id="in-der-naehe" type="button"><span data-symbol="ort"></span>In der Nähe</button>
+				</div>
+				<!-- Filter: data-verkehrsmittel sagt abfahrten.js, was gezeigt werden soll ("" = alle). -->
+				<div class="auswahl-knoepfe" id="filter" style="margin:16px 0 0">
+					<button class="auswahl-knopf aktiv" type="button" data-verkehrsmittel="">Alle</button>
+					<button class="auswahl-knopf" type="button" data-verkehrsmittel="strassenbahn">Straßenbahn</button>
+					<button class="auswahl-knopf" type="button" data-verkehrsmittel="bus">Bus</button>
+				</div>
+			</div>
+
+
+			<!-- Die Abfahrtstafel (abfahrten.js füllt sie). aria-live: Bildschirmleser melden Änderungen. -->
+			<section id="abfahrtstafel" aria-live="polite">
+				<p class="leer-hinweis">Wähle eine Haltestelle, um die nächsten Abfahrten zu sehen.</p>
+			</section>
+		</div>
+
+	</main>
+
+	<!-- ===================== FUSSBEREICH (wie index.html) ===================== -->
+	<footer class="fussbereich">
+		<div class="seitenbreite">
+			<div class="fussbereich-spalten">
+				<div>
+					<h3>Unterwegs</h3>
+					<ul>
+						<li><a href="verbindungen.html">Verbindungen</a></li>
+						<li><a href="abfahrten.html">Abfahrten</a></li>
+						<li><a href="karte.html">Interaktive Karte</a></li>
+						<li><a href="linien.html">Alle Linien</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Aktuell</h3>
+					<ul>
+						<li><a href="stoerungen.html">Störungen</a></li>
+						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
+						<li><a href="tickets.html">Fahrpreise</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>MVB</h3>
+					<ul>
+						<li><a href="unternehmen.html">Unternehmen</a></li>
+						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="zukunft.html">Zukunftsprojekte</a></li>
+						<li><a href="service.html">Service und Kontakt</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Kontakt</h3>
+					<ul>
+						<li><a href="tel:+493915480">0391 548-0</a></li>
+						<li><a href="tel:+498005481245">Kundenservice 0800 548 1245</a></li>
+						<li><a href="mailto:info@mvbnet.de">info@mvbnet.de</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="fussbereich-unten">
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG</p>
+				<nav aria-label="Rechtliches">
+					<a href="seite.html?id=impressum">Impressum</a>
+					<a href="seite.html?id=datenschutzbestimmungen">Datenschutz</a>
+					<a href="seite.html?id=barrierefreiheitserklaerung">Barrierefreiheit</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<button class="hilfe-knopf" id="hilfe-knopf" type="button" aria-label="Hilfe"></button>
+
+	<!-- ===================== SKRIPTE (Reihenfolge wie index.html) ===================== -->
+	<script src="assets/js/grundlagen.js"></script>
+	<script src="assets/js/seite.js"></script>
+	<script src="assets/js/linien.js"></script>
+	<script src="assets/js/liniennetz.js"></script>
+	<script src="assets/js/fahrplan.js"></script>
+	<script src="assets/js/meldungen.js"></script>
+	<script src="assets/js/karten.js"></script>
+	<script src="assets/js/bausteine.js"></script>
+	<!-- Nur für diese Seite. -->
+	<script src="assets/js/seiten/abfahrten.js"></script>
+</body>
+</html>
