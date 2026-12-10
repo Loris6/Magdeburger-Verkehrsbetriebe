@@ -1073,6 +1073,11 @@ textarea.feld-eingabe {
 	background: var(--farbe-mvb-gruen-hell); /* hellgrün beim Überfahren */
 }
 
+.pfeil-liste a > span {
+	min-width: 0;                    /* darf schmaler werden als das längste Wort … */
+	overflow-wrap: anywhere;         /* … lange Wörter („Gebäudereiniger/Verkehrsmittelreiniger“) umbrechen */
+}
+
 .pfeil-liste .symbol {
 	margin-left: auto;               /* Pfeil ganz nach rechts. */
 	color: var(--farbe-mvb-gruen);   /* grün */
@@ -1473,6 +1478,26 @@ textarea.feld-eingabe {
 	background: var(--farbe-hintergrund-grau); /* grauer Tabellenkopf */
 	font-size: 14px;                 /* klein */
 	color: var(--farbe-text-grau);   /* grau */
+}
+
+/* Übernommene MVB-Tabellen (z. B. Kontakte) auf dem Handy: Zellen untereinander statt nebeneinander */
+@media (max-width: 640px) {
+	.uebernommener-text .tabelle,
+	.uebernommener-text .tabelle tbody,
+	.uebernommener-text .tabelle tr,
+	.uebernommener-text .tabelle th,
+	.uebernommener-text .tabelle td {
+		display: block;              /* jede Zelle eine eigene Zeile */
+		width: auto;                 /* volle Breite */
+	}
+
+	.uebernommener-text .tabelle td + td {
+		padding-top: 0;              /* zweite Zelle direkt unter der ersten */
+	}
+
+	.uebernommener-text .tabelle td:not(:last-child) {
+		border-bottom: 0;            /* Linie nur unter der letzten Zelle einer Zeile */
+	}
 }
 
 .uebernommener-text img {
@@ -4085,6 +4110,44 @@ button.kachel {
 	text-align: right;               /* Preise rechts */
 	font-weight: 700;                /* fett */
 	white-space: nowrap;             /* nicht umbrechen */
+}
+
+.otto-tabelle th small {
+	display: block;                  /* eigene Zeile unter dem Namen */
+	color: var(--farbe-text-grau);   /* grau */
+	font-size: 12.5px;               /* klein */
+	font-weight: 400;                /* normal */
+}
+
+/* Ticket-Berater: die günstigste Fahrkarte grün hinterlegt */
+.otto-tabelle .otto-beste th,
+.otto-tabelle .otto-beste td {
+	background: color-mix(in srgb, var(--farbe-mvb-gruen) 14%, transparent); /* zartes Grün */
+	color: var(--farbe-text);        /* normale Schrift */
+}
+
+/* Aufklappbare Liste (z. B. alle Haltestellen einer Linie) */
+.otto-aufklapp {
+	margin: 6px 0 10px;              /* Abstand */
+}
+
+.otto-aufklapp summary {
+	cursor: pointer;                 /* Hand beim Darüberfahren */
+	font-weight: 600;                /* halbfett */
+	font-size: 14.5px;               /* etwas kleiner */
+	padding: 6px 0;                  /* Klickfläche */
+	color: var(--farbe-mvb-gruen);   /* grün */
+}
+
+.otto-aufklapp .otto-liste {
+	max-height: 260px;               /* nicht zu lang … */
+	overflow-y: auto;                /* … sonst scrollen */
+}
+
+/* Stand eines Bauabschnitts in Ottos Liste */
+.otto-liste .bauabschnitt-stand {
+	position: static;                /* nicht über das Bild gelegt wie auf der Netzausbau-Seite */
+	flex-shrink: 0;                  /* nicht zusammendrücken */
 }
 
 /* Vorschläge über der Eingabe: eine Reihe, seitlich scrollbar */
