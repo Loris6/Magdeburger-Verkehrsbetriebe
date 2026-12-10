@@ -557,28 +557,17 @@ body[data-bereich="start"] main {
 	}
 }
 
-/* Sprachwahl in der Darstellungs-Karte: Deutsch | English nebeneinander */
-.sprach-wahl {
-	display: grid;                   /* zwei gleich breite Knöpfe */
-	grid-template-columns: 1fr 1fr;  /* (siehe oben) */
-	gap: 6px;                        /* Abstand */
-	margin-top: 6px;                 /* Abstand zu den Knöpfen darüber */
-	padding-top: 8px;                /* Abstand zur Trennlinie */
-	border-top: 1px solid var(--farbe-rahmen); /* Trennlinie */
-}
-
-.menue-karte .sprach-wahl button {
-	justify-content: center;         /* Text mittig */
-	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
-	border-radius: 10px;             /* abgerundet */
+/* Sprachknopf ganz unten im Menü (unter dem Trennstrich): Flagge + „English“ bzw. „Deutsch“ */
+.menue-karte .sprach-knopf {
 	font-weight: 600;                /* halbfett */
 }
 
-/* Gewählte Sprache: grün */
-.menue-karte .sprach-wahl button[aria-pressed="true"] {
-	border-color: var(--farbe-mvb-gruen); /* grüner Rahmen */
-	background: var(--farbe-mvb-gruen); /* grün */
-	color: #FFFFFF;                  /* weiß */
+.flagge {
+	width: 24px;                     /* klein wie ein Symbol */
+	height: 16px;                    /* Seitenverhältnis einer Flagge */
+	flex-shrink: 0;                  /* nie zusammendrücken */
+	border-radius: 3px;              /* leicht abgerundet */
+	box-shadow: 0 0 0 1px var(--farbe-rahmen); /* feiner Rand (wichtig für Weiß in der Flagge) */
 }
 
 /* „Einfache Sprache“ ist an: Knopf grün umrandet */
@@ -3938,7 +3927,8 @@ button.kachel {
 /* Nachricht des Kunden: rechts, in einer Box mit leichten Rundungen (4px) */
 .otto-nachricht.von-kunde {
 	display: flex;                   /* damit die Box nach rechts kann */
-	justify-content: flex-end;       /* rechts */
+	flex-direction: column;          /* Anhänge über dem Text */
+	align-items: flex-end;           /* rechts */
 }
 
 .otto-kunde-box {
@@ -4174,19 +4164,188 @@ button.kachel {
 }
 
 /* Eingabe unten */
+/* Eingabe: ein langes, abgerundetes Rechteck über die ganze Breite (10px Rand links und rechts).
+   Darin links die Büroklammer, in der Mitte der Text, rechts das Senden-Symbol. */
 .otto-eingabe {
-	display: flex;                   /* Feld und Knopf nebeneinander */
-	gap: 8px;                        /* Abstand */
-	padding: 10px 16px 16px;         /* Innenabstand */
+	padding: 10px 10px 12px;         /* 10px Abstand links und rechts */
 }
 
-.otto-eingabe .feld-eingabe {
-	flex: 1;                         /* Feld nimmt den Platz */
+.otto-eingabe-feld {
+	display: flex;                   /* Klammer, Text, Senden nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 2px;                        /* kleiner Abstand */
+	padding: 4px;                    /* Innenabstand rundherum */
+	border: 1.5px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 14px;             /* abgerundetes Rechteck */
+	background: var(--farbe-kachel); /* weiß (dunkel im dunklen Modus) */
+	transition: border-color 0.15s, box-shadow 0.15s; /* weicher Wechsel beim Antippen */
+}
+
+/* Beim Schreiben: grüner Rahmen mit zartem Schein */
+.otto-eingabe-feld:focus-within {
+	border-color: var(--farbe-mvb-gruen); /* grün */
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--farbe-mvb-gruen) 18%, transparent); /* Schein */
+}
+
+.otto-text-eingabe {
+	flex: 1;                         /* nimmt den ganzen Platz */
+	min-width: 0;                    /* darf schrumpfen */
+	height: 40px;                    /* bequeme Höhe */
+	padding: 0 6px;                  /* etwas Luft zum Text */
+	border: 0;                       /* kein eigener Rahmen (das Rechteck hat einen) */
+	outline: 0;                      /* kein Browser-Rahmen */
+	background: transparent;         /* durchsichtig */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	font: inherit;                   /* Schrift der Seite */
+	font-size: 15.5px;               /* gut lesbar */
+}
+
+.otto-text-eingabe::placeholder {
+	color: var(--farbe-text-grau);   /* grauer Platzhalter */
+}
+
+/* Die beiden runden Symbol-Knöpfe (Büroklammer links, Senden rechts) */
+.otto-symbol-knopf {
+	display: grid;                   /* Symbol mittig */
+	place-items: center;             /* (siehe oben) */
+	flex-shrink: 0;                  /* nie zusammendrücken */
+	width: 40px;                     /* quadratisch … */
+	height: 40px;                    /* … 40 × 40 px */
+	border: 0;                       /* kein Rahmen */
+	border-radius: 10px;             /* abgerundet */
+	background: transparent;         /* durchsichtig */
+	color: var(--farbe-text-grau);   /* grau */
+	cursor: pointer;                 /* Hand */
+	transition: background 0.15s, color 0.15s; /* weicher Wechsel */
+}
+
+.otto-symbol-knopf:hover {
+	background: var(--farbe-hintergrund-grau); /* grau beim Überfahren */
+	color: var(--farbe-text);        /* dunkler */
+}
+
+.otto-symbol-knopf .symbol {
+	width: 21px;                     /* Symbolgröße */
+	height: 21px;                    /* (siehe oben) */
+}
+
+/* Senden: grün gefüllt */
+.otto-senden {
+	background: var(--farbe-mvb-gruen); /* grün */
+	color: var(--farbe-schrift-auf-gruen); /* weiß */
+}
+
+.otto-senden:hover {
+	background: var(--farbe-mvb-gruen-dunkel); /* etwas dunkler */
+	color: var(--farbe-schrift-auf-gruen); /* weiß */
+}
+
+.otto-senden:disabled,
+.otto-anhang-knopf.gesperrt {
+	opacity: 0.4;                    /* blass, solange gesperrt */
+	cursor: not-allowed;             /* durchgestrichene Hand */
+}
+
+/* Tastatur: sichtbarer Rahmen an der Büroklammer */
+.otto-anhang-knopf:focus-within {
+	outline: 2px solid var(--farbe-mvb-gruen); /* grüner Rahmen */
+}
+
+/* Gewählte Anhänge über dem Eingabefeld */
+.otto-anhang-liste {
+	margin-bottom: 8px;              /* Abstand zum Eingabefeld */
+}
+
+.otto-anhang-liste[hidden] {
+	display: none;                   /* ganz weg, wenn nichts gewählt ist */
+}
+
+.otto-anhaenge {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* bei Bedarf umbrechen */
+	justify-content: flex-end;       /* rechts (wie die Kunden-Nachricht) */
+	gap: 6px;                        /* Abstand */
+	margin-bottom: 6px;              /* Abstand zur Text-Box */
+}
+
+.otto-anhang-liste .otto-anhaenge {
+	justify-content: flex-start;     /* über dem Eingabefeld: links */
+	margin: 0;                       /* kein Abstand */
+}
+
+.otto-anhang {
+	position: relative;              /* für den ×-Knopf */
+	display: inline-flex;            /* Symbol und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 8px;                        /* Abstand */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	overflow: hidden;                /* Bild bleibt in den Ecken */
+}
+
+.otto-anhang-bild img {
+	display: block;                  /* keine Lücke unter dem Bild */
+	width: 84px;                     /* Vorschau */
+	height: 84px;                    /* quadratisch */
+	object-fit: cover;               /* Bild füllt das Quadrat */
+}
+
+.otto-anhang-datei {
+	max-width: 220px;                /* nicht zu breit */
+	padding: 8px 12px 8px 10px;      /* Innenabstand */
+	font-size: 13px;                 /* klein */
+}
+
+.otto-anhang-datei > span {
+	display: grid;                   /* Name über Größe */
 	min-width: 0;                    /* darf schrumpfen */
 }
 
-.otto-eingabe .knopf {
-	padding: 0 14px;                 /* schmaler Knopf nur mit Symbol */
+.otto-anhang-datei strong {
+	overflow: hidden;                /* zu lange Namen … */
+	white-space: nowrap;             /* … in einer Zeile … */
+	text-overflow: ellipsis;         /* … mit „…“ abschneiden */
+}
+
+.otto-anhang-datei small {
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.otto-anhang-datei .symbol {
+	flex-shrink: 0;                  /* nicht zusammendrücken */
+	color: var(--farbe-mvb-gruen);   /* grün */
+}
+
+/* × zum Entfernen (oben rechts am Anhang) */
+.otto-anhang-weg {
+	position: absolute;              /* über dem Anhang */
+	top: 3px;                        /* oben … */
+	right: 3px;                      /* … rechts */
+	display: grid;                   /* Symbol mittig */
+	place-items: center;             /* (siehe oben) */
+	width: 22px;                     /* klein und rund */
+	height: 22px;                    /* (siehe oben) */
+	padding: 0;                      /* kein Innenabstand */
+	border: 0;                       /* kein Rahmen */
+	border-radius: 50%;              /* rund */
+	background: rgba(0, 0, 0, 0.6);  /* dunkel durchscheinend */
+	color: #FFFFFF;                  /* weiß */
+	cursor: pointer;                 /* Hand */
+}
+
+.otto-anhang .otto-anhang-weg .symbol {
+	width: 13px;                     /* kleines × */
+	height: 13px;                    /* (siehe oben) */
+	color: #FFFFFF;                  /* immer weiß (auch bei Dateien, deren Symbol sonst grün ist) */
+}
+
+.otto-anhang-datei {
+	padding-right: 32px;             /* Platz für das × */
+}
+
+.von-kunde .otto-anhang-datei {
+	padding-right: 12px;             /* im Verlauf gibt es kein × */
 }
 
 /* Handy: Otto über den ganzen Bildschirm, Sprechblasen-Knopf ausblenden. */

@@ -19,7 +19,7 @@
      4. Sprache und Gedächtnis (Deutsch / Englisch / Einfache Sprache, Rückfragen)
      5. Begrüßung und Einwilligung (Ja / Nein / Datenschutzerklärung)
      6. Verstehen: Was möchte die Person? (Deutsch und Englisch, Uhrzeiten)
-     7. Antworten mit echten Daten
+     7. Antworten mit echten Daten (7b: Anhänge über die Büroklammer)
      8. Klicks und Eingabe
    ===================================================================== */
 
@@ -102,10 +102,18 @@ function baueOttoFenster() {
 		'<div class="otto-verlauf" aria-live="polite"></div>' +
 		// Vorschläge (Knöpfe) über dem Eingabefeld
 		'<div class="otto-vorschlaege" data-nicht-uebersetzen></div>' +
-		// Eingabe
+		// Eingabe: ein langes Rechteck. Links die Büroklammer (Foto/Datei anhängen), in der Mitte
+		// der Text, rechts das Senden-Symbol. Darüber erscheinen die gewählten Anhänge.
 		'<form class="otto-eingabe" autocomplete="off">' +
-			'<input class="feld-eingabe" type="text" placeholder="Frag OTTO …" aria-label="Nachricht an OTTO" maxlength="300">' +
-			'<button class="knopf knopf-gruen" type="submit" aria-label="Senden">' + symbol("senden") + "</button>" +
+			'<div class="otto-anhang-liste" hidden></div>' +
+			'<div class="otto-eingabe-feld">' +
+				'<label class="otto-symbol-knopf otto-anhang-knopf" title="Foto oder Datei anhängen">' + symbol("klammer") +
+					'<span class="nur-fuer-bildschirmleser">Foto oder Datei anhängen</span>' +
+					'<input type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt,.odt" hidden>' +
+				"</label>" +
+				'<input class="otto-text-eingabe" type="text" placeholder="Frag OTTO …" aria-label="Nachricht an OTTO" maxlength="400" enterkeyhint="send">' +
+				'<button class="otto-symbol-knopf otto-senden" type="submit" aria-label="Senden">' + symbol("senden") + "</button>" +
+			"</div>" +
 		"</form>";
 	document.body.appendChild(fenster);
 	return fenster;
@@ -131,7 +139,7 @@ function oeffneOtto() {
 		sperreEingabe(ottoEinwilligung() === null);
 	}
 	setTimeout(function () {
-		const eingabe = fenster.querySelector(".otto-eingabe input");
+		const eingabe = fenster.querySelector(".otto-eingabe .otto-text-eingabe");
 		if (!eingabe.disabled) {
 			eingabe.focus();
 		}
@@ -192,7 +200,8 @@ function zeigeNachricht(nachricht, animiert) {
 
 	// Kunde: einfache Box.
 	if (nachricht.von === "kunde") {
-		zeile.innerHTML = '<div class="otto-kunde-box">' + sichererText(nachricht.text) + "</div>";
+		zeile.innerHTML = (nachricht.anhaenge && nachricht.anhaenge.length ? anhaengeHtml(nachricht.anhaenge, false) : "") +
+			(nachricht.text ? '<div class="otto-kunde-box">' + sichererText(nachricht.text) + "</div>" : "");
 		scrolleNachUnten();
 		return Promise.resolve();
 	}
@@ -245,8 +254,8 @@ async function ottoSagt(text, zusatz) {
 }
 
 // Die Person schreibt etwas.
-function kundeSagt(text) {
-	const nachricht = { von: "kunde", text: text };
+function kundeSagt(text, anhaenge) {
+	const nachricht = { von: "kunde", text: text, anhaenge: anhaenge || [] };
 	ottoGespraech.nachrichten.push(nachricht);
 	speichereOttoGespraech();
 	zeigeNachricht(nachricht, false);
@@ -281,9 +290,11 @@ function zeigeVorschlaege() {
 // Eingabefeld sperren, solange Otto auf Ja/Nein wartet.
 function sperreEingabe(gesperrt) {
 	const formular = ottoFenster().querySelector(".otto-eingabe");
-	formular.querySelector("input").disabled = gesperrt;
-	formular.querySelector("button").disabled = gesperrt;
-	formular.querySelector("input").placeholder = gesperrt
+	formular.querySelector(".otto-text-eingabe").disabled = gesperrt;
+	formular.querySelector(".otto-senden").disabled = gesperrt;
+	formular.querySelector(".otto-anhang-knopf input").disabled = gesperrt;
+	formular.querySelector(".otto-anhang-knopf").classList.toggle("gesperrt", gesperrt);
+	formular.querySelector(".otto-text-eingabe").placeholder = gesperrt
 		? ot("Bitte zuerst oben auswählen", "Please choose above first", "Bitte zuerst oben wählen")
 		: ot("Frag OTTO …", "Ask OTTO …", "Ihre Frage an OTTO …");
 }
@@ -451,7 +462,7 @@ async function beantworteEinwilligung(ja) {
 		? ot("Danke! Das hilft uns, OTTO besser zu machen. Was kann ich für dich tun?", "Thank you! That helps us improve OTTO. How can I help you?", "Danke! Was möchten Sie wissen?")
 		: ot("Alles klar, dieser Chat wird nicht ausgewertet. Was kann ich für dich tun?", "All right, this chat will not be analysed. How can I help you?", "In Ordnung. Wir lesen nichts. Was möchten Sie wissen?"));
 	setzeVorschlaege(ottoStandardVorschlaege());
-	ottoFenster().querySelector(".otto-eingabe input").focus();
+	ottoFenster().querySelector(".otto-eingabe .otto-text-eingabe").focus();
 }
 
 
@@ -478,7 +489,7 @@ const OTTO_ABSICHTEN = [
 	// Rückfragen zum Gespräch
 	["rueckweg", /^(und )?(zuruck|ruckfahrt|ruckweg|und wieder zuruck|back|and back|return trip|the way back)\b/],
 	["naehe", /\b(in meiner nahe|in der nahe|nachste haltestelle|nachstgelegene|wo ist die nachste|um mich herum|hier in der nahe|near me|nearby|nearest stop|closest stop|wo bin ich|mein standort|my location)\b/],
-	["ticketberater", /\b(welches? (ticket|fahrkarte)|lohnt|gunstigst\w*|billigst\w*|spar\w*|which ticket|best ticket|cheapest|\d+ ?(mal|x) (pro|die|in der|im|am|a|per)|(times|trips) (a|per) (week|month|day)|pendle\w*|commute)\b/],
+	["ticketberater", /\b(ticket berater|welches? (ticket|fahrkarte)|welche fahrkarte|was lohnt|lohnt|gunstigst\w*|billigst\w*|spar\w*|which ticket|best ticket|cheapest|\d+ ?(mal|x) (pro|die|in der|im|am|a|per)|(times|trips) (a|per) (week|month|day)|pendle\w*|commute)\b/],
 	// Navigation: „Zeig mir …“, „Wo finde ich …“ – greift nur, wenn eine Seite genannt wird (sonst die anderen Absichten).
 	["navigation", /^(wo finde ich|zeig( mir)?|offne|gehe? zu|bring mich zu|wo ist die seite|where (can|do) i find|show me|open|go to|take me to)\b/],
 	["linienAnHalt", /\b(welche (linien|bahnen|busse|strassenbahnen)|which (lines|trams|buses))\b|^(linien|lines) (an|am|ab|at)\b/],
@@ -490,7 +501,7 @@ const OTTO_ABSICHTEN = [
 	["abfahrt", /\b(abfahrt\w*|abfahrtszeit\w*|wann fahrt|wann kommt|nachste (bahn|bus|strassenbahn|tram)|fahrt .* ab\b|live|departure\w*|next (tram|bus)|when does|when is the next|leaves?)\b/],
 	["fund", /\b(verloren|fundsache\w*|fundburo|liegen ?gelassen|vergessen|lost|forgot|left (my|behind))\b/],
 	["verkauf", /\b(verkaufsstelle\w*|kundenzentrum|wo (kaufe|bekomme|gibt es)|automat\w*|hauschen|offnungszeit\w*|geoffnet|where (can|do) i buy|buy (a )?ticket|ticket office|sales point|ticket machine|opening hours)\b/],
-	["preis", /\b(preis\w*|kost\w*|ticket\w*|fahrkarte\w*|fahrschein\w*|tarif\w*|einzelfahrt|einzelkarte|tageskarte|24 ?stunden|monatskarte|abo\w*|kurzstrecke|sozialticket|schulerticket|deutschlandticket|d ticket|euro|price\w*|cost\w*|how much|fare\w*|day pass|monthly|single)\b/],
+	["preis", /\b(preis\w*|kost\w*|teuer\w*|bezahl\w*|zahlen|expensive|ticket\w*|fahrkarte\w*|fahrschein\w*|tarif\w*|einzelfahrt|einzelkarte|tageskarte|24 ?stunden|monatskarte|abo\w*|kurzstrecke|sozialticket|schulerticket|deutschlandticket|d ticket|euro|price\w*|cost\w*|how much|fare\w*|day pass|monthly|single)\b/],
 	["kontakt", /\b(kontakt\w*|telefon\w*|anrufen|hotline|e ?mail|mail|erreiche\w*|beschwerde\w*|kundenservice|service ?team|contact|phone|call|complain\w*|customer service)\b/],
 	["barrierefrei", /\b(barriere\w*|rollstuhl|rollator|kinderwagen|mobilitatshelfer|stufenlos|aufzug|wheelchair|accessib\w*|step free|pram|stroller|lift|elevator)\b/],
 	["karriere", /\b(job\w*|stellen\w*|bewerb\w*|ausbildung|karriere|arbeiten bei|praktikum|career\w*|apply|apprentice\w*|work for)\b/],
@@ -500,12 +511,340 @@ const OTTO_ABSICHTEN = [
 	["linie", /\b(linie|strassenbahn|tram|bus|nachtlinie|line) ?n?\d{1,3}\b/]
 ];
 
+/* ---------------------------------------------------------------------
+   6b. VERSTEHEN TROTZ TIPPFEHLERN, UMGANGSSPRACHE UND ZAHLWÖRTERN
+   Menschen schreiben, wie sie wollen: ohne Satzzeichen, klein, mit
+   Tippfehlern („abfarten hasselbachplaz“), mit „ae/oe/ue“ statt Umlauten,
+   Abkürzungen („hbf“, „uni“) oder Zahlen als Wort („zweimal die woche“).
+   Bevor Otto eine Frage versteht, wird sie hier aufgeräumt:
+     a) Abkürzungen und Umgangssprache → bekannte Wörter
+     b) Tippfehler → das ähnlichste bekannte Wort (Editierabstand)
+     c) Haltestellen auch mit Tippfehlern finden
+     d) Häufigkeiten („15mal pro woche“, „2 tage die woche“) ausrechnen
+   --------------------------------------------------------------------- */
+
+// a) Abkürzungen und Umgangssprache (in Suchform: klein, ohne Umlaute)
+const OTTO_ABKUERZUNGEN = {
+	hbf: "hauptbahnhof", hauptbhf: "hauptbahnhof", bhf: "bahnhof", uni: "universitat", unni: "universitat",
+	dticket: "deutschlandticket", "49euroticket": "deutschlandticket", "58euroticket": "deutschlandticket", "63euroticket": "deutschlandticket",
+	str: "str", strab: "strassenbahn", bahn: "bahn", tram: "tram", busse: "bus",
+	ne: "eine", nen: "einen", n: "ein", wg: "wegen", weil: "weil", pls: "bitte", plz: "bitte", bitti: "bitte",
+	u: "und", jz: "jetzt", grad: "gerade", gleich: "gleich", heut: "heute", morgn: "morgen",
+	tix: "ticket", tickt: "ticket", fahrschein: "fahrschein", fahrkate: "fahrkarte",
+	wieviel: "wie viel", wiviel: "wie viel", wiefiel: "wie viel", wieviele: "wie viele",
+	gehts: "geht es", gibts: "gibt es", isses: "ist es", kommste: "kommst du", fahrste: "fahrst du",
+	un: "und", nd: "und", wan: "wann", wen: "wenn", komt: "kommt", kommd: "kommt", komd: "kommt", fart: "fahrt", fahrd: "fahrt", gehd: "geht", wo: "wo",
+	nachste: "nachste", nachstes: "nachste", nexte: "nachste", naechste: "nachste", stoerung: "storung", stoerungen: "storungen",
+	thx: "danke", thanks: "thanks", danki: "danke", merci: "danke",
+	nxt: "next", u2: "und", wanna: "want to", gonna: "going to", whats: "what is", wheres: "where is", hows: "how is"
+};
+
+// Häufige Alltagswörter – die sind richtig geschrieben und werden nie „verbessert“.
+const OTTO_ALLTAGSWOERTER = new Set(("ich du er sie es wir ihr man mein meine meinen dein deine sein seine unser kann will muss soll darf " +
+	"habe hab hast hat bin bist ist sind war waren wird mit ohne fur auf aus bei nach von zum zur dem den der die das des " +
+	"ein eine einen einem und oder aber nicht kein keine noch auch schon mal hier dort da wie was wer wo wann warum " +
+	"gut gerne gern ja nein okay heute morgen gestern immer nie oft viel viele mehr weniger alle alles etwas nichts " +
+	"handy tasche jacke schirm regenschirm schlussel geldborse portemonnaie rucksack brille buch laptop " +
+	"richtig falsch genau bitte danke super toll schlecht schnell langsam gross klein neu alt alten alter " +
+	"the a an and or of in on at to for with from my your is are was be can do does did have has will would " +
+	"phone bag wallet keys umbrella jacket").split(" "));
+
+// b) Wörter, die Otto kennt (Suchform). Ein unbekanntes Wort mit Tippfehler wird zum ähnlichsten davon.
+const OTTO_WORTSCHATZ = ("abfahrt abfahrten abfahrtszeit abfahrtszeiten nachste nachsten naechste wann kommt fahrt fahrst fahren fahre " +
+	"verbindung verbindungen route weg komme kommen hinkommen zuruck ruckfahrt ruckweg " +
+	"storung storungen baustelle baustellen umleitung umleitungen sperrung gesperrt ersatzverkehr verspatung verspatungen ausfall ausfalle " +
+	"punktlich punktlichkeit linie linien linienverlauf verlauf haltestelle haltestellen strassenbahn strassenbahnen bus busse nachtlinie nachtlinien " +
+	"fahrkarte fahrkarten ticket tickets fahrschein preis preise kostet kosten teuer gunstig gunstigste billig billigste lohnt tarif " +
+	"einzelfahrt einzelkarte tageskarte monatskarte deutschlandticket abo kurzstrecke sozialticket schulerticket " +
+	"verkaufsstelle verkaufsstellen kundenzentrum automat automaten offnungszeiten " +
+	"kontakt telefon telefonnummer anrufen beschwerde kundenservice email " +
+	"barrierefrei barrierefreiheit rollstuhl rollator kinderwagen aufzug stufen " +
+	"verloren vergessen fundsache fundsachen fundburo " +
+	"bewerbung bewerben ausbildung karriere stellen praktikum " +
+	"fahrrad fahrrader hund hunde roller scooter netzausbau bautagebuch bauabschnitt zukunft projekte " +
+	"woche wochen monat monate jahr taglich jeden werktags wochenende mal fahrten tage " +
+	"morgen heute abend uhr minuten stunden jetzt gleich spater " +
+	"hallo danke bitte tschuss welche welcher welches wieviel warum woher wohin " +
+	"universitat hauptbahnhof bahnhof " +
+	"departure departures next when tram trams buses journey connection disruption disruptions delay delays diversion " +
+	"ticket price prices cost costs expensive cheap cheapest fare fares single monthly subscription " +
+	"accessible wheelchair contact phone complaint lost forgot bicycle dog night lines line stop stops station " +
+	"week month day daily times trips hello thanks please tomorrow today tonight").split(" ");
+
+// Editierabstand (wie viele Buchstaben muss man ändern, einfügen, löschen oder tauschen?)
+function editierabstand(erstes, zweites, grenze) {
+	if (Math.abs(erstes.length - zweites.length) > grenze) {
+		return grenze + 1;
+	}
+	const zeilen = [];
+	for (let i = 0; i <= erstes.length; i++) {
+		zeilen[i] = [i];
+	}
+	for (let j = 0; j <= zweites.length; j++) {
+		zeilen[0][j] = j;
+	}
+	for (let i = 1; i <= erstes.length; i++) {
+		let kleinsterInZeile = Infinity;
+		for (let j = 1; j <= zweites.length; j++) {
+			const kosten = erstes[i - 1] === zweites[j - 1] ? 0 : 1;
+			zeilen[i][j] = Math.min(zeilen[i - 1][j] + 1, zeilen[i][j - 1] + 1, zeilen[i - 1][j - 1] + kosten);
+			// Zwei Buchstaben vertauscht („abfhart“) zählt nur als 1 Fehler.
+			if (i > 1 && j > 1 && erstes[i - 1] === zweites[j - 2] && erstes[i - 2] === zweites[j - 1]) {
+				zeilen[i][j] = Math.min(zeilen[i][j], zeilen[i - 2][j - 2] + 1);
+			}
+			kleinsterInZeile = Math.min(kleinsterInZeile, zeilen[i][j]);
+		}
+		if (kleinsterInZeile > grenze) {
+			return grenze + 1;   // wird nicht mehr besser – abbrechen
+		}
+	}
+	return zeilen[erstes.length][zweites.length];
+}
+
+// Wie viele Fehler sind bei dieser Wortlänge erlaubt?
+function erlaubteFehler(laenge) {
+	return laenge <= 4 ? 0 : laenge <= 7 ? 1 : laenge <= 11 ? 2 : 3;
+}
+
+// Alle Wörter aus Haltestellennamen (die sollen nicht „verbessert“ werden).
+let ottoHaltestellenWoerter = null;
+function haltestellenWoerter() {
+	if (!ottoHaltestellenWoerter && liniennetz) {
+		ottoHaltestellenWoerter = new Set();
+		Object.values(liniennetz.haltestellen).forEach(function (daten) {
+			suchform(daten.name).split(" ").forEach(function (wort) { ottoHaltestellenWoerter.add(wort); });
+		});
+	}
+	return ottoHaltestellenWoerter || new Set();
+}
+
+// Ein Wort verbessern: Umlaute als ae/oe/ue, Abkürzung, Tippfehler.
+function verbessertesWort(wort) {
+	if (!wort || /\d/.test(wort) || wort.length < 2) {
+		return wort;
+	}
+	if (OTTO_ABKUERZUNGEN[wort]) {
+		return OTTO_ABKUERZUNGEN[wort];
+	}
+	const bekannt = new Set(OTTO_WORTSCHATZ);
+	if (bekannt.has(wort) || haltestellenWoerter().has(wort) || OTTO_ALLTAGSWOERTER.has(wort) || OTTO_FUELLWOERTER.includes(wort)) {
+		return wort;
+	}
+	// „naechste“, „stoerung“, „puenktlich“ → „nachste“, „storung“, „punktlich“
+	const ohneUmlautSchreibung = wort.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u");
+	if (bekannt.has(ohneUmlautSchreibung)) {
+		return ohneUmlautSchreibung;
+	}
+	const grenze = erlaubteFehler(wort.length);
+	if (!grenze) {
+		return wort;
+	}
+	let bestes = null;
+	let besterAbstand = grenze + 1;
+	OTTO_WORTSCHATZ.forEach(function (kandidat) {
+		// Fehlergrenze gilt für BEIDE Wörter (sonst würde aus „hasselbachplaz“ ein kurzes Wort wie „weg“).
+		const kandidatGrenze = Math.min(grenze, erlaubteFehler(kandidat.length));
+		const abstand = editierabstand(wort, kandidat, kandidatGrenze);
+		if (abstand <= kandidatGrenze && abstand < besterAbstand) {
+			besterAbstand = abstand;
+			bestes = kandidat;
+		}
+	});
+	return bestes || wort;
+}
+
+// Ganzen Text verbessern. Zahlen, Uhrzeiten („18:30“) und Satzzeichen bleiben, wie sie sind.
+function korrigiereText(text) {
+	return String(text || "")
+		.replace(/(\d)([a-zA-ZäöüÄÖÜ])/g, "$1 $2")          // „15mal“ → „15 mal“
+		.replace(/\s+/g, " ")
+		.trim()
+		.split(" ")
+		.map(function (stueck) {
+			// Wort ohne Satzzeichen am Rand („wann?“ → „wann“)
+			const teile = stueck.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}'’-]*)([^\p{L}\p{N}]*)$/u);
+			if (!teile || !teile[2] || /\d/.test(teile[2])) {
+				return stueck;
+			}
+			const einfach = suchform(teile[2]).replace(/\s+/g, "");
+			const besser = verbessertesWort(einfach);
+			// Nichts zu verbessern → Original behalten (mit Groß-/Kleinschreibung).
+			return besser === einfach ? stueck : teile[1] + besser + teile[3];
+		})
+		.join(" ");
+}
+
+// c) Haltestelle trotz Tippfehler finden („hasselbachplaz“, „alte markt“, „universtät“).
+//    Vergleicht 1 bis 4 aufeinanderfolgende Wörter mit allen Haltestellennamen.
+function haltestelleUngefaehr(text) {
+	if (!liniennetz) {
+		return null;
+	}
+	const woerter = suchform(text).split(" ").filter(Boolean);
+	const namen = {};
+	Object.entries(liniennetz.haltestellen).forEach(function ([id, daten]) {
+		const ganz = grundname(daten.name);
+		[ganz].concat(ganz.split(/[\/,]/).map(function (teil) { return teil.trim(); }).filter(function (teil) { return teil.length >= 6; }))
+			.forEach(function (teil) {
+				const name = suchform(teil);
+				if (name.length >= 4 && !namen[name]) {
+					namen[name] = id;
+				}
+			});
+	});
+	let beste = null;
+	for (let anzahlWoerter = 4; anzahlWoerter >= 1; anzahlWoerter--) {
+		for (let start = 0; start + anzahlWoerter <= woerter.length; start++) {
+			const stueck = woerter.slice(start, start + anzahlWoerter).join(" ");
+			// Füllwörter allein sind nie eine Haltestelle.
+			if (stueck.length < 5 || OTTO_WORTSCHATZ.includes(stueck) || OTTO_FUELLWOERTER.includes(stueck)) {
+				continue;
+			}
+			const grenze = erlaubteFehler(stueck.length);
+			Object.keys(namen).forEach(function (name) {
+				const abstand = editierabstand(stueck, name, grenze);
+				// Je weniger Fehler im Verhältnis zur Länge, desto besser.
+				const guete = abstand / name.length;
+				if (abstand <= grenze && (!beste || guete < beste.guete || (guete === beste.guete && name.length > beste.laenge))) {
+					beste = { guete: guete, laenge: name.length, id: namen[name] };
+				}
+			});
+		}
+	}
+	return beste ? haltestellenOrt(beste.id) : null;
+}
+
+// d) Zahlwörter → Ziffern („zweimal“ → „2 mal“, „fünfzehn“ → „15“, „twice“ → „2 times“)
+const OTTO_ZAHLWOERTER = {
+	ein: 1, eine: 1, einen: 1, eins: 1, einmal: "1 mal", zwei: 2, zweimal: "2 mal", drei: 3, dreimal: "3 mal", vier: 4, viermal: "4 mal",
+	funf: 5, funfmal: "5 mal", sechs: 6, sechsmal: "6 mal", sieben: 7, siebenmal: "7 mal", acht: 8, achtmal: "8 mal", neun: 9, zehn: 10, zehnmal: "10 mal",
+	elf: 11, zwolf: 12, dreizehn: 13, vierzehn: 14, funfzehn: 15, sechzehn: 16, siebzehn: 17, achtzehn: 18, neunzehn: 19, zwanzig: 20,
+	dreissig: 30, vierzig: 40, funfzig: 50, paar: 3, one: 1, once: "1 times", two: 2, twice: "2 times", three: 3, four: 4, five: 5, six: 6,
+	seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, thirty: 30
+};
+
+// Wie viele Fahrten im Monat? Versteht z. B.:
+// „10 mal pro woche“, „15mal die woche“, „2 tage pro woche“, „zweimal täglich“, „jeden tag zur arbeit“,
+// „werktags hin und zurück“, „nur am wochenende“, „3-5 mal die woche“, „40 fahrten im monat“, „ist immer unterschiedlich“.
+// Ergebnis: { fahrten, erklaerung } – oder { unsicher: true } – oder null (keine Häufigkeit im Text).
+function fahrtenProMonat(text) {
+	let einfach = " " + suchform(String(text).replace(/(\d)([a-zA-Z])/g, "$1 $2")) + " ";
+	Object.keys(OTTO_ZAHLWOERTER).forEach(function (wort) {
+		einfach = einfach.replace(new RegExp(" " + wort + " ", "g"), " " + OTTO_ZAHLWOERTER[wort] + " ");
+	});
+	einfach = einfach.replace(/\b(\d+) ?x\b/g, "$1 mal").replace(/\s+/g, " ");
+	const unsicher = /unterschiedlich|unregelmassig|verschieden|mal mehr mal weniger|kommt drauf an|keine ahnung|weiss nicht|weiss ich nicht|varies|different|irregular|depends|not sure|dont know/.test(einfach);
+	// Zeitraum: „pro/die/im/am/jeden … Woche/Monat/Jahr/Tag“ oder „wöchentlich/täglich …“.
+	// (Das Wort „Tage“ in „2 Tage“ ist die Einheit, nicht der Zeitraum.)
+	const zeitraumWort = einfach.match(/\b(?:pro|die|im|in der|am|a|an|per|jede[nrs]?|every|each|the|in|einer|einem)\s+(woche|monat|jahr|tag|week|month|year|day)\b/);
+	const zeitraumNamen = { woche: "woche", week: "woche", monat: "monat", month: "monat", jahr: "jahr", year: "jahr", tag: "tag", day: "tag" };
+	let zeitraum = zeitraumWort ? zeitraumNamen[zeitraumWort[1]] : null;
+	if (!zeitraum) {
+		if (/\b(wochentlich|weekly|woche|week)\b/.test(einfach)) {
+			zeitraum = "woche";
+		} else if (/\b(monatlich|monthly|monat|month)\b/.test(einfach)) {
+			zeitraum = "monat";
+		} else if (/\b(jahrlich|yearly|jahr|year)\b/.test(einfach)) {
+			zeitraum = "jahr";
+		} else if (/\b(taglich|daily)\b/.test(einfach)) {
+			zeitraum = "tag";
+		}
+	}
+	const nurHin = /\b(nur hin|nur eine richtung|one way|einfache fahrt)\b/.test(einfach);
+	// Zahl (oder Spanne „3 bis 5“) mit Einheit: Fahrten oder Tage
+	const spanne = einfach.match(/\b(\d+) ?(?:bis|-|oder|to|or) ?(\d+)\b/);
+	const mitEinheit = einfach.match(/\b(\d+) (mal|fahrten|fahrt|times|trips|rides|tage|tag|days|day|werktage)\b/);
+	let zahl = spanne ? (Number(spanne[1]) + Number(spanne[2])) / 2 : mitEinheit ? Number(mitEinheit[1]) : null;
+	let einheit = mitEinheit ? (/^(tage|tag|days|day|werktage)$/.test(mitEinheit[2]) ? "tage" : "fahrten") : null;
+	if (spanne && !einheit) {
+		const nachSpanne = einfach.slice(einfach.indexOf(spanne[0]) + spanne[0].length);
+		einheit = /^ ?(tage|tag|days|werktage)\b/.test(nachSpanne) ? "tage" : "fahrten";
+	}
+	// Ohne Zahl: typische Wörter
+	if (zahl === null) {
+		if (/\b(jeden tag|taglich|every day|daily)\b/.test(einfach)) {
+			zahl = 30; einheit = "tage"; zeitraum = "monat";
+		} else if (/\b(werktags|werktag|montag bis freitag|mo bis fr|unter der woche|weekdays|zur arbeit|zur schule|zur uni|pendle\w*|commute\w*)\b/.test(einfach)) {
+			zahl = 22; einheit = "tage"; zeitraum = "monat";
+		} else if (/\b(wochenende|weekend|weekends)\b/.test(einfach)) {
+			zahl = 8; einheit = "tage"; zeitraum = "monat";
+		} else if (/\b(selten|rarely|ab und zu|manchmal|sometimes|gelegentlich)\b/.test(einfach)) {
+			zahl = 4; einheit = "fahrten"; zeitraum = "monat";
+		} else if (/^ \d{1,2} $/.test(einfach)) {
+			// Nur eine Zahl als Antwort auf „Wie oft pro Woche?“
+			zahl = Number(einfach.trim()); einheit = "fahrten"; zeitraum = "woche";
+		}
+	}
+	if (zahl === null) {
+		return unsicher ? { unsicher: true } : null;
+	}
+	zeitraum = zeitraum || "woche";
+	// „2 mal am tag“: ohne Angabe der Tage → an ca. 22 Werktagen
+	const tageImMonat = /jeden tag|every day|taglich am wochenende/.test(einfach) ? 30 : 22;
+	const faktor = { woche: 4.3, monat: 1, jahr: 1 / 12, tag: tageImMonat }[zeitraum];
+	let fahrten;
+	let erklaerung;
+	if (einheit === "tage") {
+		// Tage pro Woche/Monat: an jedem Tag hin und zurück = 2 Fahrten.
+		// „2 Tage am Tag“ gibt es nicht – dann sind Tage pro Woche gemeint.
+		if (zeitraum === "tag") {
+			zeitraum = "woche";
+		}
+		const tage = zahl * { woche: 4.3, monat: 1, jahr: 1 / 12 }[zeitraum];
+		fahrten = Math.round(tage * (nurHin ? 1 : 2));
+		erklaerung = ot("Ich rechne mit " + formatZahl(zahl) + (zahl === 1 ? " Tag" : " Tagen") + " pro " + { woche: "Woche", monat: "Monat", jahr: "Jahr", tag: "Tag" }[zeitraum] + (nurHin ? " (nur eine Richtung)" : ", jeweils hin und zurück") + " – das sind etwa " + fahrten + " Fahrten im Monat.",
+			"I'm assuming " + formatZahl(zahl) + (zahl === 1 ? " day" : " days") + " per " + { woche: "week", monat: "month", jahr: "year", tag: "day" }[zeitraum] + (nurHin ? " (one way)" : ", there and back each time") + " – that's about " + fahrten + " trips a month.",
+			"Sie fahren an " + formatZahl(zahl) + " Tagen. Hin und zurück. Das sind etwa " + fahrten + " Fahrten im Monat.");
+	} else {
+		fahrten = Math.round(zahl * faktor);
+		erklaerung = ot("Ich rechne mit " + formatZahl(zahl) + " Fahrten pro " + { woche: "Woche", monat: "Monat", jahr: "Jahr", tag: "Tag (an ca. " + tageImMonat + " Tagen)" }[zeitraum] + " – das sind etwa " + fahrten + " Fahrten im Monat.",
+			"I'm assuming " + formatZahl(zahl) + " trips per " + { woche: "week", monat: "month", jahr: "year", tag: "day (on about " + tageImMonat + " days)" }[zeitraum] + " – that's about " + fahrten + " trips a month.",
+			"Sie fahren etwa " + fahrten + " mal im Monat.");
+	}
+	return { fahrten: Math.max(1, fahrten), erklaerung: erklaerung, unsicher: unsicher || !!spanne };
+}
+
+// 2.5 → „2,5“ (Deutsch) bzw. „2.5“ (Englisch)
+function formatZahl(zahl) {
+	const text = String(Math.round(zahl * 10) / 10);
+	return ottoAufEnglisch() ? text : text.replace(".", ",");
+}
+
+// Steht im Text eine Häufigkeit, die nach dem Ticket-Berater klingt?
+function istHaeufigkeitsFrage(text) {
+	const einfach = suchform(String(text).replace(/(\d)([a-zA-Z])/g, "$1 $2"));
+	const ticketWort = /\b(ticket\w*|fahrkarte\w*|lohnt|kost\w*|gunstig\w*|billig\w*|abo|fahre|pendle|cheap\w*|worth|travel|commute|ride|monatskarte|deutschlandticket)\b/.test(einfach);
+	const zahlWort = "(\\d+|ein|zwei|drei|vier|funf|sechs|sieben|acht|neun|zehn|elf|zwolf|funfzehn|zwanzig|paar|one|two|three|four|five|ten)";
+	const haeufigkeit = new RegExp("\\b" + zahlWort + " ?(mal|x|fahrten|tage?|werktage|times|trips|rides|days?)\\b.*\\b(woche|monat|tag|jahr|week|month|day|year)\\b|\\b(zweimal|dreimal|viermal|funfmal|einmal|twice|once) (die|pro|in der|am|im|a|per|taglich|daily)\\b").test(einfach);
+	return haeufigkeit || (ticketWort && /\b(jeden tag|taglich|werktags|wochenende|every day|daily|weekdays|weekends|unterschiedlich|unregelmassig)\b/.test(einfach));
+}
+
+// Mehrere Fragen in einem Satz („abfahrten hasselbachplatz und was kostet ein ticket“) trennen.
+function teileFrage(frage) {
+	const teile = frage.split(/\s*(?:[?!;]+|\.\s+|\s(?:und|and|außerdem|ausserdem|also|plus)\s(?=(?:was|wie|wann|wo|welche|gibt|ist|kann|what|how|when|where|which|is|can|abfahrt|stor|preis)))\s*/i)
+		.map(function (teil) { return teil.trim(); })
+		.filter(function (teil) { return teil.split(" ").length >= 2; });
+	if (teile.length < 2) {
+		return [frage];
+	}
+	// Nur trennen, wenn jeder Teil für sich verstanden wird – und es verschiedene Themen sind.
+	const absichten = teile.map(function (teil) { return erkenneAbsicht(korrigiereText(teil)); });
+	if (absichten.includes("suche") || new Set(absichten).size < 2) {
+		return [frage];
+	}
+	return teile.slice(0, 3);
+}
+
 function erkenneAbsicht(text) {
 	const einfach = suchform(text);
 	// „Hallo Otto, wann fährt die 9?“ – den Gruß abschneiden und den Rest verstehen.
 	const ohneGruss = einfach.replace(/^(hallo|hi|hey|moin|servus|huhu|guten (tag|morgen|abend)|hello|good (morning|afternoon|evening))( otto)?\s+/, "");
 	if (ohneGruss !== einfach && ohneGruss.split(" ").length >= 2) {
 		return erkenneAbsicht(ohneGruss);
+	}
+	// Häufigkeit („15 mal pro woche“, „2 tage die woche“) → Ticket-Berater
+	if (istHaeufigkeitsFrage(text) && !/\b(von .+ nach|from .+ to)\b/.test(einfach)) {
+		return "ticketberater";
 	}
 	const treffer = OTTO_ABSICHTEN.find(function (absicht) { return absicht[1].test(einfach); });
 	return treffer ? treffer[0] : "suche";
@@ -545,7 +884,31 @@ function haltestelleImText(text) {
 			return haltestellenOrt(gefunden.id);
 		}
 	}
-	return null;
+	// Zuletzt: mit Tippfehlern suchen („hasselbachplaz“).
+	return haltestelleUngefaehr(text);
+}
+
+// Wurde ein Name genannt, den es als Haltestelle nicht gibt? („abfahrten am damaschkeplatz“)
+// Gibt den Namen zurück und eine Antwort mit ähnlichen Haltestellen – oder null.
+function unbekannteHaltestelle(frage, vorlage) {
+	const rest = String(frage).match(/\b(?:am|an der|an|ab|bei|haltestelle|at|from|stop)\s+([\p{L}][\p{L}\s.\/-]{3,40})[?.!]*$/iu);
+	if (!rest) {
+		return null;
+	}
+	const name = rest[1].trim();
+	// Ähnliche Haltestellen: gleicher Anfang (erste 4 Buchstaben).
+	const aehnlich = sucheHaltestellen(suchform(name).slice(0, 4), 3).map(function (eintrag) { return grundname(eintrag.name); })
+		.filter(function (eintrag, stelle, liste) { return liste.indexOf(eintrag) === stelle; });
+	if (vorlage) {
+		warteAufAntwort(vorlage);
+	}
+	return {
+		text: ot("Eine Haltestelle „" + name + "“ kenne ich leider nicht." + (aehnlich.length ? " Meintest du eine von diesen?" : " Schreib mir bitte den Namen einer MVB-Haltestelle."),
+			"I don't know a stop called \"" + name + "\"." + (aehnlich.length ? " Did you mean one of these?" : " Please type the name of an MVB stop."),
+			"Die Haltestelle „" + name + "“ kenne ich nicht." + (aehnlich.length ? " Meinen Sie diese?" : "")),
+		wartet: !!vorlage,
+		vorschlaege: aehnlich.length ? aehnlich : ["Hasselbachplatz", "Alter Markt", "Hauptbahnhof"]
+	};
 }
 
 // Haltestelle als „Ort“ (so, wie ihn die Verbindungssuche und die Abfahrten erwarten).
@@ -568,6 +931,11 @@ async function findeOrt(text) {
 	const haltestellen = sucheHaltestellen(sauber, 1);
 	if (haltestellen.length) {
 		return haltestellenOrt(haltestellen[0].id);
+	}
+	// Tippfehler im Haltestellennamen? („Univeristät“)
+	const ungefaehr = haltestelleUngefaehr(sauber);
+	if (ungefaehr) {
+		return ungefaehr;
 	}
 	const orte = await sucheOrte(sauber);
 	return orte[0] || null;
@@ -732,44 +1100,81 @@ function laengsteVariante(linie) {
    Jede Antwort-Funktion bekommt die Frage und gibt zurück:
    { text, zusatz (HTML), vorschlaege, kontext (was sich Otto merkt) }
    --------------------------------------------------------------------- */
-async function beantworte(frage) {
+async function beantworte(frage, anhaenge) {
 	ottoBeschaeftigt = true;
 	setzeVorschlaege([]);
 	const entferneSchreibt = zeigeSchreibt();
+	let absicht = "suche";
+	anhaenge = anhaenge || [];
+	// Nur Anhänge, kein Text: Otto antwortet nur auf die Anhänge.
+	if (!frage && anhaenge.length) {
+		await warte(350);
+		entferneSchreibt();
+		const nurAnhang = anhangAntwort("", anhaenge, "suche");
+		await ottoSagt(nurAnhang.text, nurAnhang.zusatz);
+		setzeVorschlaege(nurAnhang.vorschlaege || []);
+		ottoBeschaeftigt = false;
+		return;
+	}
+	await ladeLiniennetz().catch(function () { return null; });
+	// Mehrere Fragen in einer Nachricht? Dann nacheinander beantworten.
+	const teile = liniennetz ? teileFrage(frage) : [frage];
 	let antwort = null;
+	for (let stelle = 0; stelle < teile.length; stelle++) {
+		// Ab der zweiten Antwort wieder „OTTO schreibt …“ zeigen.
+		const schreibtWeg = stelle === 0 ? entferneSchreibt : zeigeSchreibt();
+		const ergebnis = await antwortAuf(teile[stelle]);
+		antwort = ergebnis.antwort;
+		absicht = ergebnis.absicht;
+		// Merken, worum es ging (für Rückfragen).
+		merkeKontext(Object.assign({ absicht: absicht }, antwort.kontext || {}));
+		if (!antwort.wartet) {
+			merkeKontext({ wartet: null });
+		}
+		// Kurz „schreiben“ lassen, damit es natürlich wirkt.
+		await warte(350);
+		schreibtWeg();
+		await ottoSagt(antwort.text, antwort.zusatz);
+	}
+	// Text UND Anhänge: zweite kurze Nachricht zu den Anhängen.
+	if (anhaenge.length) {
+		const zumAnhang = anhangAntwort(frage, anhaenge, absicht);
+		await ottoSagt(zumAnhang.text, zumAnhang.zusatz);
+	}
+	setzeVorschlaege(antwort.vorschlaege || ottoStandardVorschlaege().slice(0, 4));
+	ottoBeschaeftigt = false;
+}
+
+// Eine einzelne Frage beantworten → { antwort, absicht }
+async function antwortAuf(frage) {
 	let absicht = "suche";
 	try {
 		await ladeLiniennetz();
 		const vorbereitet = verstehe(frage);
 		absicht = vorbereitet.absicht;
 		merkeFuerAuswertung(frage, absicht);
-		antwort = await (OTTO_ANTWORTEN[absicht] || OTTO_ANTWORTEN.suche)(vorbereitet.frage);
+		const antwort = await (OTTO_ANTWORTEN[absicht] || OTTO_ANTWORTEN.suche)(vorbereitet.frage);
+		return { antwort: antwort, absicht: absicht };
 	} catch (fehler) {
 		console.warn("OTTO:", fehler);
-		antwort = {
-			text: ot("Da ist gerade etwas schiefgelaufen – die Daten sind im Moment nicht erreichbar. Versuch es bitte gleich noch einmal.",
-				"Something went wrong – the data can't be reached right now. Please try again in a moment.",
-				"Das hat leider nicht geklappt. Bitte versuchen Sie es gleich noch einmal."),
-			vorschlaege: ottoStandardVorschlaege()
+		return {
+			absicht: absicht,
+			antwort: {
+				text: ot("Da ist gerade etwas schiefgelaufen – die Daten sind im Moment nicht erreichbar. Versuch es bitte gleich noch einmal.",
+					"Something went wrong – the data can't be reached right now. Please try again in a moment.",
+					"Das hat leider nicht geklappt. Bitte versuchen Sie es gleich noch einmal."),
+				vorschlaege: ottoStandardVorschlaege()
+			}
 		};
 	}
-	// Merken, worum es ging (für Rückfragen).
-	merkeKontext(Object.assign({ absicht: absicht }, antwort.kontext || {}));
-	if (!antwort.wartet) {
-		merkeKontext({ wartet: null });
-	}
-	// Kurz „schreiben“ lassen, damit es natürlich wirkt.
-	await warte(350);
-	entferneSchreibt();
-	await ottoSagt(antwort.text, antwort.zusatz);
-	setzeVorschlaege(antwort.vorschlaege || ottoStandardVorschlaege().slice(0, 4));
-	ottoBeschaeftigt = false;
 }
 
 // Versteht die Frage im Zusammenhang des Gesprächs:
 // a) Otto hat eine Rückfrage gestellt („Von wo fährst du los?“) → Antwort einsetzen.
 // b) Kurze Anschlussfrage („und am Alter Markt?“, „und die 5?“) → gleiches Thema wie eben.
 function verstehe(frage) {
+	// Tippfehler, Abkürzungen und „ae/oe/ue“ vorher aufräumen (Abschnitt 6b).
+	frage = korrigiereText(frage);
 	const kontext = ottoKontext();
 	let absicht = erkenneAbsicht(frage);
 	const einfach = suchform(frage);
@@ -797,8 +1202,14 @@ function verstehe(frage) {
 			return { absicht: kontext.absicht, frage: frage };
 		}
 	}
+	// b2) Eben ging es um den Ticket-Berater und jetzt kommt eine Häufigkeit („nur am wochenende“, „zweimal täglich“, „ist unterschiedlich“).
+	if (["ticketberater", "preis"].includes(kontext.absicht) && absicht === "suche" && fahrtenProMonat(frage)) {
+		return { absicht: "ticketberater", frage: frage };
+	}
 	// c) Abfahrten / Barrierefreiheit / Linien ohne Haltestelle: die zuletzt genannte nehmen.
-	if (["abfahrt", "barrierefrei", "linienAnHalt"].includes(absicht) && !haltestelleImText(frage) && kontext.haltestelle && !/\b(allgemein|general)\b/.test(einfach)) {
+	// (Nicht, wenn ein anderer, unbekannter Name genannt wurde: „… am Damaschkeplatz“.)
+	if (["abfahrt", "barrierefrei", "linienAnHalt"].includes(absicht) && !haltestelleImText(frage) && kontext.haltestelle && !/\b(allgemein|general)\b/.test(einfach) &&
+		!/\b(am|an der|an|ab|bei|haltestelle|at|from)\s+\p{L}{4,}/iu.test(frage)) {
 		return { absicht: absicht, frage: frage + " " + grundname(kontext.haltestelle.name) };
 	}
 	// d) „Wo fährt sie lang?“ – Linie von eben.
@@ -992,6 +1403,10 @@ const OTTO_ANTWORTEN = {
 	// ---- Abfahrten ----
 	abfahrt: async function (frage) {
 		const ort = haltestelleImText(frage);
+		const unbekannt = !ort && unbekannteHaltestelle(frage, ot("Abfahrten an {}", "Departures at {}"));
+		if (unbekannt) {
+			return unbekannt;
+		}
 		if (!ort) {
 			warteAufAntwort(ot("Abfahrten an {}", "Departures at {}"));
 			return {
@@ -1210,6 +1625,10 @@ const OTTO_ANTWORTEN = {
 	// ---- Linien an einer Haltestelle ----
 	linienAnHalt: async function (frage) {
 		const ort = haltestelleImText(frage);
+		const unbekannt = !ort && unbekannteHaltestelle(frage, ot("Welche Linien fahren am {}", "Which lines stop at {}"));
+		if (unbekannt) {
+			return unbekannt;
+		}
 		if (!ort) {
 			warteAufAntwort(ot("Welche Linien fahren am {}", "Which lines stop at {}"));
 			return { text: ot("An welcher Haltestelle?", "At which stop?", "An welcher Haltestelle?"), wartet: true, vorschlaege: ["Hasselbachplatz", "Alter Markt", "Hauptbahnhof"] };
@@ -1376,25 +1795,38 @@ const OTTO_ANTWORTEN = {
 
 	// ---- Ticket-Berater: rechnet aus, welche Fahrkarte am günstigsten ist ----
 	ticketberater: async function (frage) {
-		const einfach = suchform(frage);
-		const zahl = einfach.match(/(\d+) ?(mal|x|fahrten|times|trips)?/);
-		if (!zahl) {
-			warteAufAntwort(ot("Ich fahre {} mal pro Woche", "I travel {} times a week"));
+		const ergebnis = fahrtenProMonat(frage);
+		const euro = function (betrag) { return ottoAufEnglisch() ? "€" + betrag.toFixed(2) : betrag.toFixed(2).replace(".", ",") + " €"; };
+		// Noch gar keine Angabe → nachfragen.
+		if (!ergebnis) {
+			warteAufAntwort("Ticket-Berater: {}");
 			return {
-				text: ot("Gern rechne ich das aus! Wie oft fährst du ungefähr pro Woche mit Bus oder Bahn? (Hin und zurück sind 2 Fahrten.)",
-					"Happy to work that out! Roughly how many trips do you make per week? (There and back counts as 2.)",
-					"Wie oft fahren Sie in einer Woche mit Bus oder Bahn? Hin und zurück sind 2 Fahrten."),
+				text: ot("Gern rechne ich das aus! Wie oft fährst du ungefähr mit Bus oder Bahn? Schreib es so, wie du willst – z. B. „10 mal pro Woche“, „2 Tage die Woche“, „jeden Tag zur Arbeit“ oder „ist immer unterschiedlich“.",
+					"Happy to work that out! How often do you travel by bus or tram? Write it however you like – e.g. \"10 times a week\", \"2 days a week\", \"every day to work\" or \"it varies\".",
+					"Wie oft fahren Sie mit Bus oder Bahn? Zum Beispiel: 2 Tage in der Woche."),
 				wartet: true,
-				vorschlaege: [ot("2 mal pro Woche", "2 times a week"), ot("6 mal pro Woche", "6 times a week"), ot("10 mal pro Woche", "10 times a week"), ot("20 mal pro Woche", "20 times a week")]
+				vorschlaege: [ot("2 Tage pro Woche", "2 days a week"), ot("10 mal pro Woche", "10 times a week"), ot("Jeden Tag zur Arbeit", "Every day to work"), ot("Ist immer unterschiedlich", "It varies")]
 			};
 		}
-		// Fahrten pro Monat ausrechnen (1 Monat ≈ 4,3 Wochen).
-		let fahrten = Number(zahl[1]);
-		if (/(pro|am|a|per|jeden) (tag|day)|taglich|daily/.test(einfach)) {
-			fahrten = fahrten * 22;   // an ca. 22 Werktagen
-		} else if (!/(pro|im|a|per|jeden) (monat|month)/.test(einfach)) {
-			fahrten = Math.round(fahrten * 4.3);
+		// Unterschiedlich und keine Zahl → Faustregel zeigen.
+		if (!ergebnis.fahrten) {
+			warteAufAntwort("Ticket-Berater: {}");
+			return {
+				text: ot("Kein Problem – dann hilft diese Faustregel (Einzelkarte in der App: 3,00 €). Schätz einfach grob, wie viele Fahrten es im Monat sind:",
+					"No problem – this rule of thumb helps (single ticket in the app: €3.00). Just roughly estimate your trips per month:",
+					"Kein Problem. So können Sie es sich merken:"),
+				zusatz: '<table class="otto-tabelle"><tbody>' +
+					"<tr><th>" + ot("bis 18 Fahrten im Monat", "up to 18 trips a month", "bis 18 Fahrten im Monat") + "<small>" + ot("Einzelkarten in der App", "single tickets in the app") + "</small></th><td>" + ot("je ", "each ") + euro(3) + "</td></tr>" +
+					"<tr><th>" + ot("2 oder mehr Fahrten an einem Tag", "2 or more trips in one day") + "<small>" + ot("24-Stunden-Karte in der App", "24-hour ticket in the app") + "</small></th><td>" + euro(5.9) + "</td></tr>" +
+					'<tr class="otto-beste"><th>' + ot("ab 19 Fahrten im Monat", "from 19 trips a month") + "<small>" + ot("Abo-Monatskarte (12 Monate)", "monthly subscription (12 months)") + "</small></th><td>" + euro(55) + "</td></tr>" +
+					"<tr><th>" + ot("ab 21 Fahrten im Monat", "from 21 trips a month") + "<small>" + ot("Deutschland-Ticket (monatlich kündbar)", "Deutschlandticket (cancel monthly)") + "</small></th><td>" + euro(63) + "</td></tr>" +
+					"</tbody></table>" +
+					'<p class="otto-klein">' + ot("Schreib mir eine grobe Spanne wie „3 bis 5 mal pro Woche“ – dann rechne ich genau.", "Give me a rough range like \"3 to 5 times a week\" – then I'll calculate exactly.", "Schreiben Sie zum Beispiel: 3 bis 5 mal pro Woche.") + "</p>",
+				wartet: true,
+				vorschlaege: [ot("3 bis 5 mal pro Woche", "3 to 5 times a week"), ot("Nur am Wochenende", "Only at weekends"), ot("Selten", "Rarely")]
+			};
 		}
+		const fahrten = ergebnis.fahrten;
 		const optionen = [
 			{ name: ot("Einzelkarten in der App", "Single tickets in the app", "Einzel-Fahrkarten"), preis: fahrten * 3.00, hinweis: ot(fahrten + " × 3,00 €", fahrten + " × €3.00") },
 			{ name: ot("Kurzstrecken (nur kurze Wege)", "Short-distance tickets (short trips only)", "Kurzstrecke"), preis: fahrten * 1.80, hinweis: ot("nur bis 3 Haltestellen", "max. 3 stops"), nurKurz: true },
@@ -1404,15 +1836,14 @@ const OTTO_ANTWORTEN = {
 		];
 		const sortiert = optionen.filter(function (option) { return !option.nurKurz; }).sort(function (erste, zweite) { return erste.preis - zweite.preis; });
 		const beste = sortiert[0];
-		const euro = function (betrag) { return ottoAufEnglisch() ? "€" + betrag.toFixed(2) : betrag.toFixed(2).replace(".", ",") + " €"; };
 		const zeilen = optionen.map(function (option) {
 			const istBeste = option === beste;
 			return "<tr" + (istBeste ? ' class="otto-beste"' : "") + "><th>" + sichererText(option.name) + "<small>" + sichererText(option.hinweis) + "</small></th><td>" + euro(option.preis) + (istBeste ? " ★" : "") + "</td></tr>";
 		}).join("");
 		return {
-			text: ot("Bei etwa " + fahrten + " Fahrten im Monat ist für dich am günstigsten: " + beste.name + " für " + euro(beste.preis) + " im Monat." + (beste.preis === 55 ? " Fährst du auch außerhalb von Magdeburg, lohnt sich für 8 € mehr das Deutschland-Ticket – es gilt in ganz Deutschland." : ""),
-				"With about " + fahrten + " trips a month, the cheapest option for you is: " + beste.name + " for " + euro(beste.preis) + " a month." + (beste.preis === 55 ? " If you also travel outside Magdeburg, the Deutschlandticket is worth the extra €8 – it's valid all over Germany." : ""),
-				"Sie fahren etwa " + fahrten + " mal im Monat. Am billigsten ist: " + beste.name + ". Das kostet " + euro(beste.preis) + " im Monat."),
+			text: ergebnis.erklaerung + " " + ot("Am günstigsten ist für dich: " + beste.name + " für " + euro(beste.preis) + " im Monat." + (beste.preis === 55 ? " Fährst du auch außerhalb von Magdeburg, lohnt sich für 8 € mehr das Deutschland-Ticket – es gilt in ganz Deutschland." : ""),
+				"The cheapest option for you is: " + beste.name + " for " + euro(beste.preis) + " a month." + (beste.preis === 55 ? " If you also travel outside Magdeburg, the Deutschlandticket is worth the extra €8 – it's valid all over Germany." : ""),
+				"Am billigsten ist: " + beste.name + ". Das kostet " + euro(beste.preis) + " im Monat."),
 			zusatz: '<table class="otto-tabelle"><tbody>' + zeilen + "</tbody></table>" +
 				'<p class="otto-klein">' + ot("Preise pro Monat, gerundet. Ermäßigungen (Sozialticket 19 €, Schülerticket) siehst du unter Fahrpreise.", "Prices per month, rounded. Reductions (social ticket €19, school ticket) are listed under fares.", "Preise für 1 Monat. Es gibt auch billigere Fahrkarten, zum Beispiel für Schüler.") + "</p>" +
 				ottoKnoepfe([{ text: ot("Alle Fahrpreise", "All fares", "Alle Preise"), adresse: "tickets.html", art: "gruen" }, { text: ot("Abo abschließen", "Get a subscription", "Abo"), adresse: "tickets.html#abos" }]),
@@ -1716,6 +2147,133 @@ const OTTO_ANTWORTEN = {
 	}
 };
 
+/* ---------------------------------------------------------------------
+   7b. ANHÄNGE (Büroklammer: Fotos und Dateien)
+   Die Dateien bleiben IM BROWSER – nichts wird hochgeladen. Von Bildern
+   wird nur ein kleines Vorschaubild (höchstens 240 px) gemerkt.
+   Otto kann Bilder nicht „sehen“, versteht aber, WORUM es geht (Fundsache,
+   Schaden, Bewerbung, Abo …), und zeigt den passenden Weg.
+   --------------------------------------------------------------------- */
+let ottoAnhaenge = [];   // gewählt, aber noch nicht abgeschickt
+
+// Größe lesbar: 1,2 MB / 340 KB
+function dateiGroesse(bytes) {
+	const text = bytes > 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+	return ottoAufEnglisch() ? text : text.replace(".", ",");
+}
+
+// Eine Datei lesen → { name, groesse, art, bild (kleines Vorschaubild) }
+async function leseAnhang(datei) {
+	const anhang = { name: datei.name, groesse: datei.size, art: datei.type || "" };
+	if (/^image\//.test(datei.type)) {
+		try {
+			const bild = await createImageBitmap(datei);
+			const massstab = Math.min(1, 240 / Math.max(bild.width, bild.height));
+			const leinwand = document.createElement("canvas");
+			leinwand.width = Math.round(bild.width * massstab);
+			leinwand.height = Math.round(bild.height * massstab);
+			leinwand.getContext("2d").drawImage(bild, 0, 0, leinwand.width, leinwand.height);
+			anhang.bild = leinwand.toDataURL("image/jpeg", 0.75);
+		} catch (fehler) {
+			// Bildformat unbekannt (z. B. HEIC) – dann wie eine Datei zeigen.
+		}
+	}
+	return anhang;
+}
+
+// Anhänge als HTML: Bilder als Vorschau, Dateien als Kärtchen. entfernbar = mit ×-Knopf (vor dem Senden).
+function anhaengeHtml(anhaenge, entfernbar) {
+	return '<div class="otto-anhaenge">' + anhaenge.map(function (anhang, stelle) {
+		const weg = entfernbar ? '<button type="button" class="otto-anhang-weg" data-anhang-weg="' + stelle + '" aria-label="' + ot("Entfernen", "Remove") + '">' + symbol("schliessen") + "</button>" : "";
+		if (anhang.bild) {
+			return '<span class="otto-anhang otto-anhang-bild"><img src="' + anhang.bild + '" alt="' + sichererText(anhang.name) + '">' + weg + "</span>";
+		}
+		return '<span class="otto-anhang otto-anhang-datei">' + symbol("datei") + '<span><strong>' + sichererText(anhang.name) + "</strong><small>" + dateiGroesse(anhang.groesse) + "</small></span>" + weg + "</span>";
+	}).join("") + "</div>";
+}
+
+function zeigeGewaehlteAnhaenge() {
+	const liste = ottoFenster().querySelector(".otto-anhang-liste");
+	liste.innerHTML = ottoAnhaenge.length ? anhaengeHtml(ottoAnhaenge, true) : "";
+	liste.hidden = !ottoAnhaenge.length;
+}
+
+// Otto antwortet auf Anhänge – passend zum Thema der Frage (oder des Dateinamens).
+function anhangAntwort(frage, anhaenge, absicht) {
+	const bilder = anhaenge.filter(function (anhang) { return anhang.bild; }).length;
+	const was = anhaenge.length === 1
+		? (bilder ? ot("dein Foto", "your photo", "Ihr Foto") : ot("deine Datei", "your file", "Ihre Datei"))
+		: ot("deine " + anhaenge.length + " Anhänge", "your " + anhaenge.length + " attachments", "Ihre " + anhaenge.length + " Dateien");
+	// Thema erkennen: zuerst aus dem geschriebenen Text, erst danach aus den Dateinamen.
+	const MUSTER = [
+		["bewerbung", /lebenslauf|bewerb|zeugnis|anschreiben|\bcv\b|resume|application|zertifikat/],
+		["fund", /verlor|vergess|fund|liegen ?gelassen|lost|forgot/],
+		["hinweis", /schaden|kaputt|defekt|dreck|schmutz|mull|graffiti|beschwer|unfreundlich|arger|broken|damage|dirty|complain/],
+		["abo", /fahrkarte|ticket|abo|beleg|quittung|rechnung|erstatt|kontrolle|nachzahl|receipt|refund|fine/]
+	];
+	const ausAbsicht = { karriere: "bewerbung", fund: "fund", preis: "abo" };
+	function themaAus(text) {
+		const treffer = MUSTER.find(function (muster) { return muster[1].test(text); });
+		return treffer ? treffer[0] : null;
+	}
+	const thema = themaAus(suchform(frage)) || ausAbsicht[absicht] ||
+		themaAus(suchform(anhaenge.map(function (anhang) { return anhang.name; }).join(" "))) || "unbekannt";
+	// E-Mail vorbereiten (Betreff + Text). Die Datei selbst muss man in der E-Mail noch anhängen.
+	function email(adresse, betreff) {
+		const text = ot("Hallo MVB-Team,\n\n", "Hello MVB team,\n\n") + (frage ? frage + "\n\n" : "") +
+			ot("(Anhang: ", "(Attachment: ") + anhaenge.map(function (anhang) { return anhang.name; }).join(", ") + ")";
+		return { text: ot("E-Mail an ", "Email ") + adresse, adresse: "mailto:" + adresse + "?subject=" + encodeURIComponent(betreff) + "&body=" + encodeURIComponent(text), art: "gruen" };
+	}
+	const hinweisDatenschutz = '<p class="otto-klein">' + symbol("info") + ot("Deine Dateien bleiben in deinem Browser – nichts wird hochgeladen. Hänge sie in der E-Mail bitte noch einmal an.",
+		"Your files stay in your browser – nothing is uploaded. Please attach them again in the email.",
+		"Ihre Dateien bleiben auf Ihrem Gerät. Bitte schicken Sie die Dateien mit der E-Mail.") + "</p>";
+	if (thema === "bewerbung") {
+		return {
+			text: ot("Danke für " + was + "! Für deine Bewerbung nimm bitte das Bewerbungsformular – dort lädst du Lebenslauf und Zeugnisse direkt hoch und die MVB bekommt alles sicher.",
+				"Thanks for " + was + "! For your application, please use the application form – you can upload your CV and certificates there and MVB receives everything securely.",
+				"Danke! Für eine Bewerbung gibt es ein Formular. Dort können Sie Ihre Dateien hochladen."),
+			zusatz: ottoKnoepfe([{ text: ot("Zum Bewerbungsformular", "Application form", "Bewerben"), adresse: "bewerbung.html", art: "gruen" }, { text: ot("Offene Stellen", "Open positions"), adresse: "karriere.html" }])
+		};
+	}
+	if (thema === "fund") {
+		return {
+			text: ot("Danke für " + was + " – das hilft bei der Suche! Am schnellsten geht es über die Service-Hotline (Mo–Fr 8–18:30 Uhr). Du kannst die Fundsache auch per E-Mail mit Foto melden.",
+				"Thanks for " + was + " – that helps with the search! The fastest way is the service hotline (Mon–Fri 8 am–6:30 pm). You can also report the lost item by email with a photo.",
+				"Danke! Rufen Sie am besten an: 0800 548 1245. Oder schreiben Sie eine E-Mail mit dem Foto."),
+			zusatz: hinweisDatenschutz + ottoKnoepfe([email("info@mvbnet.de", ot("Fundsache", "Lost property")), { text: "0800 548 1245", adresse: "tel:+498005481245" }])
+		};
+	}
+	if (thema === "hinweis") {
+		return {
+			text: ot("Danke für " + was + "! Schäden, Verschmutzungen oder Ärger meldest du am besten direkt per E-Mail an den Kundenservice – mit Linie, Haltestelle und Uhrzeit, dann kann die MVB schnell handeln.",
+				"Thanks for " + was + "! Please report damage, dirt or complaints directly to customer service by email – with line, stop and time so MVB can act quickly.",
+				"Danke! Schreiben Sie bitte eine E-Mail an die MVB. Schreiben Sie dazu: Welche Linie? Welche Haltestelle? Wann?"),
+			zusatz: hinweisDatenschutz + ottoKnoepfe([email("info@mvbnet.de", ot("Hinweis / Beschwerde", "Report / complaint")), { text: ot("Kontakt", "Contact"), frage: ot("Kontakt zum Kundenservice", "Contact customer service") }])
+		};
+	}
+	if (thema === "abo") {
+		return {
+			text: ot("Danke für " + was + "! Bei Fragen zu Fahrkarte, Abo oder Erstattung hilft das Abo-Büro – schick ihm die Datei einfach per E-Mail.",
+				"Thanks for " + was + "! For questions about tickets, subscriptions or refunds, the subscription office can help – just email them the file.",
+				"Danke! Bei Fragen zur Fahrkarte hilft das Abo-Büro. Schreiben Sie eine E-Mail."),
+			zusatz: hinweisDatenschutz + ottoKnoepfe([email("abo@mvbnet.de", ot("Frage zu Fahrkarte / Abo", "Question about ticket / subscription")), { text: "0391 548 1229", adresse: "tel:+493915481229" }])
+		};
+	}
+	// Thema unklar: nachfragen, worum es geht.
+	return {
+		text: ot("Ich habe " + was + " bekommen. Bilder und Dokumente kann ich selbst nicht auslesen – sag mir kurz, worum es geht, dann zeige ich dir den richtigen Weg:",
+			"I've received " + was + ". I can't read images or documents myself – tell me briefly what it's about and I'll show you the right way:",
+			"Ich habe " + was + " bekommen. Ich kann Bilder nicht lesen. Worum geht es?"),
+		zusatz: ottoKnoepfe([
+			{ text: ot("Etwas verloren", "I lost something"), frage: ot("Ich habe etwas verloren", "I lost something") },
+			{ text: ot("Schaden oder Beschwerde", "Damage or complaint"), frage: ot("Ich möchte einen Schaden melden", "I want to report damage") },
+			{ text: ot("Bewerbung", "Application"), frage: ot("Ich möchte mich bewerben", "I want to apply") },
+			{ text: ot("Fahrkarte oder Abo", "Ticket or subscription"), frage: ot("Frage zu meinem Abo", "Question about my subscription") }
+		]),
+		vorschlaege: []
+	};
+}
+
 // Wörter, die bei der Suche nichts bedeuten (Deutsch und Englisch).
 const OTTO_FUELLWOERTER = ["bitte", "kann", "konnen", "mochte", "mochten", "wurde", "gibt", "habe", "haben", "eine", "einen", "einer", "dass", "wann", "warum", "welche", "welcher", "welches", "wieso", "wo", "mvb", "magdeburg", "magdeburger", "eigentlich", "mal", "auch", "noch", "schon", "sind", "wird", "werden", "mich", "mir", "dich", "dir",
 	"please", "what", "where", "when", "which", "there", "have", "does", "could", "would", "about", "with", "this", "that", "your", "from", "tell"];
@@ -1734,17 +2292,23 @@ async function antwortMitSeite(kurzname, text) {
 /* ---------------------------------------------------------------------
    8. KLICKS UND EINGABE
    --------------------------------------------------------------------- */
-async function sendeFrage(text) {
+async function sendeFrage(text, mitAnhaengen) {
 	text = String(text || "").trim();
-	if (!text || ottoBeschaeftigt) {
+	const anhaenge = mitAnhaengen ? ottoAnhaenge : [];
+	if ((!text && !anhaenge.length) || ottoBeschaeftigt) {
 		return;
 	}
 	// Noch keine Antwort auf die Einwilligung? Erst fragen.
 	if (ottoEinwilligung() === null) {
 		return;
 	}
-	kundeSagt(text);
-	await beantworte(text);
+	// Gewählte Anhänge gehören jetzt zur Nachricht.
+	if (mitAnhaengen) {
+		ottoAnhaenge = [];
+		zeigeGewaehlteAnhaenge();
+	}
+	kundeSagt(text, anhaenge);
+	await beantworte(text, anhaenge);
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -1783,10 +2347,28 @@ document.addEventListener("DOMContentLoaded", function () {
 	// Eingabe abschicken.
 	fenster.querySelector(".otto-eingabe").addEventListener("submit", function (ereignis) {
 		ereignis.preventDefault();
-		const eingabe = fenster.querySelector(".otto-eingabe input");
+		const eingabe = fenster.querySelector(".otto-eingabe .otto-text-eingabe");
 		const text = eingabe.value;
 		eingabe.value = "";
-		sendeFrage(text);
+		sendeFrage(text, true);
+	});
+	// Büroklammer: Fotos oder Dateien wählen (höchstens 5).
+	fenster.querySelector(".otto-anhang-knopf input").addEventListener("change", async function (ereignis) {
+		const dateien = Array.from(ereignis.target.files || []).slice(0, 5 - ottoAnhaenge.length);
+		for (const datei of dateien) {
+			ottoAnhaenge.push(await leseAnhang(datei));
+		}
+		ereignis.target.value = "";   // dieselbe Datei kann noch einmal gewählt werden
+		zeigeGewaehlteAnhaenge();
+		fenster.querySelector(".otto-text-eingabe").focus();
+	});
+	// × an einem Anhang: wieder entfernen.
+	fenster.querySelector(".otto-anhang-liste").addEventListener("click", function (ereignis) {
+		const weg = ereignis.target.closest("[data-anhang-weg]");
+		if (weg) {
+			ottoAnhaenge.splice(Number(weg.dataset.anhangWeg), 1);
+			zeigeGewaehlteAnhaenge();
+		}
 	});
 	// Esc schließt Otto (aber nur, wenn kein anderes Fenster offen ist).
 	document.addEventListener("keydown", function (ereignis) {

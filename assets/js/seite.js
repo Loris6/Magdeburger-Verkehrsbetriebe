@@ -47,12 +47,28 @@ function setzeSprachKnoepfe() {
 		// Auf Englisch gibt es keine Einfache Sprache → Knopf ausblenden.
 		einfachKnopf.hidden = sprache === "en";
 	}
-	document.querySelectorAll(".sprach-wahl [data-sprache]").forEach(function (knopf) {
-		// „Deutsch“ ist auch bei Einfacher Sprache gewählt (es ist ja Deutsch).
-		const aktiv = knopf.dataset.sprache === (sprache === "en" ? "en" : "de");
-		knopf.setAttribute("aria-pressed", aktiv);
-	});
+	// Sprachknopf ganz unten im Menü: zeigt immer die ANDERE Sprache mit ihrer Flagge.
+	// Seite auf Deutsch (oder Einfacher Sprache) → „English“, Seite auf Englisch → „Deutsch“.
+	const sprachKnopf = document.querySelector("#sprach-knopf");
+	if (sprachKnopf) {
+		const ziel = sprache === "en" ? "de" : "en";
+		sprachKnopf.dataset.sprache = ziel;
+		sprachKnopf.lang = ziel;   // Bildschirmleser lesen „English“ englisch vor
+		sprachKnopf.innerHTML = FLAGGEN[ziel] + "<span>" + (ziel === "en" ? "English" : "Deutsch") + "</span>";
+	}
 }
+
+// Kleine Flaggen als Bild (SVG): Großbritannien für Englisch, Deutschland für Deutsch.
+const FLAGGEN = {
+	en: '<svg class="flagge" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="flagge-uk"><path d="M0,0 v30 h60 v-30 z"/></clipPath>' +
+		'<g clip-path="url(#flagge-uk)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/>' +
+		'<path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/>' +
+		'<path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2.4"/>' +
+		'<path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10"/>' +
+		'<path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>',
+	de: '<svg class="flagge" viewBox="0 0 5 3" aria-hidden="true"><path d="M0,0 h5 v1 h-5 z" fill="#000000"/>' +
+		'<path d="M0,1 h5 v1 h-5 z" fill="#DD0000"/><path d="M0,2 h5 v1 h-5 z" fill="#FFCE00"/></svg>'
+};
 
 // Neue Sprache merken und die Seite neu laden (dann übersetzt sprache.js alles).
 function wechsleSprache(neueSprache) {
@@ -145,10 +161,8 @@ document.addEventListener("DOMContentLoaded", function () {
 	document.querySelector("#einfach-knopf").addEventListener("click", function () {
 		wechsleSprache(aktuelleSprache() === "einfach" ? "de" : "einfach");
 	});
-	document.querySelectorAll(".sprach-wahl [data-sprache]").forEach(function (knopf) {
-		knopf.addEventListener("click", function () {
-			wechsleSprache(knopf.dataset.sprache);
-		});
+	document.querySelector("#sprach-knopf").addEventListener("click", function (ereignis) {
+		wechsleSprache(ereignis.currentTarget.dataset.sprache);
 	});
 
 	// Leiste beim Herunterscrollen ausblenden, beim Hochscrollen wieder zeigen.

@@ -65,7 +65,7 @@ const WOERTERBUCH = [
 	["MVB Startseite", "MVB home", "MVB Startseite"],
 	["Hauptmenü", "Main menu", "Menü"],
 	["Barrierefreiheit und Darstellung", "Accessibility, language and display", "Sprache und Aussehen"],
-	["Barrierefreiheit, Sprache und Darstellung", "Accessibility, language and display", "Sprache und Aussehen"],
+	["Barrierefreiheit und Darstellung", "Accessibility and display", "Sprache und Aussehen"],
 	["Suche", "Search", "Suchen"],
 	["Menü", "Menu", null],
 	["Alle Seiten", "All pages", null],
