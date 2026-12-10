@@ -128,12 +128,31 @@ document.addEventListener("DOMContentLoaded", async function () {
 	/* -----------------------------------------------------------------
 	   3. EBENE WECHSELN
 	   ----------------------------------------------------------------- */
+	// Zusätzlich ein Ebenen-Schalter direkt auf der Karte (oben links) – so sieht man sofort,
+	// dass es zwei Ebenen gibt. Er macht dasselbe wie die Knöpfe in der Seitenleiste.
+	const kartenSchalter = document.createElement("div");
+	kartenSchalter.className = "maplibregl-ctrl karte-ebenen-schalter";
+	kartenSchalter.setAttribute("role", "group");
+	kartenSchalter.setAttribute("aria-label", "Ebene wählen");
+	kartenSchalter.innerHTML =
+		'<button type="button" data-ebene="1" class="aktiv">' + symbol("ebenen") + "<span>Liniennetz</span></button>" +
+		'<button type="button" data-ebene="2">' + symbol("route") + "<span>Route</span></button>";
+	karte.addControl({ onAdd: function () { return kartenSchalter; }, onRemove: function () { kartenSchalter.remove(); } }, "top-left");
+	kartenSchalter.addEventListener("click", function (ereignis) {
+		const knopf = ereignis.target.closest("button[data-ebene]");
+		if (knopf) {
+			wechsleEbene(Number(knopf.dataset.ebene));
+		}
+	});
+
 	function wechsleEbene(ebene) {
 		zustand.ebene = ebene;
-		// Knöpfe „Ebene 1 / Ebene 2“ markieren.
-		document.querySelectorAll("#ebenen button").forEach(function (knopf) {
+		// Knöpfe „Ebene 1 / Ebene 2“ markieren (Seitenleiste und Karte).
+		document.querySelectorAll("#ebenen button, .karte-ebenen-schalter button").forEach(function (knopf) {
 			knopf.classList.toggle("aktiv", Number(knopf.dataset.ebene) === ebene);
+			knopf.setAttribute("aria-pressed", Number(knopf.dataset.ebene) === ebene);
 		});
+		document.querySelector("#karte").dataset.ebene = ebene;
 		if (ebene === 1) {
 			zeichneRoute(karte, null);            // Route entfernen
 			zustand.abgedunkelt = false;

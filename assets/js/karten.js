@@ -241,6 +241,23 @@ function filtereLiniennetz(karte, zustand) {
 		zustand.nacht ? ["==", ["get", "nacht"], true] : false];
 	karte.setFilter("haltestellen-punkte", punktFilter);
 	karte.setFilter("haltestellen-namen", punktFilter);
+	// Ebene 2 (Route) sieht anders aus als Ebene 1 (Liniennetz):
+	//   Ebene 1: farbige Linien kräftig, H-Schilder klein, Namen ab Zoom 13.5.
+	//   Ebene 2: Netz nur noch dünn und grau im Hintergrund, H-Schilder groß zum Antippen,
+	//            Namen schon ab Zoom 12.5 – hier wählt man Start, Zwischenhalt und Ziel.
+	if (zustand.ebene === 2) {
+		karte.setPaintProperty("liniennetz-linie", "line-color", document.documentElement.dataset.farbschema === "dunkel" ? "#59615C" : "#A9B1AC");
+		karte.setPaintProperty("liniennetz-linie", "line-width", ["interpolate", ["linear"], ["zoom"], 10, 1, 15, 2.5]);
+		karte.setPaintProperty("liniennetz-linie", "line-opacity", zustand.abgedunkelt ? 0.35 : 0.7);
+		karte.setPaintProperty("liniennetz-rand", "line-opacity", 0);
+		karte.setLayoutProperty("haltestellen-punkte", "icon-size", ["interpolate", ["linear"], ["zoom"], 10, 0.45, 13, 0.85, 16, 1.25]);
+		karte.setLayerZoomRange("haltestellen-namen", 12.5, 24);
+		return;
+	}
+	karte.setPaintProperty("liniennetz-linie", "line-color", ["get", "farbe"]);
+	karte.setPaintProperty("liniennetz-linie", "line-width", ["interpolate", ["linear"], ["zoom"], 10, 2, 15, 5]);
+	karte.setLayoutProperty("haltestellen-punkte", "icon-size", ["interpolate", ["linear"], ["zoom"], 10, 0.3, 13, 0.6, 16, 1]);
+	karte.setLayerZoomRange("haltestellen-namen", 13.5, 24);
 	// Ausgewählte Linie voll, alle anderen blass (13 % Deckkraft).
 	const deckkraft = zustand.ausgewaehlt || zustand.abgedunkelt
 		? ["case", ["==", ["get", "kennung"], zustand.ausgewaehlt || ""], 1, 0.13]

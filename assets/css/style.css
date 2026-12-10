@@ -2218,6 +2218,58 @@ button.kachel {
 	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
 }
 
+/* Ebenen-Schalter direkt auf der Karte (oben links) */
+.karte-ebenen-schalter {
+	display: flex;                   /* nebeneinander */
+	gap: 4px;                        /* Abstand */
+	padding: 4px;                    /* Innenabstand */
+	border-radius: 12px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); /* schwebt über der Karte */
+}
+
+.karte-ebenen-schalter button {
+	display: inline-flex;            /* Symbol und Text */
+	align-items: center;             /* mittig */
+	gap: 6px;                        /* Abstand */
+	padding: 8px 12px;               /* Innenabstand */
+	border: 0;                       /* kein Rahmen */
+	border-radius: 9px;              /* abgerundet */
+	background: transparent;         /* durchsichtig */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	font: inherit;                   /* Hausschrift */
+	font-size: 14px;                 /* Schriftgröße */
+	font-weight: 700;                /* fett */
+	cursor: pointer;                 /* Hand */
+}
+
+.karte-ebenen-schalter button .symbol {
+	width: 18px;                     /* Symbolgröße */
+	height: 18px;                    /* Symbolgröße */
+}
+
+.maplibregl-ctrl.karte-ebenen-schalter button:not(.aktiv):hover {
+	background: var(--farbe-hintergrund-grau); /* grau beim Überfahren */
+}
+
+/* (doppelte Klasse + :hover, damit MapLibres eigene Knopf-Farben nicht gewinnen) */
+.maplibregl-ctrl.karte-ebenen-schalter button.aktiv,
+.maplibregl-ctrl.karte-ebenen-schalter button.aktiv:hover {
+	background: var(--farbe-mvb-gruen); /* grün = aktive Ebene */
+	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+}
+
+/* Ebene 2: grüner Rahmen um die Karte – man sieht sofort, dass man in der Routen-Ebene ist. */
+.karte[data-ebene="2"]::after {
+	content: "";                     /* leeres Zusatz-Element */
+	position: absolute;              /* über der Karte */
+	inset: 0;                        /* ganze Fläche */
+	border: 3px solid var(--farbe-mvb-gruen); /* grüner Rahmen */
+	border-radius: inherit;          /* Ecken wie die Karte */
+	pointer-events: none;            /* Klicks gehen zur Karte */
+	z-index: 3;                      /* über dem Kartenbild */
+}
+
 /* Alle Linien als anklickbare Zeichen */
 .linien-auswahl {
 	display: flex;                   /* nebeneinander */
@@ -4755,63 +4807,121 @@ button.kachel {
 
 .netzplan-flaeche {
 	padding: 8px 12px;               /* Innenabstand */
+	overflow-x: auto;                /* auf dem Handy seitlich wischen */
+	-webkit-overflow-scrolling: touch; /* weiches Wischen auf iOS */
+	scrollbar-width: thin;           /* schmale Leiste */
 }
 
 .netzplan {
 	display: block;                  /* Block */
 	width: 100%;                     /* volle Breite */
 	height: auto;                    /* Höhe passend */
-	max-height: 780px;               /* nicht zu hoch */
+	max-height: 860px;               /* nicht zu hoch */
+	margin: 0 auto;                  /* mittig */
+	font-family: inherit;            /* Hausschrift auch im Plan */
 }
 
-/* Jede Linie im Netzplan */
+/* Jede Linie im Netzplan (eine Gruppe je Linie) */
 .netzplan-linie {
 	fill: none;                      /* nur Strich, keine Fläche */
 	stroke-linecap: round;           /* runde Enden */
 	stroke-linejoin: round;          /* runde Ecken */
 	cursor: pointer;                 /* anklickbar */
-	transition: opacity 0.2s, stroke-width 0.2s; /* weich */
-}
-
-.netzplan-linie.nacht {
-	stroke-dasharray: 2 9;           /* Nachtlinien gepunktet */
+	transition: opacity 0.2s;        /* weich */
 }
 
 :root[data-farbschema="dunkel"] .netzplan-linie.nacht {
 	stroke: #6F8BE0;                 /* im Dunkeln helleres Nachtblau */
 }
 
-.netzplan-linie.blass {
-	opacity: 0.12;                   /* nicht gewählte Linien fast unsichtbar */
+.netzplan-linie.blass,
+.netzplan-halt.blass,
+.netzplan-knoten.blass {
+	opacity: 0.14;                   /* nicht gewählte Linien fast unsichtbar */
 }
 
 /* Maus über einer Linie: alle anderen blass */
 .hat-markierung .netzplan-linie {
-	opacity: 0.12;                   /* blass */
+	opacity: 0.14;                   /* blass */
 }
 
 .hat-markierung .netzplan-linie.markiert {
 	opacity: 1;                      /* die eine kräftig */
-	stroke-width: 10;                /* dicker */
 }
 
-/* Knotenpunkte: weißer Kreis mit dunklem Rand (wie im gedruckten Netzplan) */
+/* Halte unterwegs: weiße Kapsel mit dunklem Rand quer über die Linien */
+.netzplan-halt path {
+	fill: none;                      /* nur Strich */
+	stroke: var(--farbe-kachel);     /* weiß */
+	stroke-width: 3.6;               /* innen */
+	stroke-linecap: round;           /* rund = Kapsel */
+	pointer-events: none;            /* Klicks gehen zur Linie */
+}
+
+.netzplan-halt path.rand {
+	stroke: var(--farbe-zeichen-rand); /* schwarz (hell) / weiß (dunkel) */
+	stroke-width: 6.4;               /* außen */
+}
+
+/* Umstiege und Endhalte: weißer Kreis mit dunklem Rand */
 .netzplan-knoten {
 	fill: var(--farbe-kachel);       /* weiß */
 	stroke: var(--farbe-zeichen-rand); /* schwarz (hell) / weiß (dunkel) */
-	stroke-width: 2.5;               /* Randdicke */
+	stroke-width: 2.4;               /* Randdicke */
+	pointer-events: none;            /* Klicks gehen zur Linie */
+}
+
+/* Breite Umstiege: weiße Kapsel quer über das ganze Bündel */
+.netzplan-knoten.kapsel {
+	fill: none;                      /* nur Strich */
+	stroke: none;                    /* (die Pfade zeichnen) */
+}
+
+.netzplan-knoten.kapsel path {
+	stroke: var(--farbe-kachel);     /* weiß */
+	stroke-width: 9;                 /* innen */
+	stroke-linecap: round;           /* rund */
+}
+
+.netzplan-knoten.kapsel path.rand {
+	stroke: var(--farbe-zeichen-rand); /* dunkler Rand */
+	stroke-width: 13.6;              /* außen */
+}
+
+.netzplan-beschriftung {
 	pointer-events: none;            /* Klicks gehen zur Linie */
 }
 
 .netzplan-name {
-	font-size: 21px;                 /* Schriftgröße im Plan */
-	font-weight: 700;                /* fett */
+	font-size: 12.5px;               /* Schriftgröße im Plan */
+	font-weight: 600;                /* halbfett */
+	letter-spacing: 0.01em;          /* etwas Luft */
 	fill: var(--farbe-text);         /* Schriftfarbe */
-	paint-order: stroke;             /* weißer Rand UNTER der Schrift … */
+	paint-order: stroke;             /* heller Rand UNTER der Schrift … */
 	stroke: var(--farbe-kachel);     /* … damit sie auf Linien lesbar bleibt */
-	stroke-width: 5px;               /* (siehe oben) */
+	stroke-width: 4px;               /* (siehe oben) */
 	stroke-linejoin: round;          /* runde Ecken */
-	pointer-events: none;            /* Klicks gehen zur Linie */
+}
+
+.netzplan-name.gross {
+	font-size: 14px;                 /* große Umstiege etwas größer */
+	font-weight: 700;                /* fett */
+}
+
+/* Linien-Zeichen an den Endhalten */
+.netzplan-zeichen text {
+	font-size: 10.5px;               /* klein */
+	font-weight: 700;                /* fett */
+	text-anchor: middle;             /* mittig */
+}
+
+/* Auf schmalen Bildschirmen bleibt der Plan lesbar groß – man wischt seitlich. */
+@media (max-width: 760px) {
+	.netzplan-kasten:not(.klein) .netzplan {
+		width: 860px;                /* feste Breite */
+		max-width: none;             /* nicht verkleinern */
+		max-height: none;            /* Höhe passend */
+	}
 }
 
 /* Legende: alle Linien-Zeichen unter dem Plan */
@@ -5061,7 +5171,8 @@ button.kachel {
 }
 
 .netzplan-kasten.klein .netzplan {
-	max-height: 420px;               /* kleiner Plan */
+	max-height: 460px;               /* kleiner Plan */
+	min-width: 0;                    /* passt in die Seitenleiste */
 }
 
 .linie-alles-gut {
