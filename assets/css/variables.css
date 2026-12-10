@@ -12,6 +12,7 @@
    sich auf der ganzen Webseite. Du musst nicht 50 Stellen suchen.
 
    LEGENDE (Inhalt dieser Datei)
+     0. Schrift (Pluto oder Rubik)
      1. Hauptfarbe der MVB (Grün)
      2. Farben für Flächen, Schrift und Rahmen
      3. Farben für Hinweise und Schilder
@@ -27,6 +28,14 @@
 /* ":root" bedeutet: das oberste Element der Seite (<html>).
    Variablen, die hier stehen, gelten überall auf der Seite. */
 :root {
+
+	/* ---------- 0. Schrift ----------
+	   Die erste Schrift in der Liste wird genommen; fehlt sie, die nächste.
+	   PLUTO ZURÜCK AUF RUBIK: einfach die Zeile „--schrift“ unten durch diese ersetzen:
+	       --schrift: "Rubik", Arial, sans-serif;
+	   Überschriften („--schrift-ueberschrift“) genauso – dann ist alles wieder Rubik. */
+	--schrift: "Pluto Sans Cond", "Rubik", Arial, sans-serif;              /* normaler Text (Pluto Regular) */
+	--schrift-ueberschrift: "Pluto Sans Cond", "Rubik", Arial, sans-serif; /* Überschriften (Pluto Bold) */
 
 	/* ---------- 1. Hauptfarbe der MVB (Grün) ---------- */
 	--farbe-mvb-gruen: #018E4A;              /* Das MVB-Grün für Knöpfe, Markierungen, Symbole. Falls es nicht stimmt: nur hier ändern. */
@@ -65,6 +74,7 @@
 	/* ---------- 5. Linienfarben (aus Muvit) ---------- */
 	--farbe-zeichen-strassenbahn: #BA2619;   /* rotes Quadrat „Tram“ vor jeder Straßenbahnlinie */
 	--farbe-zeichen-bus: #4B1C76;            /* lila Kreis „Bus“ vor jeder Buslinie */
+	--farbe-zeichen-rand: #000000;           /* Umrandung der Tram-/Bus-Zeichen und Liniennummern: im hellen Modus schwarz … */
 	--farbe-linie-strassenbahn-1: #A42D51;
 	--farbe-linie-strassenbahn-2: #59639F;
 	--farbe-linie-strassenbahn-3: #EAD248;
@@ -105,6 +115,7 @@
    seite.js), gelten diese Werte statt der oberen. Alles, was hier nicht
    steht, bleibt wie oben. */
 :root[data-farbschema="dunkel"] {
+	--farbe-zeichen-rand: #FFFFFF;           /* … im dunklen Modus weiß. */
 	--farbe-hintergrund: #131418;            /* fast schwarzer Seitenhintergrund */
 	--farbe-hintergrund-grau: #1B211E;       /* etwas hellere Bereiche */
 	--farbe-kachel: #1E2522;                 /* Kacheln heben sich leicht vom Hintergrund ab */

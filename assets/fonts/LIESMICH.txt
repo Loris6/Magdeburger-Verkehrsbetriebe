@@ -1,0 +1,18 @@
+SCHRIFT „PLUTO SANS COND“
+=========================
+
+Hier gehören die Schriftdateien von Pluto Sans Cond hin (Kauf-Schrift von HVD Fonts –
+nur mit gültiger Web-Lizenz auf die Seite stellen). Die Dateinamen müssen genau so heißen:
+
+  PlutoSansCond-Regular.woff2   normale Schrift (Fließtext)
+  PlutoSansCond-Medium.woff2    halbfett (kann fehlen, dann wird Bold genommen)
+  PlutoSansCond-Bold.woff2      fett (Überschriften, Knöpfe)
+
+(.woff geht auch, gleiche Namen mit .woff am Ende.)
+
+Solange die Dateien fehlen, zeigt die Seite automatisch Rubik.
+
+ZURÜCK ZU RUBIK
+In assets/css/variables.css ganz oben (Abschnitt 0) die beiden Zeilen ändern:
+  --schrift: "Rubik", Arial, sans-serif;
+  --schrift-ueberschrift: "Rubik", Arial, sans-serif;

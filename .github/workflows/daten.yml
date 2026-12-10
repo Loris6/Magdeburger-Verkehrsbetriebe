@@ -1,11 +1,12 @@
 name: MVB-Daten aktualisieren
 
 # Neuigkeiten/Baustellen/Stellen von mvbnet.de alle 30 Minuten sichern (Ersatz, falls die Live-Abfrage ausfällt),
-# das Liniennetz aus den Fahrplandaten und die Barrierefreiheit aus OpenStreetMap jeden Montag neu bauen.
+# einmal am Tag alles von mvbnetzausbau.de, das Liniennetz aus den Fahrplandaten und die Barrierefreiheit aus OpenStreetMap jeden Montag neu bauen.
 on:
   schedule:
     - cron: '*/30 * * * *'
     - cron: '17 3 * * 1'
+    - cron: '41 5 * * *'   # einmal am Tag: Netzausbau
   workflow_dispatch:
     inputs:
       netz:
@@ -31,6 +32,10 @@ jobs:
           node-version: 22
       - name: Neuigkeiten, Baustellen und Stellen sichern
         run: node tools/fetch-content.mjs
+      - name: Netzausbau (mvbnetzausbau.de) sichern
+        if: github.event.schedule == '41 5 * * *' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: node tools/fetch-netzausbau.mjs
       - name: Liniennetz neu bauen
         if: github.event.schedule == '17 3 * * 1' || inputs.netz
         run: node tools/build-network.mjs

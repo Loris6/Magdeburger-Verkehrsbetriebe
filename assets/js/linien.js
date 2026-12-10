@@ -113,7 +113,9 @@ function liniennummerFeld(linie) {
 	// Busse bekommen zusätzlich die Klasse „bus“ (runde Form, style.css 14).
 	const zusatz = linie.verkehrsmittel === "bus" ? " bus" : "";
 	// style="background: …" setzt die Farbe direkt an diesem einen Element.
-	return '<span class="linien-nummer' + zusatz + '" style="background:' + linienfarbe(linie) + '">' + sichererText(linie.nummer) + "</span>";
+	// Schrift: weiß – nur auf hellen Farben (gelbe 3) schwarz, damit man die Nummer lesen kann.
+	const farbe = linienfarbe(linie);
+	return '<span class="linien-nummer' + zusatz + '" style="background:' + farbe + ";color:" + punktfarbeAufLinie(farbe) + '">' + sichererText(linie.nummer) + "</span>";
 }
 
 // [Tram][9] – Zeichen und Nummer zusammen.

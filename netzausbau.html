@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!--
+	=====================================================================
+	netzausbau.html – MVB-NETZAUSBAU (2. NORD-SÜD-VERBINDUNG)
+	Alles von mvbnetzausbau.de auf unserer eigenen Seite:
+	  netzausbau.html                 → Übersicht (Zahlen, Bauabschnitte, Bautagebuch)
+	  netzausbau.html?id=ba-3-reform  → eine Seite (Projekt, Bauabschnitt, Fragen …)
+	  netzausbau.html?id=bautagebuch  → alle Bautagebuch-Einträge
+	  netzausbau.html?beitrag=…       → ein Bautagebuch-Eintrag
+	Die Inhalte stehen in data/netzausbau.json (tools/fetch-netzausbau.mjs).
+	Aufbau wie index.html (dort ist jede Zeile von Kopf und Fuß erklärt).
+	Erklärt wird hier vor allem, was NUR auf dieser Seite vorkommt.
+	=====================================================================
+-->
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>Netzausbau – MVB</title>
+	<meta name="description" content="Die 2. Nord-Süd-Verbindung der Straßenbahn in Magdeburg: Bauabschnitte, Bautagebuch, Fragen und Antworten.">
+	<meta name="theme-color" content="#018E4A">
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<!-- data-bereich="netzausbau" → seite.js markiert den Menüpunkt „Netzausbau“. -->
+<body data-bereich="netzausbau">
+
+	<a class="nur-fuer-bildschirmleser" href="#inhalt">Zum Inhalt springen</a>
+
+	<!-- ===================== KOPFBEREICH (wie index.html) ===================== -->
+	<header class="kopfbereich" id="kopfbereich">
+		<div class="kopfbereich-leiste">
+			<a class="logo" href="index.html"><img class="logo-zeichen logo-hell" src="assets/img/mvb-logo.png" alt="MVB Startseite"><img class="logo-zeichen logo-dunkel" src="assets/img/mvb-logo-weiss.png" alt=""></a>
+			<nav class="hauptnavigation" aria-label="Hauptmenü">
+				<a href="index.html" data-bereich="start">Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen">Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets">Fahrpreise</a>
+				<a href="service.html" data-bereich="service">Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto">MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
+			</nav>
+			<div class="kopfbereich-knoepfe">
+				<button class="symbol-knopf" id="darstellung-knopf" type="button" aria-label="Barrierefreiheit, Sprache und Darstellung" aria-expanded="false"><span data-symbol="barrierefreiheit"></span></button>
+				<button class="symbol-knopf" id="suche-knopf" type="button" aria-label="Suche"><span data-symbol="suche"></span></button>
+				<button class="symbol-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"><span data-symbol="menue"></span></button>
+			</div>
+			<nav class="menue-karte" id="menue" aria-label="Alle Seiten" hidden>
+				<a href="index.html" data-bereich="start"><span data-symbol="haus"></span>Startseite</a>
+				<a href="verbindungen.html" data-bereich="verbindungen"><span data-symbol="karte"></span>Verbindungen</a>
+				<a href="tickets.html" data-bereich="tickets"><span data-symbol="fahrkarte"></span>Fahrpreise</a>
+				<a href="service.html" data-bereich="service"><span data-symbol="info"></span>Service &amp; Kontakt</a>
+				<a href="konto.html" data-bereich="konto"><span data-symbol="person"></span>MVB-Konto</a>
+				<a href="unternehmen.html" data-bereich="unternehmen"><span data-symbol="herz"></span>Unternehmen</a>
+				<a href="linien.html" data-bereich="linien"><span data-symbol="ebenen"></span>Netz &amp; Linien</a>
+				<a href="karriere.html" data-bereich="karriere"><span data-symbol="rakete"></span>Karriere</a>
+				<a href="neuigkeiten.html" data-bereich="neuigkeiten"><span data-symbol="zeitung"></span>Neuigkeiten</a>
+				<a href="zukunft.html" data-bereich="zukunft"><span data-symbol="stern"></span>Zukunftsprojekte</a>
+				<a href="netzausbau.html" data-bereich="netzausbau"><span data-symbol="route"></span>Netzausbau</a>
+			</nav>
+			<div class="menue-karte" id="darstellung" hidden>
+				<button id="farbschema-knopf" type="button">Dunkler Modus</button>
+				<button id="einfach-knopf" type="button">Einfache Sprache</button>
+				<!-- Sprachwahl: die Namen der Sprachen werden nie übersetzt (data-nicht-uebersetzen). -->
+				<div class="sprach-wahl" role="group" aria-label="Sprache / Language" data-nicht-uebersetzen>
+					<button type="button" data-sprache="de">Deutsch</button>
+					<button type="button" data-sprache="en">English</button>
+				</div>
+			</div>
+		</div>
+	</header>
+
+	<main id="inhalt">
+
+		<!-- Seitenkopf: Brotkrumen, Titel und die Reiter der Bereiche (füllt netzausbau.js). -->
+		<div class="seitenbreite seitenkopf">
+			<nav class="brotkrumen" aria-label="Brotkrumen" id="brotkrumen">
+				<a href="index.html">Startseite</a>
+				<span>›</span>
+				<a href="zukunft.html">Zukunftsprojekte</a>
+				<span>›</span>
+				<a href="netzausbau.html">Netzausbau</a>
+			</nav>
+		</div>
+
+		<!-- Reiter: Übersicht, Projekt, Bauabschnitte, Bautagebuch, Fragen, Bilder, Liniennetz 2020+ -->
+		<div class="seitenbreite">
+			<nav class="netzausbau-reiter" id="netzausbau-reiter" aria-label="Bereiche des Netzausbaus"></nav>
+		</div>
+
+		<!-- Hier setzt netzausbau.js den Inhalt ein (Übersicht, Seite, Bautagebuch oder Eintrag). -->
+		<div class="seitenbreite" id="netzausbau">
+			<div class="lade-kreisel"></div>
+		</div>
+
+	</main>
+
+	<!-- ===================== FUSSBEREICH (wie index.html) ===================== -->
+	<footer class="fussbereich">
+		<div class="seitenbreite">
+			<div class="fussbereich-spalten">
+				<div>
+					<h3>Unterwegs</h3>
+					<ul>
+						<li><a href="verbindungen.html">Verbindungen</a></li>
+						<li><a href="abfahrten.html">Abfahrten</a></li>
+						<li><a href="karte.html">Interaktive Karte</a></li>
+						<li><a href="linien.html">Alle Linien</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Aktuell</h3>
+					<ul>
+						<li><a href="stoerungen.html">Störungen</a></li>
+						<li><a href="neuigkeiten.html">Neuigkeiten</a></li>
+						<li><a href="tickets.html">Fahrpreise</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>MVB</h3>
+					<ul>
+						<li><a href="unternehmen.html">Unternehmen</a></li>
+						<li><a href="karriere.html">Karriere</a></li>
+						<li><a href="zukunft.html">Zukunftsprojekte</a></li>
+						<li><a href="service.html">Service und Kontakt</a></li>
+					</ul>
+				</div>
+				<div>
+					<h3>Kontakt</h3>
+					<ul>
+						<li><a href="tel:+493915480">0391 548-0</a></li>
+						<li><a href="tel:+498005481245">Kundenservice 0800 548 1245</a></li>
+						<li><a href="mailto:info@mvbnet.de">info@mvbnet.de</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="fussbereich-unten">
+				<p>&copy; Magdeburger Verkehrsbetriebe GmbH &amp; Co. KG</p>
+				<nav aria-label="Rechtliches">
+					<a href="seite.html?id=impressum">Impressum</a>
+					<a href="seite.html?id=datenschutzbestimmungen">Datenschutz</a>
+					<a href="seite.html?id=barrierefreiheitserklaerung">Barrierefreiheit</a>
+				</nav>
+			</div>
+		</div>
+	</footer>
+
+	<button class="hilfe-knopf" id="hilfe-knopf" type="button" aria-label="Hilfe"></button>
+
+	<!-- ===================== SKRIPTE (Reihenfolge wie index.html) ===================== -->
+	<script src="assets/js/grundlagen.js"></script>
+	<!-- Sprache: Deutsch, English oder Einfache Sprache (übersetzt die Seite, wenn gewählt). -->
+	<script src="assets/js/sprache.js"></script>
+	<script src="assets/js/seite.js"></script>
+	<script src="assets/js/linien.js"></script>
+	<script src="assets/js/liniennetz.js"></script>
+	<script src="assets/js/fahrplan.js"></script>
+	<script src="assets/js/meldungen.js"></script>
+	<script src="assets/js/karten.js"></script>
+	<script src="assets/js/bausteine.js"></script>
+	<!-- OTTO, der digitale Assistent (Chat-Fenster am grünen Sprechblasen-Knopf). -->
+	<script src="assets/js/otto.js"></script>
+	<!-- Nur für diese Seite. -->
+	<script src="assets/js/seiten/netzausbau.js"></script>
+</body>
+</html>

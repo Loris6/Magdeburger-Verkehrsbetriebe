@@ -23,7 +23,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 		const bild = erstesBild(projekt.html);
 		// Kurzer Text: die ersten ca. 160 Zeichen ohne WordPress-Kürzel.
 		const text = gekuerzt(textAusHtml(projekt.html).replace(/\[[^\]]*\]/g, "").replace(/-->/g, ""), 160);
-		return '<a class="projekt-kachel" href="seite.html?id=' + encodeURIComponent(projekt.kurzname) + '">' +
+		// Der Netzausbau hat eine eigene, große Seite (alles von mvbnetzausbau.de).
+		const adresse = projekt.kurzname === "netzausbau" ? "netzausbau.html" : "seite.html?id=" + encodeURIComponent(projekt.kurzname);
+		return '<a class="projekt-kachel" href="' + adresse + '">' +
 			(bild ? '<img src="' + sichererText(bild) + '" alt="" loading="lazy">' : '<span class="projekt-ohne-bild">' + symbol("stern") + "</span>") +
 			'<span class="projekt-text"><h3>' + sichererText(projekt.titel) + "</h3><p>" + sichererText(text) + "</p></span>" +
 			"</a>";

@@ -94,6 +94,7 @@ const EIGENE_SEITEN = {
 	"onlinebewerbung": "bewerbung.html",
 	"unternehmen": "unternehmen.html",
 	"service": "service.html",
+	"netzausbau": "netzausbau.html",
 	"datenschutz": "seite.html?id=datenschutzbestimmungen"
 };
 
@@ -110,6 +111,10 @@ function interneAdresse(adresse) {
 		ziel = new URL(adresse, "https://www.mvbnet.de/");
 	} catch (fehler) {
 		return null;
+	}
+	// mvbnetzausbau.de (2. Nord-Süd-Verbindung) ist komplett auf netzausbau.html übernommen.
+	if (/(^|\.)mvbnetzausbau\.de$/i.test(ziel.hostname)) {
+		return netzausbauAdresse(ziel);
 	}
 	// Fremde Seiten (z. B. marego.de) bleiben unverändert.
 	if (!/(^|\.)mvbnet\.de$/i.test(ziel.hostname)) {
@@ -135,6 +140,43 @@ function interneAdresse(adresse) {
 	}
 	// Alles andere zeigt seite.html an (Seiten UND einzelne Meldungen).
 	return "seite.html?id=" + encodeURIComponent(kurzname);
+}
+
+// Kurzname einer Netzausbau-Adresse: letztes Stück des Pfads, nur a–z, 0–9 und „-“ (Emojis fallen weg).
+// Genau so rechnet tools/fetch-netzausbau.mjs.
+function netzausbauKurzname(pfad) {
+	const teile = String(pfad || "").split("/").filter(Boolean);
+	let letztes = teile.length ? teile[teile.length - 1] : "start";
+	try {
+		letztes = decodeURIComponent(letztes);
+	} catch (fehler) {
+		// bleibt, wie es ist
+	}
+	return letztes.toLowerCase().replace(/[^a-z0-9-]+/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "") || "start";
+}
+
+// Adresse auf mvbnetzausbau.de → Adresse auf netzausbau.html.
+//   /bauabschnitte/ba-3-reform/   → netzausbau.html?id=ba-3-reform
+//   /2026/12/04/erste-schienen/   → netzausbau.html?beitrag=erste-schienen   (Bautagebuch)
+//   /files/…pdf                   → bleibt (Dateien gibt es nur dort)
+function netzausbauAdresse(ziel) {
+	if (/\/(files|wp-content)\//.test(ziel.pathname) || /\.(pdf|jpe?g|png|gif|webp|mp4|docx?|zip)$/i.test(ziel.pathname)) {
+		return ziel.href;
+	}
+	if (/^\/\d{4}\/\d{2}\/\d{2}\//.test(ziel.pathname)) {
+		return "netzausbau.html?beitrag=" + netzausbauKurzname(ziel.pathname);
+	}
+	const kurzname = netzausbauKurzname(ziel.pathname);
+	if (kurzname === "start" || /^\d+$/.test(kurzname)) {
+		return "netzausbau.html";
+	}
+	if (/^\/(category|bautagebuch)\//.test(ziel.pathname)) {
+		return "netzausbau.html?id=bautagebuch";
+	}
+	if (/^(datenschutzerklaerung|impressum)$/.test(kurzname)) {
+		return "seite.html?id=" + (kurzname === "impressum" ? "impressum" : "datenschutzbestimmungen");
+	}
+	return "netzausbau.html?id=" + kurzname;
 }
 
 // Nimmt HTML von mvbnet.de und macht daraus sauberen Text in unserem Design:
@@ -313,6 +355,34 @@ function bereinigtesHtml(html) {
 		if (!element.textContent.trim() && !element.matches(".video-spieler") && !element.querySelector("img, table, .video-spieler")) {
 			element.remove();
 		}
+	});
+
+	// j2) Keine Text-Links, wo es anders geht:
+	//     – Liste, in der jeder Punkt nur ein Link ist → unsere Pfeil-Liste (ganze Zeile klickbar).
+	//     – Absatz, der nur aus einem Link besteht   → kleiner Knopf (Dateien mit Download-Symbol).
+	inhalt.querySelectorAll("ul").forEach(function (liste) {
+		const punkte = Array.from(liste.children);
+		const nurLinks = punkte.length && punkte.every(function (punkt) {
+			const link = punkt.querySelector("a[href]");
+			return link && !link.matches(".kontakt-knopf") && punkt.textContent.trim() === link.textContent.trim();
+		});
+		if (nurLinks) {
+			liste.className = "pfeil-liste";
+			punkte.forEach(function (punkt) {
+				const link = punkt.querySelector("a");
+				punkt.innerHTML = '<a href="' + sichererText(link.getAttribute("href")) + '"' + (link.target ? ' target="_blank" rel="noopener"' : "") + "><span>" +
+					sichererText(link.textContent.trim()) + "</span>" + symbol(/\.(pdf|docx?|xlsx?|zip)$/i.test(link.getAttribute("href")) ? "herunterladen" : "pfeil") + "</a>";
+			});
+		}
+	});
+	inhalt.querySelectorAll("p > a[href]:not(.kontakt-knopf)").forEach(function (link) {
+		const absatz = link.parentElement;
+		if (absatz.textContent.trim() !== link.textContent.trim() || absatz.querySelectorAll("a").length !== 1 || link.querySelector("img")) {
+			return;
+		}
+		const datei = /\.(pdf|docx?|xlsx?|zip)$/i.test(link.getAttribute("href"));
+		link.className = "knopf knopf-klein knopf-umrandet";
+		link.insertAdjacentHTML(datei ? "afterbegin" : "beforeend", symbol(datei ? "herunterladen" : "pfeil"));
 	});
 
 	// k) Telefonnummern im Text („0800 / 548 1245“) → anklickbarer Kontakt-Knopf (wie bei tel:-Links oben).

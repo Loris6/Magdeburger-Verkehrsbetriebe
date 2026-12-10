@@ -23,6 +23,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 	const bereich = document.querySelector("#seite");
 	const kurzname = leseAusAdresse("id");
+	// Der Netzausbau hat eine eigene Seite mit allem von mvbnetzausbau.de.
+	if (kurzname === "netzausbau") {
+		location.replace("netzausbau.html");
+		return;
+	}
 	const seite = kurzname ? await ladeSeite(kurzname) : null;
 
 	// Keine Seite? Vielleicht ist es eine Meldung → dorthin weiterleiten.

@@ -38,6 +38,8 @@
      25. Bilder: ©-Kasten und große Ansicht
      26. Eigener Videoplayer
      27. Otto – der digitale Assistent
+     28. Netzausbau (netzausbau.html)
+     29. Netz und Linien (linien.html)
    ===================================================================== */
 
 
@@ -45,8 +47,48 @@
    1. GRUNDEINSTELLUNGEN
    ===================================================================== */
 
-/* Schriftart Rubik von Google laden (kostenlos, gut lesbar). */
+/* Schriftart Rubik von Google laden (kostenlos, gut lesbar).
+   Rubik ist der ERSATZ für Pluto: Fehlt Pluto, sieht man Rubik. Welche Schrift gilt,
+   steht in variables.css (Abschnitt 0, „--schrift“). */
 @import url("https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap");
+
+/* Schriftart „Pluto Sans Cond“ (die Hausschrift der MVB, schmal geschnitten).
+   Pluto ist eine Kauf-Schrift (HVD Fonts) – die Dateien dürfen nur mit Lizenz auf die Seite.
+   So geht es: die Dateien in den Ordner assets/fonts/ legen, mit genau diesen Namen:
+     PlutoSansCond-Regular.woff2   (normale Schrift)
+     PlutoSansCond-Medium.woff2    (halbfett – wenn nicht vorhanden, nimmt der Browser Bold)
+     PlutoSansCond-Bold.woff2      (fett: Überschriften, Knöpfe)
+   „local(…)“ = ist Pluto auf dem Computer installiert, wird diese genommen.
+   „font-weight: 100 450“ = diese Datei gilt für alle dünnen bis normalen Stärken. */
+@font-face {
+	font-family: "Pluto Sans Cond";  /* Name, unter dem wir die Schrift benutzen */
+	src: local("Pluto Sans Cond Regular"), local("PlutoSansCond-Regular"), local("Pluto Cond Regular"),
+		url("../fonts/PlutoSansCond-Regular.woff2") format("woff2"),
+		url("../fonts/PlutoSansCond-Regular.woff") format("woff"); /* zuerst installiert, dann unsere Datei */
+	font-weight: 100 450;            /* dünn bis normal */
+	font-style: normal;              /* nicht kursiv */
+	font-display: swap;              /* Text sofort zeigen (mit Ersatzschrift), Pluto einsetzen, sobald geladen */
+}
+
+@font-face {
+	font-family: "Pluto Sans Cond";  /* gleiche Familie, andere Stärke */
+	src: local("Pluto Sans Cond Medium"), local("PlutoSansCond-Medium"), local("Pluto Cond Medium"),
+		url("../fonts/PlutoSansCond-Medium.woff2") format("woff2"),
+		url("../fonts/PlutoSansCond-Bold.woff2") format("woff2"); /* kein Medium da → Bold */
+	font-weight: 451 600;            /* halbfett */
+	font-style: normal;              /* nicht kursiv */
+	font-display: swap;              /* (siehe oben) */
+}
+
+@font-face {
+	font-family: "Pluto Sans Cond";  /* gleiche Familie, fett */
+	src: local("Pluto Sans Cond Bold"), local("PlutoSansCond-Bold"), local("Pluto Cond Bold"),
+		url("../fonts/PlutoSansCond-Bold.woff2") format("woff2"),
+		url("../fonts/PlutoSansCond-Bold.woff") format("woff");
+	font-weight: 601 900;            /* fett bis ganz fett */
+	font-style: normal;              /* nicht kursiv */
+	font-display: swap;              /* (siehe oben) */
+}
 
 /* Das Sternchen * meint ALLE Elemente. ::before und ::after sind
    unsichtbare Zusatz-Elemente, die CSS selbst erzeugen kann. */
@@ -78,7 +120,7 @@ html {
 
 body {
 	margin: 0;                       /* Browser geben dem body sonst 8px Rand – den wollen wir nicht. */
-	font-family: "Rubik", Arial, sans-serif; /* Schrift Rubik; falls sie nicht lädt: Arial, sonst irgendeine serifenlose. */
+	font-family: var(--schrift);     /* Schrift aus variables.css (Pluto, sonst Rubik, sonst Arial). */
 	font-size: 17px;                 /* Grundschriftgröße der Seite. */
 	line-height: 1.5;                /* Zeilenabstand = 1,5 × Schriftgröße. Gut lesbar. */
 	color: var(--farbe-text);        /* Schriftfarbe. */
@@ -90,7 +132,11 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--schrift-ueberschrift); /* Überschriften-Schrift aus variables.css (Pluto Bold). */
 	margin: 0;                       /* Überschriften haben vom Browser einen Abstand – wir setzen ihn selbst. */
 	line-height: 1.2;                /* Überschriften enger setzen als Fließtext. */
 }
@@ -500,13 +546,64 @@ body[data-bereich="start"] main {
 	color: var(--farbe-text-grau);   /* Grau. */
 }
 
-/* „Bewegungen reduzieren“ (Darstellungs-Karte): alle Übergänge ausschalten. */
-html.bewegung-reduziert *,
-html.bewegung-reduziert *::before,
-html.bewegung-reduziert *::after {
-	transition: none !important;     /* Keine weichen Übergänge … */
-	animation-duration: 0.01s !important; /* … und Animationen sofort fertig. */
-	scroll-behavior: auto !important; /* Kein weiches Scrollen. */
+/* Ist im Betriebssystem „Bewegung reduzieren“ eingeschaltet: alle Übergänge ausschalten. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition: none !important;     /* Keine weichen Übergänge … */
+		animation-duration: 0.01s !important; /* … und Animationen sofort fertig. */
+		scroll-behavior: auto !important; /* Kein weiches Scrollen. */
+	}
+}
+
+/* Sprachwahl in der Darstellungs-Karte: Deutsch | English nebeneinander */
+.sprach-wahl {
+	display: grid;                   /* zwei gleich breite Knöpfe */
+	grid-template-columns: 1fr 1fr;  /* (siehe oben) */
+	gap: 6px;                        /* Abstand */
+	margin-top: 6px;                 /* Abstand zu den Knöpfen darüber */
+	padding-top: 8px;                /* Abstand zur Trennlinie */
+	border-top: 1px solid var(--farbe-rahmen); /* Trennlinie */
+}
+
+.menue-karte .sprach-wahl button {
+	justify-content: center;         /* Text mittig */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 10px;             /* abgerundet */
+	font-weight: 600;                /* halbfett */
+}
+
+/* Gewählte Sprache: grün */
+.menue-karte .sprach-wahl button[aria-pressed="true"] {
+	border-color: var(--farbe-mvb-gruen); /* grüner Rahmen */
+	background: var(--farbe-mvb-gruen); /* grün */
+	color: #FFFFFF;                  /* weiß */
+}
+
+/* „Einfache Sprache“ ist an: Knopf grün umrandet */
+#einfach-knopf[aria-pressed="true"] {
+	color: var(--farbe-link);        /* grün */
+	font-weight: 700;                /* fett */
+}
+
+/* Einfache Sprache: etwas größere Schrift und mehr Zeilenabstand – liest sich leichter. */
+html[data-sprache="einfach"] body {
+	font-size: 19px;                 /* größer */
+	line-height: 1.7;                /* mehr Abstand zwischen den Zeilen */
+}
+
+/* Hinweis über übernommenen Texten („Nur auf Deutsch“ / „Nicht in Einfacher Sprache“) */
+.sprach-hinweis {
+	display: flex;                   /* Symbol und Text */
+	gap: 10px;                       /* Abstand */
+	align-items: center;             /* mittig */
+	margin-bottom: 20px;             /* Abstand zum Text */
+	padding: 12px 16px;              /* Innenabstand */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-hinweis-hintergrund); /* blau */
+	color: var(--farbe-hinweis-text); /* dunkelblau */
+	font-size: 15px;                 /* klein */
 }
 
 
@@ -1414,7 +1511,7 @@ textarea.feld-eingabe {
 	justify-content: center;         /* … und waagerecht */
 	height: 22px;                    /* Höhe */
 	min-width: 22px;                 /* Mindestbreite */
-	border: 1px solid rgba(255, 255, 255, 0.8); /* Feiner weißer Rand wie an der Haltestelle. */
+	border: 1.5px solid var(--farbe-zeichen-rand); /* Umrandung: hell = schwarz, dunkel = weiß (variables.css). */
 	border-radius: 4px;              /* leicht abgerundet */
 	color: #FFFFFF;                  /* weiße Schrift */
 	font-weight: 700;                /* fett */
@@ -1458,6 +1555,33 @@ textarea.feld-eingabe {
 .linie.gross .verkehrsmittel-zeichen {
 	width: 32px;                     /* quadratisch */
 	font-size: 10px;                 /* „Tram“ muss weiterhin hineinpassen */
+}
+
+/* Ganz große Variante (Kopf einer Linie auf linien.html?linie=…) */
+.linie.riesig .verkehrsmittel-zeichen,
+.linie.riesig .linien-nummer {
+	height: 56px;                    /* groß */
+	min-width: 56px;                 /* (siehe oben) */
+	font-size: 28px;                 /* große Nummer */
+	border-width: 2px;               /* kräftigere Umrandung */
+	border-radius: 8px;              /* runder */
+}
+
+.linie.riesig .verkehrsmittel-zeichen {
+	width: 56px;                     /* quadratisch */
+	font-size: 16px;                 /* „Tram“ passt hinein */
+}
+
+.linie.riesig .verkehrsmittel-zeichen.bus {
+	border-radius: 50%;              /* Bus bleibt ein Kreis */
+}
+
+.linie.riesig .linien-nummer.bus {
+	border-radius: 28px;             /* Busnummer bleibt eine Pille */
+}
+
+.linie.riesig {
+	gap: 6px;                        /* etwas mehr Abstand */
 }
 
 /* Status-Farben einer Fahrt */
@@ -2326,7 +2450,7 @@ button.kachel {
 
 .maplibregl-popup-content {
 	border-radius: 10px !important;  /* Popups der Kartenbibliothek an unseren Stil anpassen. */
-	font-family: "Rubik", Arial, sans-serif; /* unsere Schrift */
+	font-family: var(--schrift);     /* unsere Schrift (variables.css) */
 	color: #1F2421;                  /* dunkle Schrift (Popup ist immer weiß) */
 }
 
@@ -4014,5 +4138,866 @@ button.kachel {
 
 	body.otto-offen .hilfe-knopf {
 		display: none;               /* Knopf verdeckt sonst die Eingabe */
+	}
+}
+
+
+/* =====================================================================
+   28. NETZAUSBAU (netzausbau.html – alles von mvbnetzausbau.de)
+   ===================================================================== */
+
+/* Reiter unter den Brotkrumen: Übersicht, Projekt, Bauabschnitte … */
+.netzausbau-reiter {
+	display: flex;                   /* nebeneinander */
+	gap: 8px;                        /* Abstand */
+	overflow-x: auto;                /* auf dem Handy seitlich wischen */
+	padding: 4px 0 12px;             /* Platz für den Schatten */
+	margin-bottom: 8px;              /* Abstand zum Inhalt */
+	scrollbar-width: none;           /* keine Scrollleiste (Firefox) */
+}
+
+.netzausbau-reiter::-webkit-scrollbar {
+	display: none;                   /* keine Scrollleiste (Chrome, Safari) */
+}
+
+.netzausbau-reiter a {
+	display: inline-flex;            /* Symbol und Text nebeneinander */
+	align-items: center;             /* mittig */
+	gap: 8px;                        /* Abstand */
+	flex-shrink: 0;                  /* nicht zusammenquetschen */
+	padding: 10px 16px;              /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 999px;            /* ganz rund (Pille) */
+	background: var(--farbe-kachel); /* weiß */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	font-weight: 600;                /* halbfett */
+	font-size: 15px;                 /* etwas kleiner */
+	white-space: nowrap;             /* nicht umbrechen */
+}
+
+.netzausbau-reiter a:hover {
+	border-color: var(--farbe-mvb-gruen); /* grüner Rahmen beim Überfahren */
+}
+
+/* Aktiver Reiter: grün gefüllt */
+.netzausbau-reiter a[aria-current] {
+	border-color: var(--farbe-mvb-gruen); /* grüner Rahmen */
+	background: var(--farbe-mvb-gruen); /* grün */
+	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+}
+
+/* Großes Bild der Übersicht mit Titel unten links */
+.netzausbau-buehne {
+	position: relative;              /* Text und ©-Kasten richten sich daran aus */
+	min-height: 420px;               /* Höhe */
+	display: flex;                   /* Text … */
+	align-items: flex-end;           /* … unten */
+	border-radius: 20px;             /* abgerundet */
+	overflow: hidden;                /* Bild an den Ecken abschneiden */
+	background: var(--farbe-mvb-gruen-dunkel); /* grün, solange das Bild lädt */
+	color: #FFFFFF;                  /* weiße Schrift */
+}
+
+.netzausbau-buehne > img {
+	position: absolute;              /* hinter dem Text */
+	inset: 0;                        /* volle Fläche */
+	width: 100%;                     /* volle Breite */
+	height: 100%;                    /* volle Höhe */
+	object-fit: cover;               /* füllen, ohne zu verzerren */
+}
+
+/* Dunkler Verlauf von unten, damit der Text lesbar ist */
+.netzausbau-buehne::after {
+	content: "";                     /* nötig für ::after */
+	position: absolute;              /* über dem Bild */
+	inset: 0;                        /* volle Fläche */
+	background: linear-gradient(0deg, rgba(0, 40, 20, 0.85) 0%, rgba(0, 40, 20, 0.2) 55%, rgba(0, 0, 0, 0) 100%); /* unten dunkelgrün → oben durchsichtig */
+	pointer-events: none;            /* Klicks gehen durch (©-Kasten) */
+}
+
+.netzausbau-buehne-text {
+	position: relative;              /* vor dem Verlauf */
+	z-index: 1;                      /* (siehe oben) */
+	padding: 32px 36px 80px;         /* Innenabstand (unten Platz für die Zahlen) */
+	max-width: 720px;                /* nicht zu breit */
+}
+
+.netzausbau-buehne-text h1 {
+	font-size: 44px;                 /* groß */
+	line-height: 1.1;                /* eng */
+	margin: 10px 0 8px;              /* Abstand */
+	color: #FFFFFF;                  /* weiß */
+}
+
+.netzausbau-buehne-text p {
+	font-size: 19px;                 /* etwas größer */
+	opacity: 0.9;                    /* leicht gedämpft */
+}
+
+/* Kleine grüne Marke „MVB-Netzausbau“ über dem Titel */
+.netzausbau-marke {
+	display: inline-flex;            /* Symbol und Text */
+	align-items: center;             /* mittig */
+	gap: 8px;                        /* Abstand */
+	padding: 6px 12px;               /* Innenabstand */
+	border-radius: 999px;            /* Pille */
+	background: var(--farbe-mvb-gruen); /* grün */
+	font-weight: 700;                /* fett */
+	font-size: 14px;                 /* klein */
+}
+
+.netzausbau-buehne > .bild-copyright {
+	z-index: 2;                      /* ©-Kasten über dem Verlauf */
+}
+
+/* Vier Zahlen unter dem Bild */
+.netzausbau-zahlen {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(4, 1fr); /* vier Spalten */
+	gap: 16px;                       /* Abstand */
+	margin-top: -48px;               /* ragt in das Bild hinein */
+	padding: 0 24px;                 /* Abstand zum Rand */
+	position: relative;              /* über dem Bild */
+	z-index: 3;                      /* (siehe oben) */
+}
+
+.netzausbau-zahlen div {
+	display: flex;                   /* Zahl und Text untereinander */
+	flex-direction: column;          /* (siehe oben) */
+	gap: 4px;                        /* Abstand */
+	padding: 20px;                   /* Innenabstand */
+	border-radius: 14px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	box-shadow: 0 10px 28px var(--farbe-schatten); /* Schatten */
+}
+
+.netzausbau-zahlen strong {
+	font-size: 32px;                 /* große Zahl */
+	line-height: 1;                  /* eng */
+	color: var(--farbe-link);        /* grün */
+}
+
+.netzausbau-zahlen span {
+	font-size: 15px;                 /* klein */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.netzausbau-einleitung {
+	max-width: 820px;                /* angenehme Zeilenlänge */
+	margin-top: 40px;                /* Abstand */
+	font-size: 19px;                 /* etwas größer */
+}
+
+.netzausbau-einleitung p + p {
+	margin-top: 14px;                /* Abstand zwischen Absätzen */
+}
+
+/* Schild „Im Bau“ (orange) / „Fertiggestellt“ (grün) */
+.bauabschnitt-stand {
+	display: inline-flex;            /* Symbol und Text */
+	align-items: center;             /* mittig */
+	gap: 6px;                        /* Abstand */
+	width: fit-content;              /* nur so breit wie nötig */
+	margin-bottom: 8px;              /* Abstand zum Titel */
+	padding: 4px 10px;               /* Innenabstand */
+	border-radius: 6px;              /* leicht abgerundet */
+	background: var(--farbe-erfolg-hintergrund); /* grün */
+	color: var(--farbe-erfolg-text); /* dunkelgrün */
+	font-size: 14px;                 /* klein */
+	font-weight: 700;                /* fett */
+}
+
+.bauabschnitt-stand.im-bau {
+	background: #FDEBD3;             /* orange */
+	color: #7A3E06;                  /* dunkelorange */
+}
+
+:root[data-farbschema="dunkel"] .bauabschnitt-stand.im-bau {
+	background: #4A2E12;             /* dunkles Orange im dunklen Modus */
+	color: #FFD3A3;                  /* helle Schrift */
+}
+
+.bauabschnitt-stand .symbol {
+	width: 16px;                     /* kleines Symbol */
+	height: 16px;                    /* (siehe oben) */
+}
+
+/* Bautagebuch-Karte: Datum über dem Titel */
+.bautagebuch-karte .neuigkeit-datum {
+	display: block;                  /* eigene Zeile */
+	margin-bottom: 8px;              /* Abstand zum Titel */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.bautagebuch-karte h3 {
+	font-size: 18px;                 /* etwas kleiner */
+	line-height: 1.35;               /* eng */
+}
+
+/* Seite: Text links, Kästen rechts */
+.netzausbau-spalten {
+	display: grid;                   /* Raster */
+	grid-template-columns: minmax(0, 1fr) 320px; /* Text breit, Seitenleiste 320px */
+	gap: 48px;                       /* Abstand */
+	align-items: start;              /* oben bündig */
+}
+
+.netzausbau-seitenleiste {
+	position: sticky;                /* bleibt beim Scrollen stehen … */
+	top: 100px;                      /* … unter der schwebenden Leiste */
+	display: flex;                   /* Kästen … */
+	flex-direction: column;          /* … untereinander */
+	gap: 20px;                       /* Abstand */
+}
+
+.netzausbau-kasten {
+	padding: 20px;                   /* Innenabstand */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 14px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+}
+
+.netzausbau-kasten h3 {
+	margin-bottom: 10px;             /* Abstand zur Liste */
+	font-size: 18px;                 /* etwas kleiner */
+}
+
+/* aktuelle Seite in der Seitenleiste grün */
+.netzausbau-kasten a[aria-current] {
+	color: var(--farbe-link);        /* grün */
+	font-weight: 700;                /* fett */
+}
+
+.netzausbau-kacheln {
+	margin: 8px 0 40px;              /* Abstand */
+}
+
+/* Bautagebuch: Suchfeld und Jahres-Knöpfe */
+.bautagebuch-filter {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 16px;                       /* Abstand */
+	align-items: center;             /* mittig */
+	margin-bottom: 28px;             /* Abstand zur Liste */
+}
+
+.bautagebuch-suche {
+	flex: 1 1 280px;                 /* wächst mit, mindestens 280px */
+	max-width: 420px;                /* nicht zu breit */
+}
+
+.bautagebuch-filter .auswahl-knoepfe {
+	margin: 0;                       /* kein zusätzlicher Abstand */
+}
+
+.netzausbau-beitrag {
+	margin: 0 auto;                  /* mittig */
+	padding: 0;                      /* .lese-breite bringt sonst Innenabstand mit */
+}
+
+/* Tablets und Handys */
+@media (max-width: 1000px) {
+	.netzausbau-spalten {
+		grid-template-columns: minmax(0, 1fr); /* Seitenleiste unter den Text */
+	}
+
+	.netzausbau-seitenleiste {
+		position: static;            /* nicht mehr stehen bleiben */
+	}
+
+	.netzausbau-zahlen {
+		grid-template-columns: repeat(2, 1fr); /* zwei Spalten */
+	}
+}
+
+@media (max-width: 600px) {
+	.netzausbau-buehne {
+		min-height: 340px;           /* etwas niedriger */
+		border-radius: 14px;         /* weniger rund */
+	}
+
+	.netzausbau-buehne-text {
+		padding: 22px 20px 64px;     /* unten Platz für die Zahlen */
+	}
+
+	.netzausbau-buehne-text h1 {
+		font-size: 30px;             /* kleiner */
+	}
+
+	.netzausbau-zahlen {
+		padding: 0 10px;             /* weniger Rand */
+		gap: 10px;                   /* weniger Abstand */
+	}
+
+	.netzausbau-zahlen div {
+		padding: 14px;               /* weniger Innenabstand */
+	}
+
+	.netzausbau-zahlen strong {
+		font-size: 24px;             /* kleinere Zahl */
+	}
+}
+
+
+/* =====================================================================
+   29. NETZ UND LINIEN (linien.html, seiten/linienuebersicht.js)
+   ===================================================================== */
+
+/* Schalter oben: Alle | Straßenbahn | Bus | Nacht – und das Suchfeld daneben */
+.netz-steuerung {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 16px;                       /* Abstand */
+	align-items: center;             /* mittig */
+	margin-bottom: 24px;             /* Abstand zum Netzplan */
+}
+
+.netz-schalter {
+	display: inline-flex;            /* Knöpfe nebeneinander */
+	gap: 4px;                        /* kleiner Abstand */
+	padding: 5px;                    /* Innenabstand der Schiene */
+	border-radius: 14px;             /* abgerundet */
+	background: var(--farbe-hintergrund-grau); /* graue Schiene */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	max-width: 100%;                 /* nie breiter als der Platz */
+	overflow-x: auto;                /* auf dem Handy wischen */
+	scrollbar-width: none;           /* keine Scrollleiste */
+}
+
+.netz-schalter button {
+	display: inline-flex;            /* Symbol, Text, Zahl */
+	align-items: center;             /* mittig */
+	gap: 8px;                        /* Abstand */
+	flex-shrink: 0;                  /* nicht quetschen */
+	padding: 10px 16px;              /* Innenabstand */
+	border: 0;                       /* kein Rahmen */
+	border-radius: 10px;             /* abgerundet */
+	background: transparent;         /* durchsichtig */
+	font-weight: 600;                /* halbfett */
+	color: var(--farbe-text-grau);   /* grau, solange nicht gewählt */
+}
+
+.netz-schalter button small {
+	padding: 1px 8px;                /* kleine Zahl in einer Pille */
+	border-radius: 999px;            /* Pille */
+	background: var(--farbe-rahmen); /* grau */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	font-size: 13px;                 /* klein */
+}
+
+/* Gewählter Schalter: weiß und erhaben */
+.netz-schalter button[aria-selected="true"] {
+	background: var(--farbe-kachel); /* weiß */
+	color: var(--farbe-text);        /* dunkle Schrift */
+	box-shadow: 0 2px 10px var(--farbe-schatten); /* Schatten */
+}
+
+.netz-schalter button[aria-selected="true"] small {
+	background: var(--farbe-mvb-gruen); /* grüne Zahl */
+	color: #FFFFFF;                  /* weiß */
+}
+
+.netz-schalter-strassenbahn[aria-selected="true"] .symbol { color: var(--farbe-zeichen-strassenbahn); } /* rot */
+.netz-schalter-bus[aria-selected="true"] .symbol { color: var(--farbe-zeichen-bus); }                   /* lila */
+.netz-schalter-nacht[aria-selected="true"] .symbol { color: #3B5BB5; }                                  /* nachtblau */
+
+.netz-suche {
+	flex: 1 1 280px;                 /* wächst mit */
+	max-width: 460px;                /* nicht zu breit */
+}
+
+/* Netzplan-Kasten */
+.netzplan-kasten {
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 20px;             /* abgerundet */
+	background:
+		radial-gradient(circle, var(--farbe-rahmen) 1px, transparent 1.2px) 0 0 / 22px 22px, /* feines Punktraster wie Millimeterpapier */
+		var(--farbe-kachel);         /* weiß */
+	overflow: hidden;                /* Ecken */
+}
+
+.netzplan-kopf {
+	display: flex;                   /* Titel und Text */
+	flex-wrap: wrap;                 /* umbrechen */
+	align-items: baseline;           /* Grundlinie */
+	justify-content: space-between;  /* links/rechts */
+	gap: 8px 24px;                   /* Abstand */
+	padding: 22px 24px 0;            /* Innenabstand */
+}
+
+.netzplan-kopf p {
+	color: var(--farbe-text-grau);   /* grau */
+	font-size: 15px;                 /* klein */
+}
+
+.netzplan-flaeche {
+	padding: 8px 12px;               /* Innenabstand */
+}
+
+.netzplan {
+	display: block;                  /* Block */
+	width: 100%;                     /* volle Breite */
+	height: auto;                    /* Höhe passend */
+	max-height: 780px;               /* nicht zu hoch */
+}
+
+/* Jede Linie im Netzplan */
+.netzplan-linie {
+	fill: none;                      /* nur Strich, keine Fläche */
+	stroke-linecap: round;           /* runde Enden */
+	stroke-linejoin: round;          /* runde Ecken */
+	cursor: pointer;                 /* anklickbar */
+	transition: opacity 0.2s, stroke-width 0.2s; /* weich */
+}
+
+.netzplan-linie.nacht {
+	stroke-dasharray: 2 9;           /* Nachtlinien gepunktet */
+}
+
+:root[data-farbschema="dunkel"] .netzplan-linie.nacht {
+	stroke: #6F8BE0;                 /* im Dunkeln helleres Nachtblau */
+}
+
+.netzplan-linie.blass {
+	opacity: 0.12;                   /* nicht gewählte Linien fast unsichtbar */
+}
+
+/* Maus über einer Linie: alle anderen blass */
+.hat-markierung .netzplan-linie {
+	opacity: 0.12;                   /* blass */
+}
+
+.hat-markierung .netzplan-linie.markiert {
+	opacity: 1;                      /* die eine kräftig */
+	stroke-width: 10;                /* dicker */
+}
+
+/* Knotenpunkte: weißer Kreis mit dunklem Rand (wie im gedruckten Netzplan) */
+.netzplan-knoten {
+	fill: var(--farbe-kachel);       /* weiß */
+	stroke: var(--farbe-zeichen-rand); /* schwarz (hell) / weiß (dunkel) */
+	stroke-width: 2.5;               /* Randdicke */
+	pointer-events: none;            /* Klicks gehen zur Linie */
+}
+
+.netzplan-name {
+	font-size: 21px;                 /* Schriftgröße im Plan */
+	font-weight: 700;                /* fett */
+	fill: var(--farbe-text);         /* Schriftfarbe */
+	paint-order: stroke;             /* weißer Rand UNTER der Schrift … */
+	stroke: var(--farbe-kachel);     /* … damit sie auf Linien lesbar bleibt */
+	stroke-width: 5px;               /* (siehe oben) */
+	stroke-linejoin: round;          /* runde Ecken */
+	pointer-events: none;            /* Klicks gehen zur Linie */
+}
+
+/* Legende: alle Linien-Zeichen unter dem Plan */
+.netzplan-legende {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 8px;                        /* Abstand */
+	padding: 4px 24px 22px;          /* Innenabstand */
+}
+
+.netzplan-legende a {
+	padding: 4px;                    /* etwas Fläche zum Klicken */
+	border-radius: 8px;              /* abgerundet */
+}
+
+.netzplan-legende a:hover {
+	background: var(--farbe-hintergrund-grau); /* grau beim Überfahren */
+}
+
+/* Gruppe (Straßenbahn / Bus / Nacht) */
+.linien-gruppe-kopf {
+	display: flex;                   /* Symbol und Text */
+	gap: 16px;                       /* Abstand */
+	align-items: center;             /* mittig */
+	margin-bottom: 20px;             /* Abstand zu den Karten */
+}
+
+.linien-gruppe-kopf h2 small {
+	font-size: 17px;                 /* kleine Zahl hinter dem Titel */
+	color: var(--farbe-text-grau);   /* grau */
+	font-weight: 600;                /* halbfett */
+}
+
+.linien-gruppe-kopf p {
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.linien-gruppe-symbol {
+	display: grid;                   /* Symbol mittig */
+	place-items: center;             /* (siehe oben) */
+	width: 52px;                     /* Größe */
+	height: 52px;                    /* (siehe oben) */
+	border-radius: 14px;             /* abgerundet */
+	border: 2px solid var(--farbe-zeichen-rand); /* Umrandung schwarz/weiß wie die Linien-Zeichen */
+	color: #FFFFFF;                  /* weißes Symbol */
+	flex-shrink: 0;                  /* nicht quetschen */
+}
+
+.linien-gruppe-strassenbahn .linien-gruppe-symbol { background: var(--farbe-zeichen-strassenbahn); } /* rot */
+.linien-gruppe-bus .linien-gruppe-symbol { background: var(--farbe-zeichen-bus); border-radius: 50%; } /* lila Kreis */
+.linien-gruppe-nacht .linien-gruppe-symbol { background: var(--farbe-linie-nacht); }                  /* nachtblau */
+
+.linien-karten {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); /* so viele Spalten wie passen */
+	gap: 14px;                       /* Abstand */
+}
+
+/* Eine Linien-Karte: Farbstreifen links in Linienfarbe */
+.linien-karte {
+	position: relative;              /* für den Farbstreifen */
+	display: flex;                   /* Zeichen, Text, Pfeil */
+	align-items: center;             /* mittig */
+	gap: 16px;                       /* Abstand */
+	padding: 16px 18px 16px 24px;    /* links Platz für den Streifen */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 14px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	overflow: hidden;                /* Streifen an den Ecken abschneiden */
+	transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; /* weich */
+}
+
+.linien-karte::before {
+	content: "";                     /* nötig für ::before */
+	position: absolute;              /* frei */
+	left: 0;                         /* ganz links … */
+	top: 0;                          /* … über die volle Höhe */
+	bottom: 0;                       /* (siehe oben) */
+	width: 6px;                      /* Streifenbreite */
+	background: var(--linienfarbe);  /* Linienfarbe */
+}
+
+.linien-karte:hover {
+	color: var(--farbe-text);        /* Schrift bleibt */
+	border-color: var(--linienfarbe); /* Rahmen in Linienfarbe */
+	box-shadow: 0 10px 26px var(--farbe-schatten); /* hebt sich ab */
+	transform: translateY(-2px);     /* leicht nach oben */
+}
+
+.linien-karte-text {
+	display: flex;                   /* Strecke und Zahlen … */
+	flex-direction: column;          /* … untereinander */
+	gap: 3px;                        /* Abstand */
+	min-width: 0;                    /* darf schrumpfen (lange Namen) */
+	flex: 1;                         /* nimmt den Platz */
+}
+
+/* Mini-Strecke in der Karte: Start oben, Ziel unten, links zwei Punkte mit Strich dazwischen */
+.linien-karte-strecke {
+	position: relative;              /* für den Strich */
+	display: flex;                   /* Start und Ziel … */
+	flex-direction: column;          /* … untereinander */
+	gap: 6px;                        /* Abstand */
+	padding-left: 20px;              /* Platz für die Punkte */
+	font-weight: 700;                /* fett */
+	line-height: 1.3;                /* eng */
+}
+
+.linien-karte-strecke span {
+	position: relative;              /* für den Punkt */
+}
+
+/* Punkt vor Start und Ziel */
+.linien-karte-strecke span::before {
+	content: "";                     /* nötig für ::before */
+	position: absolute;              /* frei */
+	left: -20px;                     /* links neben dem Namen */
+	top: 0.38em;                     /* auf Höhe der ersten Zeile */
+	width: 10px;                     /* Größe */
+	height: 10px;                    /* (siehe oben) */
+	border-radius: 50%;              /* Kreis */
+	border: 2px solid var(--linienfarbe); /* Ring in Linienfarbe */
+	background: var(--farbe-kachel); /* innen weiß */
+}
+
+/* Strich zwischen den beiden Punkten */
+.linien-karte-strecke::before {
+	content: "";                     /* nötig für ::before */
+	position: absolute;              /* frei */
+	left: 6px;                       /* mittig unter den Punkten */
+	top: 0.9em;                      /* vom ersten Punkt … */
+	bottom: 0.9em;                   /* … bis zum letzten */
+	width: 2px;                      /* dünn */
+	background: var(--linienfarbe);  /* Linienfarbe */
+}
+
+.linien-karte small {
+	color: var(--farbe-text-grau);   /* grau */
+	font-size: 14px;                 /* klein */
+}
+
+.linien-karte-weiter {
+	color: var(--farbe-text-grau);   /* grauer Pfeil */
+}
+
+.linien-karte:hover .linien-karte-weiter {
+	color: var(--farbe-link);        /* grün beim Überfahren */
+}
+
+/* ---------- Eine Linie ---------- */
+.linie-kopf {
+	position: relative;              /* für den Farbbalken */
+	display: flex;                   /* Zeichen, Text, Knöpfe */
+	flex-wrap: wrap;                 /* umbrechen */
+	align-items: center;             /* mittig */
+	gap: 20px 28px;                  /* Abstand */
+	padding: 30px 28px 26px;         /* Innenabstand (oben Platz für den Balken) */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 20px;             /* abgerundet */
+	background: linear-gradient(135deg, color-mix(in srgb, var(--linienfarbe) 14%, var(--farbe-kachel)), var(--farbe-kachel) 60%); /* zarter Schimmer in Linienfarbe */
+	overflow: hidden;                /* Ecken */
+}
+
+.linie-kopf::before {
+	content: "";                     /* nötig für ::before */
+	position: absolute;              /* frei */
+	left: 0;                         /* ganz oben über die volle Breite */
+	right: 0;                        /* (siehe oben) */
+	top: 0;                          /* (siehe oben) */
+	height: 8px;                     /* Balkenhöhe */
+	background: var(--linienfarbe);  /* Linienfarbe */
+}
+
+.linie-kopf-text {
+	flex: 1 1 320px;                 /* nimmt den Platz */
+	min-width: 0;                    /* darf schrumpfen */
+}
+
+.linie-kopf-text h2 {
+	font-size: 28px;                 /* groß */
+	margin: 6px 0 12px;              /* Abstand */
+}
+
+.linie-kopf-gruppe {
+	display: inline-flex;            /* Symbol und Text */
+	align-items: center;             /* mittig */
+	gap: 6px;                        /* Abstand */
+	font-weight: 700;                /* fett */
+	color: var(--farbe-text-grau);   /* grau */
+	font-size: 15px;                 /* klein */
+}
+
+.linie-kopf-gruppe .symbol {
+	width: 18px;                     /* kleines Symbol */
+	height: 18px;                    /* (siehe oben) */
+}
+
+.linie-fakten {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 8px;                        /* Abstand */
+}
+
+.linie-fakten span {
+	display: inline-flex;            /* Symbol und Text */
+	align-items: center;             /* mittig */
+	gap: 6px;                        /* Abstand */
+	padding: 6px 12px;               /* Innenabstand */
+	border-radius: 999px;            /* Pille */
+	background: var(--farbe-kachel); /* weiß */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	font-size: 15px;                 /* klein */
+	font-weight: 600;                /* halbfett */
+}
+
+.linie-fakten .symbol {
+	width: 18px;                     /* kleines Symbol */
+	height: 18px;                    /* (siehe oben) */
+	color: var(--farbe-link);        /* grün */
+}
+
+.linie-kopf-knoepfe {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 10px;                       /* Abstand */
+}
+
+.linie-spalten {
+	display: grid;                   /* Raster */
+	grid-template-columns: minmax(0, 1fr) 380px; /* Streckenband breit, Seitenleiste 380px */
+	gap: 40px;                       /* Abstand */
+	align-items: start;              /* oben bündig */
+	margin-top: 28px;                /* Abstand zum Kopf */
+}
+
+.linie-richtungen {
+	margin-bottom: 20px;             /* Abstand zum Streckenband */
+}
+
+.linie-seitenleiste {
+	position: sticky;                /* bleibt beim Scrollen stehen */
+	top: 100px;                      /* unter der Leiste */
+	display: flex;                   /* Kästen … */
+	flex-direction: column;          /* … untereinander */
+	gap: 20px;                       /* Abstand */
+}
+
+.netzplan-kasten.klein .netzplan {
+	max-height: 420px;               /* kleiner Plan */
+}
+
+.linie-alles-gut {
+	display: flex;                   /* Symbol und Text */
+	gap: 8px;                        /* Abstand */
+	color: var(--farbe-erfolg-text); /* grün */
+}
+
+:root[data-farbschema="dunkel"] .linie-alles-gut {
+	color: var(--farbe-link);        /* helles Grün im Dunkeln */
+}
+
+/* Streckenband: Zeit | dickes Band mit Punkt | Halt mit Umstiegen */
+.linien-strecke {
+	margin: 0;                       /* kein Browser-Abstand */
+	padding: 0;                      /* (siehe oben) */
+	list-style: none;                /* keine Nummern */
+}
+
+.linien-strecke li {
+	position: relative;              /* für das Band */
+	display: grid;                   /* drei Spalten */
+	grid-template-columns: 52px 36px minmax(0, 1fr); /* Zeit, Band, Halt */
+	align-items: center;             /* mittig */
+	min-height: 56px;                /* Höhe pro Halt */
+}
+
+/* Das dicke Band in Linienfarbe */
+.linien-strecke li::before {
+	content: "";                     /* nötig für ::before */
+	position: absolute;              /* frei */
+	top: 0;                          /* volle Höhe */
+	bottom: 0;                       /* (siehe oben) */
+	left: 64px;                      /* Mitte der Band-Spalte (52 + 18 − 6) */
+	width: 12px;                     /* dick */
+	background: var(--linienfarbe);  /* Linienfarbe */
+}
+
+.linien-strecke li:first-child::before {
+	top: 50%;                        /* Band beginnt am ersten Halt … */
+	border-radius: 6px 6px 0 0;      /* rund */
+}
+
+.linien-strecke li:last-child::before {
+	bottom: 50%;                     /* … und endet am letzten */
+	border-radius: 0 0 6px 6px;      /* rund */
+}
+
+.strecke-zeit {
+	font-size: 14px;                 /* klein */
+	font-weight: 700;                /* fett */
+	color: var(--farbe-text-grau);   /* grau */
+	text-align: right;               /* rechtsbündig zum Band */
+	padding-right: 8px;              /* Abstand zum Band */
+}
+
+/* Halt-Punkt: weißer Strich quer über dem Band (wie im Netzplan) */
+.strecke-punkt {
+	position: relative;              /* über dem Band */
+	justify-self: center;            /* mittig */
+	width: 12px;                     /* so breit wie das Band */
+	height: 6px;                     /* flacher Strich */
+	background: var(--farbe-kachel); /* weiß */
+	border-radius: 3px;              /* rund */
+}
+
+/* Umsteige-Knoten und Endhalte: großer weißer Kreis mit Rand */
+.linien-strecke li.knoten .strecke-punkt,
+.linien-strecke li.endhalt .strecke-punkt {
+	width: 24px;                     /* groß */
+	height: 24px;                    /* (siehe oben) */
+	border-radius: 50%;              /* Kreis */
+	border: 3px solid var(--farbe-zeichen-rand); /* schwarz (hell) / weiß (dunkel) */
+}
+
+.linien-strecke li.endhalt .strecke-punkt {
+	background: var(--linienfarbe);  /* Endhalt ausgefüllt */
+}
+
+/* Der Halt: ganze Zeile anklickbar (öffnet die Abfahrten) */
+.strecke-halt {
+	display: flex;                   /* Name und Umstiege */
+	flex-wrap: wrap;                 /* umbrechen */
+	align-items: center;             /* mittig */
+	justify-content: space-between;  /* Name links, Umstiege rechts */
+	gap: 6px 14px;                   /* Abstand */
+	margin-left: 10px;               /* Abstand zum Band */
+	padding: 8px 12px;               /* Innenabstand */
+	border-radius: 10px;             /* abgerundet */
+	color: var(--farbe-text);        /* Schriftfarbe */
+}
+
+.strecke-halt:hover {
+	color: var(--farbe-text);        /* Schrift bleibt */
+	background: var(--farbe-hintergrund-grau); /* grau beim Überfahren */
+}
+
+.strecke-name {
+	display: inline-flex;            /* Name und Rollstuhl */
+	align-items: center;             /* mittig */
+	gap: 8px;                        /* Abstand */
+	font-weight: 600;                /* halbfett */
+}
+
+.linien-strecke li.endhalt .strecke-name,
+.linien-strecke li.knoten .strecke-name {
+	font-weight: 700;                /* fett */
+	font-size: 18px;                 /* größer */
+}
+
+.strecke-umstiege {
+	display: inline-flex;            /* Umstiegs-Linien */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 4px;                        /* Abstand */
+}
+
+/* Tablets und Handys */
+@media (max-width: 1000px) {
+	.linie-spalten {
+		grid-template-columns: minmax(0, 1fr); /* Seitenleiste unter das Band (minmax: nie breiter als der Bildschirm) */
+	}
+
+	.linie-seitenleiste {
+		position: static;            /* nicht mehr stehen bleiben */
+	}
+}
+
+@media (max-width: 600px) {
+	.linien-karten {
+		grid-template-columns: 1fr;  /* eine Spalte */
+	}
+
+	.netz-suche {
+		max-width: none;             /* volle Breite */
+	}
+
+	.linie-kopf {
+		padding: 26px 18px 20px;     /* weniger Innenabstand */
+	}
+
+	.linie-kopf-text h2 {
+		font-size: 22px;             /* kleiner */
+	}
+
+	.linien-strecke li {
+		grid-template-columns: 40px 30px minmax(0, 1fr); /* schmaler */
+	}
+
+	.linien-strecke li::before {
+		left: 49px;                  /* Mitte der Band-Spalte (40 + 15 − 6) */
+	}
+
+	.strecke-halt {
+		margin-left: 4px;            /* weniger Abstand */
+		padding: 8px;                /* weniger Innenabstand */
+	}
+
+	.netzplan-kopf p {
+		display: none;               /* Hinweis „Maus drüber“ auf dem Handy weglassen */
 	}
 }

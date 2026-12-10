@@ -196,8 +196,8 @@ function zeigeNachricht(nachricht, animiert) {
 	zeile.innerHTML = '<p class="otto-text"></p>' + (nachricht.zusatz ? '<div class="otto-zusatz">' + nachricht.zusatz + "</div>" : "");
 	const textElement = zeile.querySelector(".otto-text");
 	const zusatz = zeile.querySelector(".otto-zusatz");
-	// Ohne Animation (oder „Bewegungen reduzieren“ ist an): sofort alles zeigen.
-	if (!animiert || lade("bewegung-reduziert", false)) {
+	// Ohne Animation (oder im Betriebssystem ist „Bewegung reduzieren“ an): sofort alles zeigen.
+	if (!animiert || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 		textElement.innerHTML = sichererText(nachricht.text).replace(/\n/g, "<br>");
 		if (zusatz) {
 			zusatz.classList.add("sichtbar");

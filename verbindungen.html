@@ -37,7 +37,7 @@
 				<a href="unternehmen.html" data-bereich="unternehmen">Unternehmen</a>
 			</nav>
 			<div class="kopfbereich-knoepfe">
-				<button class="symbol-knopf" id="darstellung-knopf" type="button" aria-label="Barrierefreiheit und Darstellung" aria-expanded="false"><span data-symbol="barrierefreiheit"></span></button>
+				<button class="symbol-knopf" id="darstellung-knopf" type="button" aria-label="Barrierefreiheit, Sprache und Darstellung" aria-expanded="false"><span data-symbol="barrierefreiheit"></span></button>
 				<button class="symbol-knopf" id="suche-knopf" type="button" aria-label="Suche"><span data-symbol="suche"></span></button>
 				<button class="symbol-knopf" id="menue-knopf" type="button" aria-label="Menü" aria-expanded="false"><span data-symbol="menue"></span></button>
 			</div>
@@ -52,10 +52,16 @@
 				<a href="karriere.html" data-bereich="karriere"><span data-symbol="rakete"></span>Karriere</a>
 				<a href="neuigkeiten.html" data-bereich="neuigkeiten"><span data-symbol="zeitung"></span>Neuigkeiten</a>
 				<a href="zukunft.html" data-bereich="zukunft"><span data-symbol="stern"></span>Zukunftsprojekte</a>
+				<a href="netzausbau.html" data-bereich="netzausbau"><span data-symbol="route"></span>Netzausbau</a>
 			</nav>
 			<div class="menue-karte" id="darstellung" hidden>
 				<button id="farbschema-knopf" type="button">Dunkler Modus</button>
-				<button id="bewegung-knopf" type="button">Bewegungen reduzieren</button>
+				<button id="einfach-knopf" type="button">Einfache Sprache</button>
+				<!-- Sprachwahl: die Namen der Sprachen werden nie übersetzt (data-nicht-uebersetzen). -->
+				<div class="sprach-wahl" role="group" aria-label="Sprache / Language" data-nicht-uebersetzen>
+					<button type="button" data-sprache="de">Deutsch</button>
+					<button type="button" data-sprache="en">English</button>
+				</div>
 			</div>
 		</div>
 	</header>
@@ -188,6 +194,8 @@
 
 	<!-- ===================== SKRIPTE (Reihenfolge wie index.html) ===================== -->
 	<script src="assets/js/grundlagen.js"></script>
+	<!-- Sprache: Deutsch, English oder Einfache Sprache (übersetzt die Seite, wenn gewählt). -->
+	<script src="assets/js/sprache.js"></script>
 	<script src="assets/js/seite.js"></script>
 	<script src="assets/js/linien.js"></script>
 	<script src="assets/js/liniennetz.js"></script>

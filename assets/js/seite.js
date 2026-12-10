@@ -3,7 +3,7 @@
    Wird auf jeder Seite nach grundlagen.js geladen.
 
    LEGENDE
-     1. Dunkler Modus und „Bewegungen reduzieren“ (an/aus, merken)
+     1. Dunkler Modus und Sprache (Deutsch, English, Einfache Sprache)
      2. Kopfleiste: Menü-Karte, Darstellungs-Karte, Ein-/Ausblenden beim Scrollen
      3. Aktuelle Seite im Menü markieren
      4. Kein Hineinzoomen
@@ -14,7 +14,7 @@
 
 
 /* ---------------------------------------------------------------------
-   1. DUNKLER MODUS UND „BEWEGUNGEN REDUZIEREN“
+   1. DUNKLER MODUS UND SPRACHE
    Das Farbschema steht als Attribut am <html>-Element:
    data-farbschema="hell" oder "dunkel". variables.css reagiert darauf.
    --------------------------------------------------------------------- */
@@ -36,19 +36,35 @@ function setzeFarbschema() {
 	document.dispatchEvent(new Event("farbschema-geaendert"));
 }
 
-function setzeBewegung() {
-	const reduziert = lade("bewegung-reduziert", false);
-	// Klasse am <html>: style.css schaltet dann alle Übergänge aus (Abschnitt 4).
-	document.documentElement.classList.toggle("bewegung-reduziert", reduziert);
-	const knopf = document.querySelector("#bewegung-knopf");
-	if (knopf) {
-		knopf.innerHTML = symbol("auge") + "<span>" + (reduziert ? "Bewegungen wieder anzeigen" : "Bewegungen reduzieren") + "</span>";
+// Knöpfe für die Sprache beschriften: „Einfache Sprache“ an/aus, Deutsch / English.
+// Die Sprache selbst wechselt sprache.js (Seite wird dafür neu geladen).
+function setzeSprachKnoepfe() {
+	const sprache = aktuelleSprache();
+	const einfachKnopf = document.querySelector("#einfach-knopf");
+	if (einfachKnopf) {
+		einfachKnopf.innerHTML = symbol("sprechblase") + "<span>" + (sprache === "einfach" ? "Einfache Sprache aus" : "Einfache Sprache") + "</span>";
+		einfachKnopf.setAttribute("aria-pressed", sprache === "einfach");
+		// Auf Englisch gibt es keine Einfache Sprache → Knopf ausblenden.
+		einfachKnopf.hidden = sprache === "en";
 	}
+	document.querySelectorAll(".sprach-wahl [data-sprache]").forEach(function (knopf) {
+		// „Deutsch“ ist auch bei Einfacher Sprache gewählt (es ist ja Deutsch).
+		const aktiv = knopf.dataset.sprache === (sprache === "en" ? "en" : "de");
+		knopf.setAttribute("aria-pressed", aktiv);
+	});
+}
+
+// Neue Sprache merken und die Seite neu laden (dann übersetzt sprache.js alles).
+function wechsleSprache(neueSprache) {
+	if (neueSprache === aktuelleSprache()) {
+		return;
+	}
+	speichere("sprache", neueSprache);
+	location.reload();
 }
 
 // Sofort ausführen, damit die Seite gleich in der richtigen Farbe erscheint.
 setzeFarbschema();
-setzeBewegung();
 
 
 /* ---------------------------------------------------------------------
@@ -66,7 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 	// Knöpfe in der Darstellungs-Karte beschriften (jetzt gibt es sie).
 	setzeFarbschema();
-	setzeBewegung();
+	setzeSprachKnoepfe();
 
 
 	/* -----------------------------------------------------------------
@@ -126,9 +142,13 @@ document.addEventListener("DOMContentLoaded", function () {
 		speichere("farbschema", jetztDunkel ? "hell" : "dunkel");
 		setzeFarbschema();
 	});
-	document.querySelector("#bewegung-knopf").addEventListener("click", function () {
-		speichere("bewegung-reduziert", !lade("bewegung-reduziert", false));
-		setzeBewegung();
+	document.querySelector("#einfach-knopf").addEventListener("click", function () {
+		wechsleSprache(aktuelleSprache() === "einfach" ? "de" : "einfach");
+	});
+	document.querySelectorAll(".sprach-wahl [data-sprache]").forEach(function (knopf) {
+		knopf.addEventListener("click", function () {
+			wechsleSprache(knopf.dataset.sprache);
+		});
 	});
 
 	// Leiste beim Herunterscrollen ausblenden, beim Hochscrollen wieder zeigen.
