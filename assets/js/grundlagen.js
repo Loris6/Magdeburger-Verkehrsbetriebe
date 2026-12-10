@@ -147,18 +147,52 @@ function bereinigtesHtml(html) {
 	// Hier merken wir uns, welche Elemente eine Klasse aus UNSEREM Design bekommen.
 	const neueKlassen = new Map();
 
-	// a) YouTube-Videos: statt eingebettetem Player ein schlichter Knopf.
-	inhalt.querySelectorAll(".wptk-youtube").forEach(function (video) {
-		const link = video.querySelector("a[href*='youtu']");
-		const ersatz = dokument.createElement("p");
-		if (link) {
-			const knopf = dokument.createElement("a");
-			knopf.href = link.getAttribute("href");
-			knopf.textContent = "Video ansehen";
-			neueKlassen.set(knopf, "knopf knopf-umrandet");
-			ersatz.appendChild(knopf);
+	// a) Videos → Platzhalter für UNSEREN Videoplayer (bausteine.js Abschnitt 7).
+	//    Der Platzhalter merkt sich nur die Art („youtube“ oder „datei“) und die Quelle.
+	function videoPlatzhalter(art, quelle) {
+		const platzhalter = dokument.createElement("div");
+		neueKlassen.set(platzhalter, "video-spieler");
+		platzhalter.setAttribute("data-art", art);
+		platzhalter.setAttribute("data-quelle", quelle);
+		return platzhalter;
+	}
+	// Findet die 11 Zeichen lange YouTube-Kennung in einer Adresse („…/embed/XErzVgR_IkU“, „youtu.be/…“, „?v=…“).
+	function youtubeKennung(adresse) {
+		const treffer = String(adresse || "").match(/(?:embed\/|youtu\.be\/|[?&]v=)([\w-]{11})/);
+		return treffer ? treffer[1] : null;
+	}
+	const gefundeneVideos = new Set();   // Kennungen, für die es schon einen Player gibt
+	// YouTube-Bausteine von WordPress und eingebettete YouTube-Rahmen.
+	inhalt.querySelectorAll(".wptk-youtube, iframe[src*='youtu']").forEach(function (video) {
+		const kennung = youtubeKennung(video.getAttribute("data-embed") || video.getAttribute("src"));
+		const huelle = video.closest(".videofit, .kad-youtube-shortcode") || video;
+		if (!kennung) {
+			huelle.remove();
+			return;
 		}
-		(video.closest(".videofit") || video).replaceWith(ersatz);
+		gefundeneVideos.add(kennung);
+		huelle.replaceWith(videoPlatzhalter("youtube", kennung));
+	});
+	// Eigene Videodateien (MP4) von mvbnet.de.
+	inhalt.querySelectorAll("video").forEach(function (video) {
+		const quelle = video.getAttribute("src") || (video.querySelector("source") || { getAttribute: function () { return ""; } }).getAttribute("src");
+		const huelle = video.closest(".wp-video") || video;
+		if (!quelle) {
+			huelle.remove();
+			return;
+		}
+		huelle.replaceWith(videoPlatzhalter("datei", quelle.replace(/\?_=\d+$/, "").replace(/^http:/, "https:")));
+	});
+	// Links zu YouTube: Es gibt das Video schon hier → Link weg, Text bleibt.
+	// Sonst kommt unser Player direkt hinter den Absatz mit dem Link.
+	inhalt.querySelectorAll("a[href*='youtu']").forEach(function (link) {
+		const kennung = youtubeKennung(link.getAttribute("href"));
+		if (kennung && !gefundeneVideos.has(kennung)) {
+			gefundeneVideos.add(kennung);
+			const absatz = link.closest("p, h1, h2, h3, h4, h5, h6, li") || link;
+			absatz.after(videoPlatzhalter("youtube", kennung));
+		}
+		link.replaceWith(...link.childNodes);
 	});
 
 	// b) Aufklapp-Elemente (WordPress „Accordion“) → <details>, das kann der Browser von selbst.
@@ -224,7 +258,7 @@ function bereinigtesHtml(html) {
 	inhalt.querySelectorAll("*").forEach(function (element) {
 		// Nur diese Attribute dürfen bleiben – alles andere (style, class, onclick …) fliegt raus.
 		Array.from(element.attributes).forEach(function (attribut) {
-			if (!["href", "src", "alt", "colspan", "rowspan"].includes(attribut.name.toLowerCase())) {
+			if (!["href", "src", "alt", "colspan", "rowspan", "data-art", "data-quelle"].includes(attribut.name.toLowerCase())) {
 				element.removeAttribute(attribut.name);
 			}
 		});
@@ -239,6 +273,11 @@ function bereinigtesHtml(html) {
 				return;
 			}
 			element.setAttribute("href", ziel);
+			// Telefon und E-Mail: kein Text-Link, sondern ein kleiner Knopf mit Symbol (style.css Abschnitt 11).
+			if (/^(tel|mailto):/i.test(ziel)) {
+				element.className = "kontakt-knopf";
+				element.insertAdjacentHTML("afterbegin", symbol(/^tel:/i.test(ziel) ? "telefon" : "brief"));
+			}
 			if (/^https?:/i.test(ziel)) {
 				element.setAttribute("target", "_blank");
 				element.setAttribute("rel", "noopener");
@@ -271,11 +310,50 @@ function bereinigtesHtml(html) {
 
 	// j) Leere Elemente entfernen (von hinten nach vorne, damit leere Hüllen auch verschwinden).
 	Array.from(inhalt.querySelectorAll("p, div, span, strong, em, b, h2, h3, h4, h5, h6, li, ul, figure")).reverse().forEach(function (element) {
-		if (!element.textContent.trim() && !element.querySelector("img, table")) {
+		if (!element.textContent.trim() && !element.matches(".video-spieler") && !element.querySelector("img, table, .video-spieler")) {
 			element.remove();
 		}
 	});
+
+	// k) Telefonnummern im Text („0800 / 548 1245“) → anklickbarer Kontakt-Knopf (wie bei tel:-Links oben).
+	const textWanderer = dokument.createTreeWalker(inhalt, NodeFilter.SHOW_TEXT);
+	const texte = [];
+	while (textWanderer.nextNode()) {
+		if (!textWanderer.currentNode.parentElement.closest("a")) {
+			texte.push(textWanderer.currentNode);
+		}
+	}
+	const telefonMuster = /\b(0\d{2,4})(?:\s*\/\s*|\s+)(\d{2,4}(?:[ -]\d{1,4}){0,2})\b/g;
+	texte.forEach(function (textKnoten) {
+		const text = textKnoten.nodeValue;
+		if (!telefonMuster.test(text)) {
+			return;
+		}
+		telefonMuster.lastIndex = 0;   // test() hat die Suchposition verschoben → zurücksetzen
+		const html = sichererText(text).replace(telefonMuster, function (nummer) {
+			// tel:-Adresse: nur Ziffern, führende 0 → +49 (Deutschland).
+			const ziffern = nummer.replace(/[^\d]/g, "").replace(/^0/, "+49");
+			return '<a class="kontakt-knopf" href="tel:' + ziffern + '">' + symbol("telefon") + nummer + "</a>";
+		});
+		const huelle = dokument.createElement("span");
+		huelle.innerHTML = html;
+		textKnoten.replaceWith(...huelle.childNodes);
+	});
 	return inhalt.innerHTML;
+}
+
+
+// Schlüssel eines Bildes von mvbnet.de: Pfad unter /files/ ohne Größenangabe und ohne Endung.
+// „…/files/2026/12/foto-1200x400.jpg“ → „2026/12/foto“. tools/fetch-content.mjs rechnet genauso
+// (damit findet bausteine.js den Namen der Fotografin / des Fotografen in data/bildquellen.json).
+function bildSchluessel(adresse) {
+	const treffer = String(adresse || "").match(/\/files\/(.+?)(?:-\d+x\d+)?(?:-scaled)?(?:-\d+x\d+)?\.(?:jpe?g|png|gif|webp)/i);
+	return treffer ? treffer[1].toLowerCase() : "";
+}
+
+// Größte Fassung eines WordPress-Bildes: „-1024x683“ vor der Endung entfernen.
+function groessteBildfassung(adresse) {
+	return String(adresse || "").replace(/-\d+x\d+(\.\w+)$/, "$1");
 }
 
 
@@ -449,6 +527,17 @@ const SYMBOL_PFADE = {
 	pfeil: "M4 12h15M13 6l6 6-6 6",
 	pfeilLinks: "M20 12H5M11 6l-6 6 6 6",
 	abspielen: "M8 5v14l11-7z",
+	pause: "M7 5h3v14H7zM14 5h3v14h-3z",
+	lautsprecher: "M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11",
+	stumm: "M4 9h4l5-4v14l-5-4H4zM16 9.5l5 5M21 9.5l-5 5",
+	vollbild: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+	vollbildEnde: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
+	copyright: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.8 9.6a3.5 3.5 0 1 0 0 4.8",
+	senden: "M4 12l16-8-6 16-3-6.5L4 12zM11 13.5L20 4",
+	plus: "M12 5v14M5 12h14",
+	minus: "M5 12h14",
+	funkeln: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7L19 15z",
+	neuLaden: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
 	rollstuhl: "M10 4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 7v6h6l3 6M10 10h5M8 10.2A5.5 5.5 0 1 0 15.3 17",
 	haltestelle: "M12 2a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zM10 4.5v5M14 4.5v5M10 7h4M12 12v10M9 22h6",
 	suche: "M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM16 16l5 5",

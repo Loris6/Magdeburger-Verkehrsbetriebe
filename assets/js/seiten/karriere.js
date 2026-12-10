@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 	// Keine Stellen? Dann Hinweis und Initiativbewerbung anbieten.
 	if (!stellen.length) {
-		bereich.innerHTML = '<p class="leer-hinweis">Gerade sind keine Stellen ausgeschrieben. Eine <a href="bewerbung.html">Initiativbewerbung</a> ist jederzeit möglich.</p>';
+		bereich.innerHTML = '<p class="leer-hinweis">Gerade sind keine Stellen ausgeschrieben. Eine Initiativbewerbung ist jederzeit möglich.</p><p><a class="knopf knopf-gruen" href="bewerbung.html">Initiativ bewerben</a></p>';
 		return;
 	}
 	anzahl.textContent = stellen.length + " offene Stellen und Ausbildungsplätze";

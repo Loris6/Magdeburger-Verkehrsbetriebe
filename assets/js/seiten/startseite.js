@@ -75,13 +75,18 @@ document.addEventListener("DOMContentLoaded", function () {
 				// Große Bildfassung: WordPress hängt „-1024x683“ o. Ä. an – das entfernen wir.
 				document.querySelector("#buehne-bild").src = buehnenMeldung.bild.replace(/-\d+x\d+(\.\w+)$/, "$1");
 				document.querySelector("#buehne-bild").hidden = false;
+				document.querySelector("#buehne-bild").alt = buehnenMeldung.titel;
+				// ©-Kasten unten rechts an der Bühne (bausteine.js Abschnitt 6).
+				setzeBildquelle(document.querySelector(".buehne"), document.querySelector("#buehne-bild"));
 			}
 		}
 
 		// Wichtige Hinweise: die drei neuesten Meldungen der Startseiten-Kategorie.
 		const hinweise = alle.filter(function (meldung) { return meldung.kategorien.includes(EINSTELLUNGEN.kategorieStartseite); }).slice(0, 3);
 		document.querySelector("#hinweise").innerHTML = hinweise.map(function (meldung) {
-			return '<li><a href="meldung.html?id=' + encodeURIComponent(meldung.kurzname) + '">' + sichererText(meldung.titel) + "</a></li>";
+			// Jede Meldung ist eine ganze Zeile mit Pfeil (style.css Abschnitt 11, Pfeil-Liste) – kein Text-Link.
+			return '<li><a href="meldung.html?id=' + encodeURIComponent(meldung.kurzname) + '"><span>' + sichererText(meldung.titel) +
+				"<small>" + datumKurz(meldung.datum) + "</small></span>" + symbol("pfeil") + "</a></li>";
 		}).join("");
 
 		// MVB-News: die drei neuesten Neuigkeiten als Karten.

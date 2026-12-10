@@ -35,6 +35,9 @@
      22. Übernommene Seiten (Meldung, Seite, Zukunftsprojekte)
      23. Fahrpreise und Verkaufsstellen
      24. Anpassungen für Tablets und Handys
+     25. Bilder: ©-Kasten und große Ansicht
+     26. Eigener Videoplayer
+     27. Otto – der digitale Assistent
    ===================================================================== */
 
 
@@ -124,6 +127,10 @@ a:hover {
 img {
 	display: block;                  /* Bilder als Block – sonst entsteht unten eine kleine Lücke. */
 	max-width: 100%;                 /* Ein Bild darf nie breiter als sein Behälter werden. */
+	-webkit-touch-callout: none;     /* iPhone: langes Drücken öffnet kein Menü „Sichern / Kopieren“. */
+	-webkit-user-select: none;       /* Bild lässt sich nicht markieren … */
+	user-select: none;               /* … (auch nicht in anderen Browsern). */
+	-webkit-user-drag: none;         /* Safari: Bild lässt sich nicht herausziehen. */
 }
 
 button,
@@ -989,6 +996,113 @@ textarea.feld-eingabe {
 	font-weight: 400;                /* normal */
 	font-size: 14px;                 /* klein */
 	color: var(--farbe-text-grau);   /* grau */
+}
+
+
+/* Pfeil-Liste im Hinweis-Kasten der Startseite: ohne Einzug, ohne Linie oben. */
+.hinweis-kasten .pfeil-liste {
+	padding-left: 0;                 /* Der Hinweis-Kasten rückt Listen sonst ein. */
+	border-top: 0;                   /* Keine Linie über dem ersten Eintrag. */
+}
+
+.hinweis-kasten .pfeil-liste li + li {
+	margin-top: 0;                   /* Abstand kommt vom Innenabstand der Zeilen. */
+}
+
+.hinweis-kasten .pfeil-liste li:last-child {
+	border-bottom: 0;                /* Keine Linie unter dem letzten Eintrag. */
+}
+
+.hinweis-kasten .pfeil-liste a {
+	padding: 12px 8px;               /* Etwas flacher als normal. */
+	border-radius: 8px;              /* Hellgrüner Hover-Hintergrund mit runden Ecken. */
+}
+
+/* Kontakt-Liste: Telefon, E-Mail usw. als ganze, anklickbare Zeilen statt Links im Text.
+   Aufbau: <ul class="kontakt-liste"><li><a href="tel:…">
+             <span class="kontakt-symbol">Symbol</span>
+             <span><small>Beschriftung</small>Nummer</span>
+           </a></li></ul> */
+.kontakt-liste {
+	display: grid;                   /* Zeilen untereinander … */
+	gap: 8px;                        /* … mit 8px Abstand. */
+	margin: 0;                       /* kein Außenabstand */
+	padding: 0;                      /* kein Einzug */
+	list-style: none;                /* keine Aufzählungspunkte */
+}
+
+.kontakt-liste a {
+	display: flex;                   /* Symbol und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 14px;                       /* Abstand */
+	padding: 10px 14px;              /* Innenabstand */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-hintergrund-grau); /* grau wie die normalen Knöpfe */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	font-weight: 700;                /* fett */
+	transition: background 0.15s;    /* weicher Farbwechsel */
+}
+
+.kontakt-liste a:hover {
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün beim Überfahren */
+}
+
+.kontakt-liste small {
+	display: block;                  /* eigene Zeile über der Nummer */
+	font-size: 13px;                 /* klein */
+	font-weight: 500;                /* halbfett */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+/* Grünes Quadrat mit weißem Symbol */
+.kontakt-symbol {
+	display: grid;                   /* Symbol mittig … */
+	place-items: center;             /* … waagerecht und senkrecht */
+	flex-shrink: 0;                  /* nie zusammendrücken */
+	width: 40px;                     /* Größe */
+	height: 40px;                    /* (siehe oben) */
+	border-radius: 8px;              /* abgerundet */
+	background: var(--farbe-mvb-gruen); /* grün */
+	color: var(--farbe-schrift-auf-gruen); /* weiß */
+}
+
+/* Engere Fassung (z. B. in Kacheln) */
+.kontakt-liste-eng {
+	margin-top: 12px;                /* Abstand zum Text darüber */
+}
+
+.kontakt-liste-eng a {
+	padding: 8px 10px;               /* weniger Innenabstand */
+	font-size: 15px;                 /* etwas kleiner */
+}
+
+.kontakt-liste-eng .kontakt-symbol {
+	width: 32px;                     /* kleineres Quadrat */
+	height: 32px;                    /* (siehe oben) */
+}
+
+/* Kontakt-Knopf im übernommenen Text (Telefon/E-Mail mitten im Satz). */
+.kontakt-knopf {
+	display: inline-flex;            /* wie ein Wort, aber Symbol + Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+	margin: 2px 0;                   /* etwas Luft, wenn zwei untereinander stehen */
+	padding: 2px 10px;               /* Innenabstand */
+	border-radius: 8px;              /* abgerundet wie alle Knöpfe */
+	background: var(--farbe-hintergrund-grau); /* grau */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	font-weight: 700;                /* fett */
+	white-space: nowrap;             /* Nummer nie umbrechen */
+}
+
+.kontakt-knopf:hover {
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün beim Überfahren */
+}
+
+.kontakt-knopf .symbol {
+	width: 16px;                     /* kleines Symbol */
+	height: 16px;                    /* (siehe oben) */
+	color: var(--farbe-mvb-gruen);   /* grün */
 }
 
 
@@ -3050,5 +3164,855 @@ button.kachel {
 	.stellen-kasten,
 	.stoerungs-kasten {
 		padding: 20px;               /* weniger Innenabstand */
+	}
+}
+
+
+/* =====================================================================
+   25. BILDER: ©-KASTEN UND GROSSE ANSICHT (bausteine.js Abschnitt 6)
+   ===================================================================== */
+
+/* Rahmen um jedes Bild – daran richtet sich der ©-Kasten aus. */
+.bild-rahmen {
+	position: relative;              /* ©-Kasten und Bildquelle liegen frei darüber. */
+	display: inline-block;           /* so breit wie das Bild */
+	max-width: 100%;                 /* nie breiter als der Text */
+	vertical-align: top;             /* keine Lücke unter dem Bild */
+}
+
+/* Beitragsbild und Bilder im Raster: Rahmen über die ganze Breite. */
+.bild-rahmen:has(> .artikel-bild),
+.bilder-raster .bild-rahmen {
+	display: block;                  /* volle Breite */
+}
+
+.bild-rahmen:has(> .artikel-bild) {
+	margin: 8px 0 28px;              /* Abstand, den sonst das Bild selbst hatte */
+}
+
+.bild-rahmen > .artikel-bild {
+	margin: 0;                       /* Abstand übernimmt der Rahmen */
+}
+
+/* Vergrößerbare Bilder: Lupe als Mauszeiger. */
+.vergroesserbar img {
+	cursor: zoom-in;                 /* Mauszeiger zeigt: Klick macht größer */
+}
+
+/* Der kleine runde Kasten mit dem ©-Zeichen unten rechts. */
+.bild-copyright {
+	position: absolute;              /* frei über dem Bild … */
+	right: 10px;                     /* … 10px vom rechten Rand … */
+	bottom: 10px;                    /* … und 10px vom unteren Rand */
+	z-index: 3;                      /* über dem Bild (und dem Verlauf der Bühne) */
+	display: grid;                   /* Zeichen mittig */
+	place-items: center;             /* (siehe oben) */
+	width: 30px;                     /* Größe */
+	height: 30px;                    /* (siehe oben) */
+	padding: 0;                      /* kein Innenabstand */
+	border: 0;                       /* kein Rand */
+	border-radius: 8px;              /* Rundungen */
+	background: rgba(31, 36, 33, 0.72); /* dunkel, leicht durchsichtig */
+	color: #FFFFFF;                  /* weißes Zeichen */
+	cursor: pointer;                 /* Hand als Mauszeiger */
+	backdrop-filter: blur(6px);      /* Hintergrund dahinter verschwimmt (moderner Glas-Effekt) */
+	transition: background 0.15s;    /* weicher Farbwechsel */
+}
+
+.bild-copyright:hover {
+	background: var(--farbe-mvb-gruen); /* grün beim Überfahren */
+}
+
+.bild-copyright .symbol {
+	width: 18px;                     /* kleines Zeichen */
+	height: 18px;                    /* (siehe oben) */
+}
+
+/* Kleine Bilder (Symbole im Text): kein ©-Kasten, kein Vergrößern. */
+.bild-klein .bild-copyright {
+	display: none;                   /* ausblenden */
+}
+
+.bild-klein img {
+	cursor: default;                 /* normaler Mauszeiger */
+}
+
+/* Die Karte mit der Bildquelle (erscheint über dem ©-Kasten). */
+.bild-quelle {
+	position: absolute;              /* frei über dem Bild */
+	right: 10px;                     /* bündig mit dem ©-Kasten */
+	bottom: 48px;                    /* über dem ©-Kasten */
+	z-index: 4;                      /* über allem im Bild */
+	display: grid;                   /* Zeilen untereinander */
+	gap: 4px;                        /* Abstand */
+	max-width: min(320px, calc(100% - 20px)); /* nicht breiter als das Bild */
+	padding: 10px 12px;              /* Innenabstand */
+	border-radius: 10px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß (dunkel im dunklen Modus) */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	font-size: 14px;                 /* kleine Schrift */
+	line-height: 1.4;                /* Zeilenabstand */
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); /* Schatten */
+	animation: einblenden 0.15s ease-out; /* weich erscheinen */
+}
+
+.bild-quelle strong {
+	display: flex;                   /* © und Name nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+}
+
+.bild-quelle .symbol {
+	width: 16px;                     /* kleines Zeichen */
+	height: 16px;                    /* (siehe oben) */
+	color: var(--farbe-mvb-gruen);   /* grün */
+}
+
+.bild-quelle span {
+	color: var(--farbe-text-grau);   /* Bildbeschreibung grau */
+}
+
+/* Auf der Startseite sitzt der ©-Kasten über dem Suchkasten. */
+.buehne > .bild-copyright {
+	right: 24px;                     /* etwas mehr Abstand zum Rand */
+	bottom: 88px;                    /* über dem Suchkasten, der unten in die Bühne ragt */
+}
+
+.buehne > .bild-quelle {
+	right: 24px;                     /* bündig mit dem ©-Kasten */
+	bottom: 126px;                   /* darüber */
+}
+
+@keyframes einblenden {
+	from {
+		opacity: 0;                  /* unsichtbar … */
+		transform: translateY(4px);  /* … und etwas tiefer */
+	}
+	to {
+		opacity: 1;                  /* sichtbar */
+		transform: none;             /* an seinem Platz */
+	}
+}
+
+/* Große Ansicht: deckt den ganzen Bildschirm ab. */
+.bildansicht {
+	position: fixed;                 /* bleibt stehen */
+	inset: 0;                        /* ganzer Bildschirm */
+	z-index: 700;                    /* über allem */
+	display: grid;                   /* Leiste oben, Bild, Text unten */
+	grid-template-rows: auto 1fr auto; /* Bild bekommt den ganzen Rest */
+	background: rgba(12, 15, 13, 0.94); /* fast schwarz */
+	color: #FFFFFF;                  /* weiße Schrift */
+	animation: einblenden 0.15s ease-out; /* weich erscheinen */
+}
+
+.bildansicht-leiste {
+	display: flex;                   /* Knöpfe nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	justify-content: flex-end;       /* rechts */
+	gap: 8px;                        /* Abstand */
+	padding: 16px;                   /* Innenabstand */
+}
+
+.bildansicht-leiste .symbol-knopf {
+	background: rgba(255, 255, 255, 0.12); /* leicht helle Knöpfe */
+	color: #FFFFFF;                  /* weißes Symbol */
+}
+
+.bildansicht-leiste .symbol-knopf:hover {
+	background: rgba(255, 255, 255, 0.24); /* heller beim Überfahren */
+}
+
+.bildansicht-leiste [data-aktion="schliessen"] {
+	margin-left: 12px;               /* Schließen etwas abgesetzt */
+}
+
+.bildansicht-stufe {
+	min-width: 56px;                 /* Platz für „250 %“ */
+	text-align: center;              /* mittig */
+	font-weight: 700;                /* fett */
+	font-variant-numeric: tabular-nums; /* Ziffern gleich breit → springt nicht */
+}
+
+.bildansicht-flaeche {
+	display: grid;                   /* Bild mittig … */
+	place-items: center;             /* … waagerecht und senkrecht */
+	overflow: hidden;                /* gezoomtes Bild nicht über den Rand */
+	padding: 0 16px;                 /* Abstand zum Rand */
+	touch-action: none;              /* Finger-Bewegungen gehören uns (Verschieben), nicht dem Browser */
+}
+
+.bildansicht-flaeche img {
+	max-width: 100%;                 /* passt in die Fläche … */
+	max-height: 100%;                /* … in beide Richtungen */
+	border-radius: 8px;              /* abgerundet */
+	cursor: zoom-in;                 /* Lupe */
+	transition: transform 0.2s ease; /* weiches Zoomen */
+}
+
+.bildansicht.gezoomt .bildansicht-flaeche img {
+	cursor: grab;                    /* Hand: Bild lässt sich verschieben */
+	transition: none;                /* beim Ziehen sofort folgen */
+}
+
+.bildansicht-unten {
+	display: grid;                   /* Zeilen untereinander */
+	gap: 4px;                        /* Abstand */
+	max-width: 868px;                /* nicht zu breit */
+	width: 100%;                     /* volle Breite bis dahin */
+	margin: 0 auto;                  /* mittig */
+	padding: 16px 24px 24px;         /* Innenabstand */
+	font-size: 15px;                 /* Schriftgröße */
+	text-align: center;              /* mittig */
+}
+
+.bildansicht-unten strong {
+	display: inline-flex;            /* © und Name nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	justify-content: center;         /* mittig */
+	gap: 6px;                        /* Abstand */
+}
+
+.bildansicht-unten .symbol {
+	width: 18px;                     /* kleines Zeichen */
+	height: 18px;                    /* (siehe oben) */
+}
+
+.bildansicht-unten span {
+	color: rgba(255, 255, 255, 0.7); /* Beschreibung etwas blasser */
+}
+
+
+/* =====================================================================
+   26. EIGENER VIDEOPLAYER (bausteine.js Abschnitt 7)
+   Aufbau: .video-spieler > .video-buehne > (Video, Vorschau, Start-Knopf, Leiste)
+   ===================================================================== */
+
+.video-spieler {
+	margin: 20px 0 28px;             /* Abstand oben/unten */
+	border-radius: 14px;             /* abgerundet */
+	overflow: hidden;                /* Inhalt an den Ecken abschneiden */
+	background: #0E1310;             /* fast schwarz, solange nichts geladen ist */
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); /* Schatten */
+	outline-offset: 3px;             /* Fokus-Rahmen etwas außen */
+}
+
+.video-buehne {
+	position: relative;              /* alles darin liegt frei übereinander */
+	aspect-ratio: 16 / 9;            /* Breitbild */
+	cursor: pointer;                 /* Klick spielt ab */
+}
+
+/* Video oder YouTube-Bild füllt die Fläche. */
+.video-bild,
+.video-buehne iframe {
+	position: absolute;              /* frei */
+	inset: 0;                        /* ganze Fläche */
+	width: 100%;                     /* volle Breite */
+	height: 100%;                    /* volle Höhe */
+	border: 0;                       /* kein Rand */
+	object-fit: contain;             /* ganzes Video sichtbar */
+	pointer-events: none;            /* Klicks gehen an UNSERE Steuerung, nicht an YouTube */
+}
+
+/* Vorschaubild (YouTube) – verschwindet beim Start. */
+.video-vorschau {
+	position: absolute;              /* frei */
+	inset: 0;                        /* ganze Fläche */
+	width: 100%;                     /* volle Breite */
+	height: 100%;                    /* volle Höhe */
+	object-fit: cover;               /* füllt die Fläche (schwarze Ränder fallen weg) */
+	transition: opacity 0.3s;        /* weich ausblenden */
+}
+
+.gestartet .video-vorschau {
+	opacity: 0;                      /* unsichtbar */
+	pointer-events: none;            /* nicht mehr anklickbar */
+}
+
+/* Dunkler Verlauf unten, damit die Leiste lesbar ist. */
+.video-buehne::after {
+	content: "";                     /* nötig für ::after */
+	position: absolute;              /* frei */
+	inset: auto 0 0 0;               /* unten über die ganze Breite */
+	height: 45%;                     /* untere Hälfte */
+	background: linear-gradient(0deg, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0)); /* von dunkel nach durchsichtig */
+	pointer-events: none;            /* Klicks gehen durch */
+	transition: opacity 0.25s;       /* weich ein-/ausblenden */
+}
+
+/* Kleiner grüner Start-Knopf in der Mitte. */
+.video-start {
+	position: absolute;              /* frei … */
+	top: 50%;                        /* … in der Mitte */
+	left: 50%;                       /* (siehe oben) */
+	z-index: 2;                      /* über dem Bild */
+	display: grid;                   /* Dreieck mittig */
+	place-items: center;             /* (siehe oben) */
+	width: 64px;                     /* klein */
+	height: 64px;                    /* (siehe oben) */
+	padding: 0;                      /* kein Innenabstand */
+	border: 3px solid rgba(255, 255, 255, 0.9); /* weißer Ring */
+	border-radius: 50%;              /* rund */
+	background: var(--farbe-mvb-gruen); /* MVB-Grün */
+	color: #FFFFFF;                  /* weißes Dreieck */
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); /* Schatten */
+	transform: translate(-50%, -50%); /* genau mittig (um die halbe eigene Größe zurück) */
+	transition: transform 0.2s, opacity 0.2s, background 0.15s; /* weiche Übergänge */
+}
+
+.video-start .symbol {
+	width: 26px;                     /* Dreieck */
+	height: 26px;                    /* (siehe oben) */
+	margin-left: 3px;                /* optisch mittig (Dreieck wirkt sonst nach links versetzt) */
+	fill: currentColor;              /* ausgefüllt */
+}
+
+.video-buehne:hover .video-start {
+	transform: translate(-50%, -50%) scale(1.08); /* beim Überfahren etwas größer */
+	background: var(--farbe-mvb-gruen-dunkel); /* dunkleres Grün */
+}
+
+/* Während das Video läuft: Start-Knopf weg. Bei Pause: wieder da. */
+.laeuft .video-start {
+	opacity: 0;                      /* unsichtbar */
+	transform: translate(-50%, -50%) scale(0.8); /* kleiner */
+	pointer-events: none;            /* nicht anklickbar */
+}
+
+/* Lade-Kreisel mittig */
+.video-laden {
+	position: absolute;              /* frei */
+	inset: 0;                        /* ganze Fläche */
+	z-index: 3;                      /* über dem Start-Knopf */
+	margin: auto;                    /* mittig */
+}
+
+/* Steuerleiste unten */
+.video-leiste {
+	position: absolute;              /* frei … */
+	left: 12px;                      /* … unten mit Abstand */
+	right: 12px;                     /* (siehe oben) */
+	bottom: 12px;                    /* (siehe oben) */
+	z-index: 2;                      /* über dem Verlauf */
+	display: flex;                   /* Knöpfe nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 10px;                       /* Abstand */
+	padding: 6px 10px;               /* Innenabstand */
+	border-radius: 12px;             /* abgerundet */
+	background: rgba(14, 19, 16, 0.55); /* dunkles Glas */
+	backdrop-filter: blur(10px);     /* Hintergrund verschwimmt */
+	color: #FFFFFF;                  /* weiße Schrift */
+	cursor: default;                 /* normaler Mauszeiger */
+	opacity: 0;                      /* erst unsichtbar … */
+	transform: translateY(8px);      /* … und etwas tiefer */
+	transition: opacity 0.25s, transform 0.25s; /* weich erscheinen */
+}
+
+/* Leiste zeigen: nach dem Start, beim Überfahren, bei Pause und mit der Tastatur. */
+.gestartet:not(.laeuft) .video-leiste,
+.gestartet.aktiv .video-leiste,
+.gestartet:focus-within .video-leiste {
+	opacity: 1;                      /* sichtbar */
+	transform: none;                 /* an ihrem Platz */
+}
+
+/* Verlauf nur, wenn die Leiste da ist (oder vor dem Start fürs Vorschaubild). */
+.gestartet.laeuft:not(.aktiv):not(:focus-within) .video-buehne::after {
+	opacity: 0;                      /* ausblenden */
+}
+
+.video-knopf {
+	display: grid;                   /* Symbol mittig */
+	place-items: center;             /* (siehe oben) */
+	flex-shrink: 0;                  /* nie zusammendrücken */
+	width: 36px;                     /* Größe */
+	height: 36px;                    /* (siehe oben) */
+	padding: 0;                      /* kein Innenabstand */
+	border: 0;                       /* kein Rand */
+	border-radius: 8px;              /* abgerundet */
+	background: transparent;         /* durchsichtig */
+	color: #FFFFFF;                  /* weiß */
+	cursor: pointer;                 /* Hand */
+	transition: background 0.15s;    /* weicher Farbwechsel */
+}
+
+.video-knopf:hover {
+	background: rgba(255, 255, 255, 0.16); /* leicht hell beim Überfahren */
+}
+
+.video-knopf .symbol {
+	width: 20px;                     /* Symbolgröße */
+	height: 20px;                    /* (siehe oben) */
+}
+
+.video-knopf[data-aktion="abspielen"] .symbol {
+	fill: currentColor;              /* Dreieck und Pause ausgefüllt */
+}
+
+.video-zeit {
+	min-width: 38px;                 /* Platz für „12:34“ */
+	font-size: 13px;                 /* klein */
+	font-weight: 700;                /* fett */
+	font-variant-numeric: tabular-nums; /* Ziffern gleich breit */
+	text-align: center;              /* mittig */
+}
+
+/* Fortschrittsbalken: grün bis zur aktuellen Stelle, danach hell. */
+.video-fortschritt {
+	flex: 1;                         /* nimmt den freien Platz */
+	min-width: 40px;                 /* aber nie ganz weg */
+	height: 6px;                     /* dünn */
+	margin: 0;                       /* kein Außenabstand */
+	border-radius: 3px;              /* rund */
+	background: linear-gradient(90deg, var(--farbe-mvb-gruen) var(--fortschritt, 0%), rgba(255, 255, 255, 0.3) var(--fortschritt, 0%)); /* --fortschritt setzt bausteine.js */
+	cursor: pointer;                 /* Hand */
+	-webkit-appearance: none;        /* eigenes Aussehen statt Browser-Standard */
+	appearance: none;                /* (siehe oben) */
+}
+
+.video-fortschritt::-webkit-slider-thumb {
+	width: 14px;                     /* runder Griff */
+	height: 14px;                    /* (siehe oben) */
+	border: 0;                       /* kein Rand */
+	border-radius: 50%;              /* rund */
+	background: #FFFFFF;             /* weiß */
+	box-shadow: 0 0 0 3px var(--farbe-mvb-gruen); /* grüner Ring */
+	-webkit-appearance: none;        /* eigenes Aussehen */
+	appearance: none;                /* (siehe oben) */
+}
+
+.video-fortschritt::-moz-range-thumb {
+	width: 14px;                     /* runder Griff (Firefox) */
+	height: 14px;                    /* (siehe oben) */
+	border: 0;                       /* kein Rand */
+	border-radius: 50%;              /* rund */
+	background: #FFFFFF;             /* weiß */
+	box-shadow: 0 0 0 3px var(--farbe-mvb-gruen); /* grüner Ring */
+}
+
+.video-fehler {
+	position: absolute;              /* frei */
+	left: 50%;                       /* mittig */
+	top: calc(50% + 48px);           /* unter dem Start-Knopf */
+	width: max-content;              /* so breit wie der Text … */
+	max-width: calc(100% - 32px);    /* … aber nie breiter als das Video */
+	text-align: center;              /* mittig */
+	margin: 0;                       /* kein Außenabstand */
+	padding: 8px 14px;               /* Innenabstand */
+	border-radius: 8px;              /* abgerundet */
+	background: rgba(0, 0, 0, 0.7);  /* dunkel */
+	color: #FFFFFF;                  /* weiß */
+	font-size: 14px;                 /* klein */
+	transform: translateX(-50%);     /* genau mittig */
+}
+
+/* Vollbild: Player füllt den Bildschirm, keine Rundungen. */
+.video-spieler:fullscreen {
+	margin: 0;                       /* kein Abstand */
+	border-radius: 0;                /* eckig */
+}
+
+.video-spieler:fullscreen .video-buehne {
+	height: 100%;                    /* ganze Höhe */
+	aspect-ratio: auto;              /* Seitenverhältnis frei */
+}
+
+/* Handy: Zeitangaben weglassen, damit der Balken Platz hat. */
+@media (max-width: 520px) {
+	.video-zeit[data-zeit="gesamt"] {
+		display: none;               /* Gesamtdauer ausblenden */
+	}
+
+	.video-leiste {
+		left: 6px;                   /* weniger Abstand */
+		right: 6px;                  /* (siehe oben) */
+		bottom: 6px;                 /* (siehe oben) */
+		gap: 4px;                    /* engere Knöpfe */
+	}
+}
+
+
+/* =====================================================================
+   27. OTTO – DER DIGITALE ASSISTENT (otto.js)
+   Aufbau: .otto-fenster > Kopf, Verlauf (Nachrichten), Vorschläge, Eingabe
+   ===================================================================== */
+
+.otto-fenster {
+	position: fixed;                 /* bleibt beim Scrollen stehen */
+	right: 24px;                     /* rechts … */
+	bottom: 96px;                    /* … über dem grünen Sprechblasen-Knopf */
+	z-index: 450;                    /* über der Seite, unter Fenstern wie dem Fahrtverlauf (500) */
+	display: flex;                   /* Kopf, Verlauf, Vorschläge, Eingabe untereinander */
+	flex-direction: column;          /* (siehe oben) */
+	width: 400px;                    /* Breite */
+	height: min(660px, calc(100vh - 140px)); /* hoch, aber nie höher als der Bildschirm */
+	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
+	border-radius: 18px;             /* stark abgerundet */
+	background: var(--farbe-kachel); /* weiß (dunkel im dunklen Modus) */
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28); /* großer, weicher Schatten */
+	overflow: hidden;                /* Inhalt an den runden Ecken abschneiden */
+	transform-origin: bottom right;  /* wächst aus dem Knopf heraus */
+	animation: otto-oeffnen 0.22s ease-out; /* weich aufgehen */
+}
+
+.otto-fenster[hidden] {
+	display: none;                   /* hidden muss auch mit display: flex funktionieren */
+}
+
+@keyframes otto-oeffnen {
+	from {
+		opacity: 0;                  /* unsichtbar … */
+		transform: translateY(12px) scale(0.96); /* … etwas tiefer und kleiner */
+	}
+	to {
+		opacity: 1;                  /* sichtbar */
+		transform: none;             /* normale Größe */
+	}
+}
+
+/* Kopf: grün mit Ottos Bild und Namen */
+.otto-kopf {
+	display: flex;                   /* nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 12px;                       /* Abstand */
+	padding: 14px 12px 14px 16px;    /* Innenabstand */
+	background: linear-gradient(135deg, var(--farbe-mvb-gruen), var(--farbe-mvb-gruen-dunkel)); /* grüner Verlauf */
+	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+}
+
+.otto-kopf .symbol-knopf {
+	color: var(--farbe-schrift-auf-gruen); /* weiße Symbole */
+	background: transparent;         /* durchsichtig */
+}
+
+.otto-kopf .symbol-knopf:hover {
+	background: rgba(255, 255, 255, 0.16); /* leicht hell beim Überfahren */
+}
+
+/* Ottos Bild: weißer Kreis mit grünem Funkeln */
+.otto-bild {
+	display: grid;                   /* Symbol mittig */
+	place-items: center;             /* (siehe oben) */
+	flex-shrink: 0;                  /* nie zusammendrücken */
+	width: 42px;                     /* Größe */
+	height: 42px;                    /* (siehe oben) */
+	border-radius: 50%;              /* rund */
+	background: #FFFFFF;             /* weiß */
+	color: var(--farbe-mvb-gruen);   /* grünes Symbol */
+}
+
+.otto-bild .symbol {
+	fill: currentColor;              /* Funkeln ausgefüllt */
+}
+
+.otto-name {
+	display: grid;                   /* Name über Unterzeile */
+	flex: 1;                         /* nimmt den Platz bis zu den Knöpfen */
+	line-height: 1.2;                /* enger Zeilenabstand */
+}
+
+.otto-name strong {
+	font-size: 18px;                 /* Name groß … */
+	letter-spacing: 0.08em;          /* … und gesperrt: O T T O */
+}
+
+.otto-name span {
+	font-size: 13px;                 /* Unterzeile klein */
+	opacity: 0.85;                   /* etwas blasser */
+}
+
+/* Verlauf: die Nachrichten, scrollbar */
+.otto-verlauf {
+	display: flex;                   /* Nachrichten untereinander */
+	flex-direction: column;          /* (siehe oben) */
+	gap: 14px;                       /* Abstand zwischen Nachrichten */
+	flex: 1;                         /* nimmt die ganze freie Höhe */
+	padding: 18px 16px;              /* Innenabstand */
+	overflow-y: auto;                /* scrollen, wenn es viele werden */
+	overscroll-behavior: contain;    /* Scrollen im Chat bewegt nicht die Seite dahinter */
+}
+
+/* Nachricht von Otto: kleines Bild links, Text rechts daneben */
+.otto-nachricht.von-otto {
+	position: relative;              /* für das kleine Bild */
+	padding-left: 36px;              /* Platz für das Bild */
+	max-width: 100%;                 /* volle Breite */
+}
+
+.otto-nachricht.von-otto::before {
+	content: "O";                    /* Ottos Anfangsbuchstabe */
+	position: absolute;              /* links oben */
+	left: 0;                         /* (siehe oben) */
+	top: 0;                          /* (siehe oben) */
+	display: grid;                   /* Buchstabe mittig */
+	place-items: center;             /* (siehe oben) */
+	width: 26px;                     /* Größe */
+	height: 26px;                    /* (siehe oben) */
+	border-radius: 50%;              /* rund */
+	background: var(--farbe-mvb-gruen); /* grün */
+	color: var(--farbe-schrift-auf-gruen); /* weiß */
+	font-size: 13px;                 /* klein */
+	font-weight: 800;                /* sehr fett */
+}
+
+.otto-text {
+	margin: 2px 0 0;                 /* fast kein Abstand */
+	font-size: 15.5px;               /* gut lesbar */
+	line-height: 1.5;                /* Zeilenabstand */
+}
+
+/* Ein Buchstabe der Animation: blendet schnell von unsichtbar auf sichtbar.
+   Die Verzögerung (animation-delay) setzt otto.js für jeden Buchstaben – einer nach dem anderen. */
+.otto-buchstabe {
+	opacity: 0;                      /* erst unsichtbar */
+	animation: otto-buchstabe 0.16s ease-out forwards; /* forwards: bleibt am Ende sichtbar */
+}
+
+@keyframes otto-buchstabe {
+	to {
+		opacity: 1;                  /* sichtbar */
+	}
+}
+
+/* Zusatz (Listen, Knöpfe) erscheint erst nach dem Text. */
+.otto-zusatz {
+	margin-top: 10px;                /* Abstand zum Text */
+	opacity: 0;                      /* erst unsichtbar */
+}
+
+.otto-zusatz.sichtbar {
+	opacity: 1;                      /* sichtbar … */
+	animation: einblenden 0.25s ease-out; /* … weich einblenden */
+}
+
+/* Nachricht des Kunden: rechts, in einer Box mit leichten Rundungen (4px) */
+.otto-nachricht.von-kunde {
+	display: flex;                   /* damit die Box nach rechts kann */
+	justify-content: flex-end;       /* rechts */
+}
+
+.otto-kunde-box {
+	max-width: 82%;                  /* nicht über die ganze Breite */
+	padding: 9px 13px;               /* Innenabstand */
+	border-radius: 4px;              /* leichte Rundungen */
+	background: var(--farbe-mvb-gruen); /* grün */
+	color: var(--farbe-schrift-auf-gruen); /* weiß */
+	font-size: 15px;                 /* Schriftgröße */
+	line-height: 1.45;               /* Zeilenabstand */
+	overflow-wrap: anywhere;         /* lange Wörter umbrechen */
+	animation: einblenden 0.15s ease-out; /* weich erscheinen */
+}
+
+/* „OTTO schreibt …“: drei hüpfende Punkte */
+.otto-schreibt {
+	display: flex;                   /* Punkte nebeneinander */
+	gap: 5px;                        /* Abstand */
+	align-items: center;             /* senkrecht mittig */
+	height: 26px;                    /* so hoch wie Ottos Bild */
+}
+
+.otto-schreibt span:not(.nur-fuer-bildschirmleser) {
+	width: 7px;                      /* kleiner Punkt */
+	height: 7px;                     /* (siehe oben) */
+	border-radius: 50%;              /* rund */
+	background: var(--farbe-text-grau); /* grau */
+	animation: otto-huepfen 1s ease-in-out infinite; /* endlos hüpfen */
+}
+
+.otto-schreibt span:nth-child(2) {
+	animation-delay: 0.15s;          /* zweiter Punkt etwas später */
+}
+
+.otto-schreibt span:nth-child(3) {
+	animation-delay: 0.3s;           /* dritter Punkt noch später */
+}
+
+@keyframes otto-huepfen {
+	0%, 60%, 100% {
+		transform: none;             /* unten */
+		opacity: 0.4;                /* blass */
+	}
+	30% {
+		transform: translateY(-5px); /* oben */
+		opacity: 1;                  /* kräftig */
+	}
+}
+
+/* Reihe mit Knöpfen in einer Antwort (Ja / Nein / Datenschutzerklärung …) */
+.otto-knoepfe {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* bei wenig Platz umbrechen */
+	gap: 8px;                        /* Abstand */
+	margin-top: 10px;                /* Abstand nach oben */
+}
+
+/* Liste in einer Antwort (Abfahrten, Verbindungen, Störungen …) */
+.otto-liste {
+	margin: 0;                       /* kein Außenabstand */
+	padding: 0;                      /* kein Einzug */
+	list-style: none;                /* keine Punkte */
+	border-top: 1px solid var(--farbe-rahmen); /* Linie oben */
+}
+
+.otto-liste li {
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie unter jeder Zeile */
+}
+
+.otto-liste a,
+.otto-liste button {
+	display: flex;                   /* nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 10px;                       /* Abstand */
+	width: 100%;                     /* ganze Breite anklickbar */
+	padding: 10px 6px;               /* Innenabstand */
+	border: 0;                       /* kein Rand */
+	border-radius: 6px;              /* Hover-Fläche abgerundet */
+	background: transparent;         /* durchsichtig */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	font: inherit;                   /* Schrift wie außen */
+	font-size: 14.5px;               /* etwas kleiner */
+	text-align: left;                /* linksbündig */
+	cursor: pointer;                 /* Hand */
+}
+
+.otto-liste a:hover,
+.otto-liste button:hover {
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün beim Überfahren */
+}
+
+.otto-liste .symbol {
+	width: 18px;                     /* kleiner Pfeil */
+	height: 18px;                    /* (siehe oben) */
+	color: var(--farbe-mvb-gruen);   /* grün */
+}
+
+.otto-zeile-text {
+	flex: 1;                         /* nimmt den Platz */
+	min-width: 0;                    /* darf schrumpfen (sonst läuft langer Text über) */
+}
+
+.otto-zeile-text small {
+	display: block;                  /* eigene Zeile */
+	color: var(--farbe-text-grau);   /* grau */
+	font-size: 13px;                 /* klein */
+}
+
+.otto-zeile-zeit {
+	flex-shrink: 0;                  /* nie zusammendrücken */
+	font-weight: 700;                /* fett */
+	font-variant-numeric: tabular-nums; /* Ziffern gleich breit */
+}
+
+.otto-spaet,
+.otto-ausfall {
+	color: var(--farbe-verspaetet);  /* rot */
+	font-weight: 700;                /* fett */
+}
+
+.otto-linien {
+	display: inline-flex;            /* Linien-Zeichen nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 4px;                        /* Abstand */
+	margin-right: 6px;               /* Abstand zum Text */
+	vertical-align: middle;          /* mittig zur Zeile */
+}
+
+.otto-klein {
+	display: flex;                   /* Zeichen und Text nebeneinander */
+	align-items: center;             /* senkrecht mittig */
+	gap: 6px;                        /* Abstand */
+	margin: 0 0 8px;                 /* Abstand nach unten */
+	color: var(--farbe-text-grau);   /* grau */
+	font-size: 13px;                 /* klein */
+}
+
+.otto-auszug {
+	margin: 0;                       /* kein Außenabstand */
+	padding: 10px 12px;              /* Innenabstand */
+	border-left: 3px solid var(--farbe-mvb-gruen); /* grüner Streifen */
+	background: var(--farbe-hintergrund-grau); /* grau */
+	border-radius: 0 6px 6px 0;      /* rechts abgerundet */
+	font-size: 14px;                 /* klein */
+	color: var(--farbe-text-grau);   /* grau */
+}
+
+.otto-punkte {
+	margin: 0;                       /* kein Außenabstand */
+	padding-left: 20px;              /* Platz für die Punkte */
+	font-size: 14.5px;               /* etwas kleiner */
+}
+
+.otto-tabelle {
+	width: 100%;                     /* volle Breite */
+	border-collapse: collapse;       /* Linien zusammenfassen */
+	font-size: 14.5px;               /* etwas kleiner */
+}
+
+.otto-tabelle th,
+.otto-tabelle td {
+	padding: 7px 4px;                /* Innenabstand */
+	border-bottom: 1px solid var(--farbe-rahmen); /* Linie */
+	text-align: left;                /* linksbündig */
+	font-weight: 500;                /* halbfett */
+}
+
+.otto-tabelle td {
+	text-align: right;               /* Preise rechts */
+	font-weight: 700;                /* fett */
+	white-space: nowrap;             /* nicht umbrechen */
+}
+
+/* Vorschläge über der Eingabe: eine Reihe, seitlich scrollbar */
+.otto-vorschlaege {
+	display: flex;                   /* nebeneinander */
+	gap: 8px;                        /* Abstand */
+	padding: 10px 16px 2px;          /* Innenabstand */
+	overflow-x: auto;                /* seitlich wischen */
+	scrollbar-width: none;           /* keine Scrollleiste (Firefox) */
+	border-top: 1px solid var(--farbe-rahmen); /* Linie oben */
+}
+
+.otto-vorschlaege::-webkit-scrollbar {
+	display: none;                   /* keine Scrollleiste (Chrome, Safari) */
+}
+
+.otto-vorschlaege[hidden] {
+	display: none;                   /* ganz weg, wenn es keine gibt */
+}
+
+.otto-vorschlaege .knopf {
+	flex-shrink: 0;                  /* Knöpfe nie zusammendrücken */
+	white-space: nowrap;             /* Text in einer Zeile */
+}
+
+/* Eingabe unten */
+.otto-eingabe {
+	display: flex;                   /* Feld und Knopf nebeneinander */
+	gap: 8px;                        /* Abstand */
+	padding: 10px 16px 16px;         /* Innenabstand */
+}
+
+.otto-eingabe .feld-eingabe {
+	flex: 1;                         /* Feld nimmt den Platz */
+	min-width: 0;                    /* darf schrumpfen */
+}
+
+.otto-eingabe .knopf {
+	padding: 0 14px;                 /* schmaler Knopf nur mit Symbol */
+}
+
+/* Handy: Otto über den ganzen Bildschirm, Sprechblasen-Knopf ausblenden. */
+@media (max-width: 600px) {
+	.otto-fenster {
+		inset: 0;                    /* ganzer Bildschirm */
+		width: auto;                 /* Breite aus inset */
+		height: auto;                /* Höhe aus inset */
+		border: 0;                   /* kein Rand */
+		border-radius: 0;            /* eckig */
+	}
+
+	body.otto-offen .hilfe-knopf {
+		display: none;               /* Knopf verdeckt sonst die Eingabe */
 	}
 }

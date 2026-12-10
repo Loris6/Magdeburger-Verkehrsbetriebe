@@ -63,7 +63,39 @@ const nachNummer = {};
 Object.values(seiten).forEach((seite) => { nachNummer[seite.nummer] = seite.kurzname; });
 Object.values(seiten).forEach((seite) => { seite.eltern = nachNummer[seite.elternNummer] || ''; delete seite.elternNummer; });
 
+// Bildquellen: Wer hat die Bilder gemacht? Steht bei mvbnet.de in der Bildunterschrift der Mediathek
+// („Copyright Peter Gercke“, „Foto: Andreas Lander“). Die Webseite zeigt das im ©-Kasten unten rechts am Bild.
+// Schlüssel = Pfad unter /files/ ohne Größenangabe („-1200x400“, „-scaled“) und ohne Endung – genauso rechnet grundlagen.js.
+const bildSchluessel = (adresse) => { const m = String(adresse || '').match(/\/files\/(.+?)(?:-\d+x\d+)?(?:-scaled)?(?:-\d+x\d+)?\.(?:jpe?g|png|gif|webp)/i); return m ? m[1].toLowerCase() : ''; };
+const urheberAusText = (text) => {
+  const t = strip(text);
+  const copyright = t.match(/(?:©|\(c\)|Copyrig\w*)\s*:?\s*(?:by\s+)?([A-ZÄÖÜ][\wÄÖÜäöüß.\-]+(?:\s+[A-ZÄÖÜ][\wÄÖÜäöüß.\-]+){0,3})/);
+  if (copyright) return copyright[1].replace(/[.\-]+$/, '');
+  const foto = t.match(/(?:Fotos?|Bild)\s*:\s*([A-ZÄÖÜ][a-zäöüß.\-]+(?:\s+[A-ZÄÖÜ][a-zäöüß.\-]+){1,2}(?:\s*\/\s*[A-ZÄÖÜ][\wäöüß.\-]+(?:\s+[A-ZÄÖÜ][\wäöüß.\-]+){0,2})?)/);
+  return foto ? foto[1].replace(/[.\-]+$/, '') : '';
+};
+const benutzteBilder = new Set();
+for (const text of [...out.map((m) => m.html + ' ' + m.bild), ...Object.values(seiten).map((s) => s.html), ...jobs.map((j) => j.html)]) {
+  for (const treffer of text.matchAll(/\/files\/[^"' )\s]+?\.(?:jpe?g|png|gif|webp)/gi)) benutzteBilder.add(bildSchluessel(treffer[0]));
+}
+const bildquellen = {};
+for (let nummer = 1; nummer <= 60; nummer++) {
+  let liste = [];
+  try { liste = await get(`${WP}/media?per_page=100&page=${nummer}&media_type=image&_fields=source_url,caption,description,alt_text,title`); } catch (e) { break; }
+  for (const bild of liste) {
+    const schluessel = bildSchluessel(bild.source_url);
+    if (!benutzteBilder.has(schluessel)) continue;
+    // Die Beschreibung enthält die ganze Bildunterschrift (caption ist nur ein gekürzter Auszug).
+    const urheber = urheberAusText(bild.description && bild.description.rendered) || urheberAusText(bild.alt_text) ||
+      urheberAusText(bild.caption && bild.caption.rendered) || urheberAusText(bild.title && bild.title.rendered);
+    if (urheber) bildquellen[schluessel] = urheber;
+  }
+  if (liste.length < 100) break;
+}
+
 await mkdir(join(ROOT, 'data'), { recursive: true });
+await writeFile(join(ROOT, 'data', 'bildquellen.json'), JSON.stringify({ erstellt: new Date().toISOString(), quelle: 'mvbnet.de', bilder: bildquellen }));
+console.log('Gesichert:', Object.keys(bildquellen).length, 'Bildquellen von', benutzteBilder.size, 'Bildern');
 await writeFile(join(ROOT, 'data', 'seiten.json'), JSON.stringify({ erstellt: new Date().toISOString(), quelle: 'mvbnet.de', seiten: Object.values(seiten) }));
 console.log('Gesichert:', Object.keys(seiten).length, 'Seiten');
 await writeFile(join(ROOT, 'data', 'neuigkeiten.json'), JSON.stringify({ erstellt: new Date().toISOString(), quelle: 'mvbnet.de', meldungen: out, stellen: jobs }));

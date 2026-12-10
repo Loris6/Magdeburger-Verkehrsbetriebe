@@ -165,24 +165,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 	/* -----------------------------------------------------------------
-	   5. HILFE-KNOPF: öffnet ein Fenster mit den häufigsten Wegen.
+	   5. HILFE-KNOPF: öffnet OTTO, den digitalen Assistenten (otto.js).
 	   ----------------------------------------------------------------- */
 	const hilfeKnopf = document.querySelector("#hilfe-knopf");
 	if (hilfeKnopf) {
-		// Sprechblasen-Symbol in den runden Knopf setzen.
+		// Sprechblasen-Symbol in den runden Knopf setzen. Den Klick übernimmt otto.js.
 		hilfeKnopf.innerHTML = symbol("sprechblase");
-		hilfeKnopf.addEventListener("click", function () {
-			oeffneFenster("Wie können wir helfen?",
-				'<ul class="pfeil-liste">' +
-				'<li><a href="verbindungen.html">Verbindung suchen' + symbol("pfeil") + "</a></li>" +
-				'<li><a href="abfahrten.html">Abfahrten an meiner Haltestelle' + symbol("pfeil") + "</a></li>" +
-				'<li><a href="stoerungen.html">Störungen und Umleitungen' + symbol("pfeil") + "</a></li>" +
-				'<li><a href="tickets.html">Fahrpreise und Verkaufsstellen' + symbol("pfeil") + "</a></li>" +
-				'<li><a href="karriere.html">Jobs und Bewerbung' + symbol("pfeil") + "</a></li>" +
-				'<li><a href="seite.html?id=haeufige-fragen">Häufige Fragen' + symbol("pfeil") + "</a></li>" +
-				'<li><a href="seite.html?id=kontakte">Kontakt zur MVB' + symbol("pfeil") + "</a></li>" +
-				"</ul>");
-		});
 	}
 });
 

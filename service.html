@@ -96,11 +96,13 @@
 				<!-- Grüner Kasten mit Telefonnummer. -->
 				<aside class="hinweis-kasten">
 					<h2><span data-symbol="telefon"></span> Service-Team</h2>
-					<p>Kundenservice (kostenlos): <a href="tel:+498005481245">0800 548 1245</a></p>
-					<p>Abo-Büro: <a href="tel:+493915481229">0391 548 1229</a></p>
-					<p>E-Mail: <a href="mailto:info@mvbnet.de">info@mvbnet.de</a></p>
-					<p>Störungen und Umleitungen findest du jederzeit live unter <a href="stoerungen.html">Störungen</a>.</p>
-					<p><a class="knopf knopf-gruen" href="mailto:info@mvbnet.de"><span data-symbol="brief"></span>E-Mail schreiben</a></p>
+					<!-- Kontakt-Liste: jede Zeile ist ganz anklickbar (tel: öffnet die Telefon-App, mailto: das E-Mail-Programm). style.css Abschnitt 11. -->
+					<ul class="kontakt-liste">
+						<li><a href="tel:+498005481245"><span class="kontakt-symbol"><span data-symbol="telefon"></span></span><span><small>Kundenservice · kostenlos</small>0800 548 1245</span></a></li>
+						<li><a href="tel:+493915481229"><span class="kontakt-symbol"><span data-symbol="fahrkarte"></span></span><span><small>Abo-Büro</small>0391 548 1229</span></a></li>
+						<li><a href="mailto:info@mvbnet.de"><span class="kontakt-symbol"><span data-symbol="brief"></span></span><span><small>E-Mail</small>info@mvbnet.de</span></a></li>
+						<li><a href="stoerungen.html"><span class="kontakt-symbol"><span data-symbol="echtzeit"></span></span><span><small>Rund um die Uhr</small>Störungen und Umleitungen live</span></a></li>
+					</ul>
 				</aside>
 			</section>
 		</div>
@@ -168,5 +170,7 @@
 	<script src="assets/js/meldungen.js"></script>
 	<script src="assets/js/karten.js"></script>
 	<script src="assets/js/bausteine.js"></script>
+	<!-- OTTO, der digitale Assistent (Chat-Fenster am grünen Sprechblasen-Knopf). -->
+	<script src="assets/js/otto.js"></script>
 </body>
 </html>

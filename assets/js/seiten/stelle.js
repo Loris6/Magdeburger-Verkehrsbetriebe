@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 	const stelle = stellen.find(function (eintrag) { return eintrag.kurzname === kurzname; });
 
 	if (!stelle) {
-		bereich.innerHTML = '<p class="leer-hinweis">Diese Stelle ist nicht mehr ausgeschrieben. <a href="karriere.html">Alle Stellen</a></p>';
+		bereich.innerHTML = '<p class="leer-hinweis">Diese Stelle ist nicht mehr ausgeschrieben.</p><p><a class="knopf" href="karriere.html">Alle Stellen</a></p>';
 		return;
 	}
 
@@ -34,10 +34,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 					"<li>" + symbol("ort") + "<span>Magdeburg</span></li>" +
 					"<li>" + symbol("koffer") + "<span>" + sichererText(stelle.art) + "</span></li>" +
 					(stelle.ansprechperson ? "<li>" + symbol("person") + "<span>" + sichererText(stelle.ansprechperson) + "</span></li>" : "") +
-					(stelle.telefon ? "<li>" + symbol("telefon") + '<span><a href="tel:' + stelle.telefon.replace(/[^\d]/g, "") + '">' + sichererText(stelle.telefon) + "</a></span></li>" : "") +
-					(stelle.email ? "<li>" + symbol("brief") + '<span><a href="mailto:' + sichererText(stelle.email) + '">' + sichererText(stelle.email) + "</a></span></li>" : "") +
 				"</ul>" +
+				// Telefon und E-Mail als anklickbare Zeilen (style.css Abschnitt 11, Kontakt-Liste).
+				(stelle.telefon || stelle.email ? '<ul class="kontakt-liste kontakt-liste-eng">' +
+					(stelle.telefon ? '<li><a href="tel:' + stelle.telefon.replace(/[^\d+]/g, "") + '"><span class="kontakt-symbol">' + symbol("telefon") + "</span><span><small>Telefon</small>" + sichererText(stelle.telefon) + "</span></a></li>" : "") +
+					(stelle.email ? '<li><a href="mailto:' + sichererText(stelle.email) + '"><span class="kontakt-symbol">' + symbol("brief") + "</span><span><small>E-Mail</small>" + sichererText(stelle.email) + "</span></a></li>" : "") +
+				"</ul>" : "") +
 				'<a class="knopf knopf-gruen knopf-volle-breite" href="' + bewerbungsLink + '">Jetzt bewerben' + symbol("pfeil") + "</a>" +
 			"</aside>" +
 		"</div>";
+	// Bilder und Videos im Text vorbereiten (bausteine.js Abschnitt 8).
+	bereiteMedienVor(bereich.querySelector(".uebernommener-text"), { vergroessern: true });
 });

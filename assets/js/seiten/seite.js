@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 			location.replace("meldung.html?id=" + encodeURIComponent(kurzname));
 			return;
 		}
-		bereich.innerHTML = '<p class="leer-hinweis">Diese Seite gibt es nicht (mehr). <a href="index.html">Zur Startseite</a></p>';
+		bereich.innerHTML = '<p class="leer-hinweis">Diese Seite gibt es nicht (mehr).</p><p><a class="knopf" href="index.html">Zur Startseite</a></p>';
 		return;
 	}
 
@@ -59,6 +59,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 	bereich.innerHTML =
 		'<h1 class="artikel-titel">' + sichererText(seite.titel) + "</h1>" +
 		'<div class="uebernommener-text">' + bereinigtesHtml(seite.html) + "</div>";
+	// Bilder (© unten rechts, Klick = groß) und Videos (eigener Player) – bausteine.js Abschnitt 8.
+	bereiteMedienVor(bereich, { vergroessern: true });
 
 	// „Mehr zum Thema“: andere Seiten mit derselben Elternseite (bzw. andere Zukunftsprojekte).
 	const alle = await ladeAlleSeiten();

@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 			location.replace("seite.html?id=" + encodeURIComponent(kurzname));
 			return;
 		}
-		bereich.innerHTML = '<p class="leer-hinweis">Diese Meldung gibt es nicht (mehr). <a href="neuigkeiten.html">Alle Meldungen</a></p>';
+		bereich.innerHTML = '<p class="leer-hinweis">Diese Meldung gibt es nicht (mehr).</p><p><a class="knopf" href="neuigkeiten.html">Alle Meldungen</a></p>';
 		return;
 	}
 
@@ -37,6 +37,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 		'<div class="uebernommener-text">' + bereinigtesHtml(meldung.html) + "</div>" +
 		'<p class="artikel-ende">' +
 		'<a class="knopf" href="neuigkeiten.html">' + symbol("pfeilLinks") + "Alle Meldungen</a></p>";
+
+	// Bilder (© unten rechts, Klick = groß) und Videos (eigener Player) – bausteine.js Abschnitt 8.
+	bereiteMedienVor(bereich, { vergroessern: true });
 
 	if (baustelle) {
 		zeigeStoerungskarte(bereich.querySelector(".stoerungskarte-bereich"), meldung);
