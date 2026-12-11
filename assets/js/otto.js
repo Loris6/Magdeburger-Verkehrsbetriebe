@@ -492,7 +492,8 @@ const OTTO_ABSICHTEN = [
 	["ticketberater", /\b(ticket berater|welches? (ticket|fahrkarte)|welche fahrkarte|was lohnt|lohnt|gunstigst\w*|billigst\w*|spar\w*|which ticket|best ticket|cheapest|\d+ ?(mal|x) (pro|die|in der|im|am|a|per)|(times|trips) (a|per) (week|month|day)|pendle\w*|commute)\b/],
 	// Navigation: „Zeig mir …“, „Wo finde ich …“ – greift nur, wenn eine Seite genannt wird (sonst die anderen Absichten).
 	["navigation", /^(wo finde ich|zeig( mir)?|offne|gehe? zu|bring mich zu|wo ist die seite|where (can|do) i find|show me|open|go to|take me to)\b/],
-	["linienAnHalt", /\b(welche (linien|bahnen|busse|strassenbahnen)|which (lines|trams|buses))\b|^(linien|lines) (an|am|ab|at)\b/],
+	["fahrzeuge", /\b(fahrzeug\w*|fuhrpark|flotte|flexity|ngt ?\d+ ?d?|tatra|hybrid\w*|gelenkbus\w*|lion s city|efficienthybrid|welche (bahnen|bus|busse|strassenbahnen|fahrzeuge) (hat|haben|habt|gibt es|setzt)|was fur (bus|busse|bahnen|strassenbahnen|fahrzeuge|trams)|(bus|busse|bahnen|strassenbahnen) (fahrt|habt|nutzt) ihr|what (buses|trams|vehicles)|vehicle\w*|fleet)\b/],
+	["linienAnHalt", /\b(welche (linien|bahnen|bus|busse|strassenbahnen)|which (lines|trams|buses))\b|^(linien|lines) (an|am|ab|at)\b/],
 	["linienverlauf", /\b(verlauf|linienverlauf|wo (fahrt|langt?) (die )?(linie )?n?\d|wo halt (die )?(linie )?n?\d|halte(stellen)? der (linie )?n?\d|route of (line )?n?\d|stops of (line )?n?\d|where does (line )?n?\d|wo fahrt (sie|die) (lang|entlang)|where does it go)/],
 	["verbindung", /\bvon .+ (nach|zum|zur|zu|bis) |\bfrom .+ to |\bwie komme ich|\bwie kommt man|\bhow (do|can) i get|\bget to\b|\bverbindung|\broute\b|\bjourney\b|\bwie lange (dauert|brauche)/],
 	["puenktlichkeit", /\b(punktlich\w*|on time|punctual\w*)\b/],
@@ -562,6 +563,7 @@ const OTTO_WORTSCHATZ = ("abfahrt abfahrten abfahrtszeit abfahrtszeiten nachste 
 	"verloren vergessen fundsache fundsachen fundburo " +
 	"bewerbung bewerben ausbildung karriere stellen praktikum " +
 	"fahrrad fahrrader hund hunde roller scooter netzausbau bautagebuch bauabschnitt zukunft projekte " +
+	"fahrzeug fahrzeuge fuhrpark flotte flexity tatra hybrid hybridbus gelenkbus gelenkbusse vehicle vehicles fleet " +
 	"woche wochen monat monate jahr taglich jeden werktags wochenende mal fahrten tage " +
 	"morgen heute abend uhr minuten stunden jetzt gleich spater " +
 	"hallo danke bitte tschuss welche welcher welches wieviel warum woher wohin " +
@@ -1971,6 +1973,29 @@ const OTTO_ANTWORTEN = {
 		return { text: ot("Für dein Fahrrad brauchst du eine Fahrradkarte (3,00 €) oder eine Fahrradmonatskarte (7,00 € im Monat). Mit der persönlichen Abo-Monatskarte fährt 1 Fahrrad kostenlos mit. Kinderwagen und Rollstühle haben Vorrang.",
 			"Your bike needs a bicycle ticket (€3.00) or a monthly bicycle ticket (€7.00). With the personal monthly subscription, 1 bike travels free. Prams and wheelchairs have priority.",
 			"Für ein Fahrrad brauchen Sie eine Fahrrad-Karte. Die kostet 3 Euro."), zusatz: ottoKnoepfe([{ text: ot("Alle Fahrpreise", "All fares", "Alle Preise"), adresse: "tickets.html" }]) };
+	},
+
+	// ---- Fahrzeuge: Karten mit den eigenen Fahrzeug-Symbolen (bausteine.js, Abschnitt 9) ----
+	fahrzeuge: async function (frage) {
+		const einfach = suchform(frage);
+		let kennungen = ["ngt10d", "ngt8d", "man12", "man18"];
+		if (/flexity|ngt ?10|neue (bahn|strassenbahn)/.test(einfach)) {
+			kennungen = ["ngt10d"];
+		} else if (/ngt ?8/.test(einfach)) {
+			kennungen = ["ngt8d"];
+		} else if (/bus|hybrid|lion|man\b/.test(einfach)) {
+			kennungen = ["man12", "man18"];
+		} else if (/bahn|tram/.test(einfach)) {
+			kennungen = ["ngt10d", "ngt8d"];
+		}
+		return {
+			text: kennungen.length === 1 && kennungen[0] === "ngt10d"
+				? ot("Die neue Straßenbahn heißt NGT10 D „Flexity Magdeburg“: 38 Meter lang, Platz für 241 Fahrgäste und fast komplett barrierefrei.",
+					"The new tram is the NGT10 D “Flexity Magdeburg”: 38 metres long, room for 241 passengers and almost fully step-free.",
+					"Die neue Straßenbahn heißt Flexity. Sie ist 38 Meter lang. 241 Menschen passen hinein.")
+				: ot("Das sind die Fahrzeuge der MVB:", "These are MVB's vehicles:", "Mit diesen Fahrzeugen fährt die MVB:"),
+			zusatz: fahrzeugKarten(kennungen, true) + ottoKnoepfe([{ text: ot("Zahlen und Fakten", "Facts and figures", "Zahlen"), adresse: "seite.html?id=zahlen-fakten" }])
+		};
 	},
 
 	zukunft: async function () {

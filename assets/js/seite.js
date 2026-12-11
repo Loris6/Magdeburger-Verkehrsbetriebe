@@ -23,13 +23,14 @@ function setzeFarbschema() {
 	const eigeneWahl = lade("farbschema", null);
 	// Sonst: Was ist im Betriebssystem eingestellt? matchMedia fragt das ab.
 	const systemIstDunkel = window.matchMedia("(prefers-color-scheme: dark)").matches;
-	// Eigene Wahl gewinnt, sonst Systemeinstellung.
-	const dunkel = eigeneWahl ? eigeneWahl === "dunkel" : systemIstDunkel;
+	// Eigene Wahl gewinnt, sonst Systemeinstellung. Ist der dunkle Modus abgeschaltet, bleibt alles hell.
+	const dunkel = EINSTELLUNGEN.dunklerModusErlaubt && (eigeneWahl ? eigeneWahl === "dunkel" : systemIstDunkel);
 	// Attribut setzen → variables.css schaltet die Farben um.
 	document.documentElement.dataset.farbschema = dunkel ? "dunkel" : "hell";
 	// Knopf in der Darstellungs-Karte: Symbol und Text passend setzen.
 	const knopf = document.querySelector("#farbschema-knopf");
 	if (knopf) {
+		knopf.hidden = !EINSTELLUNGEN.dunklerModusErlaubt;
 		knopf.innerHTML = symbol(dunkel ? "sonne" : "mond") + "<span>" + (dunkel ? "Heller Modus" : "Dunkler Modus") + "</span>";
 	}
 	// Anderen Dateien Bescheid geben (z. B. damit die Karte ihr Aussehen wechselt).

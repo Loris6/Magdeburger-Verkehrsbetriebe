@@ -10,6 +10,7 @@
      6. Bilder: ©-Kasten, große Ansicht, kein Speichern
      7. Eigener Videoplayer im MVB-Design
      8. Übernommenen Text fertig machen (Bilder + Videos)
+     9. Unsere Fahrzeuge (Fahrzeug-Symbole, Karten, Symbole im Text)
    ===================================================================== */
 
 
@@ -846,4 +847,163 @@ function bereiteMedienVor(behaelter, optionen) {
 	}
 	bereiteVideosVor(behaelter);
 	bereiteBilderVor(behaelter, optionen);
+	fahrzeugSymboleImText(behaelter);   // Abschnitt 9: Symbol vor „NGT 8D“, „Flexity“, „Gelenkbus“ …
 }
+
+
+/* ---------------------------------------------------------------------
+   9. UNSERE FAHRZEUGE (mit eigenen Fahrzeug-Symbolen)
+   FAHRZEUGE: die modernen Fahrzeuge der MVB mit Symbol und Daten.
+   fahrzeugKarten(["ngt10d", "man18"])   → HTML mit Karten
+   fahrzeugChips(["ngt10d", "ngt8d"])    → kleine Zeile „Symbol + Name“
+   <div data-fahrzeuge="ngt10d,ngt8d"></div> im HTML wird beim Laden gefüllt.
+   fahrzeugSymboleImText(behaelter): setzt vor „NGT 8D“, „Flexity“, „Gelenkbus“ …
+   in übernommenen Texten das passende Fahrzeug-Symbol.
+   --------------------------------------------------------------------- */
+const FAHRZEUGE = {
+	ngt10d: {
+		foto: "https://www.mvbnet.de//files/2025/09/110925_MVB_Flexity20-768x512.jpg",
+		fotoText: "Straßenbahn NGT10 D Flexity in Magdeburg",
+		fotograf: "MVB",
+		name: "NGT10 D",
+		beiname: ["Flexity Magdeburg", "Flexity Magdeburg", "Flexity – die neue Bahn"],
+		art: ["Straßenbahn · Alstom", "Tram · Alstom", "Straßenbahn"],
+		modern: true,
+		fakten: [
+			["38,2 m lang, 4 Wagenteile", "38.2 m long, 4 sections", "38 Meter lang"],
+			["241 Plätze, davon 92 Sitzplätze", "241 places, 92 of them seats", "Platz für 241 Menschen"],
+			["2 Rollstuhlplätze und Klapprampen", "2 wheelchair spaces and folding ramps", "Platz für 2 Rollstühle"],
+			["15 im Einsatz – 35 sind bestellt", "15 in service – 35 ordered", "15 fahren schon. 35 sollen es werden."]
+		],
+		seite: "flexity"
+	},
+	ngt8d: {
+		foto: "https://www.mvbnet.de//files/2019/12/1219_Foto_Stefan_Deutsch_bearb_300x200.jpg",
+		fotoText: "Niederflurwagen NGT8 D",
+		fotograf: "Stefan Deutsch",
+		name: "NGT8 D",
+		beiname: ["Niederflur-Gelenktriebwagen", "Low-floor articulated tram", "Straßenbahn mit niedrigem Boden"],
+		art: ["Straßenbahn", "Tram", "Straßenbahn"],
+		modern: false,
+		fakten: [
+			["rund 30 m lang, 3 Wagenteile", "about 30 m long, 3 sections", "30 Meter lang"],
+			["70 Sitzplätze", "70 seats", "70 Sitz-Plätze"],
+			["81 Triebwagen im Bestand", "81 trams in the fleet", "Die MVB hat 81 davon."]
+		],
+		seite: "zahlen-fakten"
+	},
+	man12: {
+		foto: "https://www.mvbnet.de//files/2025/01/041124_MVB_Schilfbreite4-560x373.jpg",
+		fotoText: "MAN Lion's City 12 der MVB auf der Linie 57",
+		fotograf: "MVB",
+		name: "MAN Lion's City 12",
+		beiname: ["EfficientHybrid · 12 m", "EfficientHybrid · 12 m", "Hybrid-Bus, 12 Meter"],
+		art: ["Stadtbus (Solobus)", "City bus (rigid)", "Bus"],
+		modern: true,
+		fakten: [
+			["12 m lang", "12 m long", "12 Meter lang"],
+			["Hybrid: nutzt die Bremsenergie und spart Kraftstoff", "Hybrid: reuses braking energy and saves fuel", "Spart Sprit beim Bremsen."],
+			["Niederflur – stufenlos einsteigen", "Low floor – step-free boarding", "Ohne Stufe einsteigen."]
+		],
+		seite: "zahlen-fakten"
+	},
+	man18: {
+		foto: "https://www.mvbnet.de//files/2025/01/060624PG_MVB_Bus6-560x373.jpg",
+		fotoText: "MAN Lion's City 18 Gelenkbus der MVB",
+		fotograf: "Peter Gercke",
+		name: "MAN Lion's City 18",
+		beiname: ["EfficientHybrid · 18 m", "EfficientHybrid · 18 m", "Hybrid-Bus, 18 Meter"],
+		art: ["Gelenkbus", "Articulated bus", "Langer Bus mit Gelenk"],
+		modern: true,
+		fakten: [
+			["18 m lang, mit Gelenk", "18 m long, articulated", "18 Meter lang"],
+			["Hybrid: nutzt die Bremsenergie und spart Kraftstoff", "Hybrid: reuses braking energy and saves fuel", "Spart Sprit beim Bremsen."],
+			["Viel Platz für Kinderwagen und Rollstuhl", "Plenty of room for prams and wheelchairs", "Viel Platz für Kinderwagen."]
+		],
+		seite: "zahlen-fakten"
+	}
+};
+
+// Text in der gewählten Sprache aus [Deutsch, Englisch, Einfach].
+function fahrzeugText(dreiTexte) {
+	return t(dreiTexte[0], dreiTexte[1], dreiTexte[2]);
+}
+
+// Karten: echtes Foto, Name mit Fahrzeug-Symbol, Art und Daten.
+function fahrzeugKarten(kennungen, klein) {
+	return '<div class="fahrzeug-karten' + (klein ? " klein" : "") + '">' + kennungen.map(function (kennung) {
+		const fahrzeug = FAHRZEUGE[kennung];
+		if (!fahrzeug) {
+			return "";
+		}
+		return '<a class="fahrzeug-karte" href="seite.html?id=' + fahrzeug.seite + '">' +
+			// Echtes Foto des Fahrzeugs (© unten rechts), darunter Name mit dem Fahrzeug-Symbol.
+			'<span class="fahrzeug-foto"><img src="' + fahrzeug.foto + '" alt="' + sichererText(fahrzeug.fotoText) + '" loading="lazy" draggable="false">' +
+				'<small class="fahrzeug-foto-recht">© ' + sichererText(fahrzeug.fotograf) + "</small>" +
+				(fahrzeug.modern ? '<span class="fahrzeug-modern">' + t("Modern", "Modern", "Neu") + "</span>" : "") + "</span>" +
+			'<span class="fahrzeug-art">' + sichererText(fahrzeugText(fahrzeug.art)) + "</span>" +
+			'<strong class="fahrzeug-name">' + symbol(kennung) + sichererText(fahrzeug.name) + "</strong>" +
+			'<span class="fahrzeug-beiname">' + sichererText(fahrzeugText(fahrzeug.beiname)) + "</span>" +
+			(klein ? "" : '<ul class="fahrzeug-fakten">' + fahrzeug.fakten.map(function (fakt) { return "<li>" + symbol("haken") + "<span>" + sichererText(fahrzeugText(fakt)) + "</span></li>"; }).join("") + "</ul>") +
+		"</a>";
+	}).join("") + "</div>";
+}
+
+// Kleine Zeile: Symbol + Name (z. B. im Kopf der Liniengruppen).
+function fahrzeugChips(kennungen) {
+	return '<span class="fahrzeug-chips">' + kennungen.map(function (kennung) {
+		const fahrzeug = FAHRZEUGE[kennung];
+		return '<a class="fahrzeug-chip" href="seite.html?id=' + fahrzeug.seite + '" title="' + sichererText(fahrzeug.name + " – " + fahrzeugText(fahrzeug.beiname)) + '">' +
+			symbol(kennung) + "<span>" + sichererText(fahrzeug.name) + "</span></a>";
+	}).join("") + "</span>";
+}
+
+// In übernommenen Texten: Symbol vor Fahrzeug-Namen setzen (je Absatz/Zelle höchstens einmal).
+const FAHRZEUG_MUSTER = [
+	[/\bNGT\s?10\s?D\b|\bFlexity\b/i, "ngt10d"],
+	[/\bNGT\s?8\s?D\b/i, "ngt8d"],
+	[/\bGelenkbus(se)?\b/i, "man18"],
+	[/\bStandard(linien)?bus(se)?\b|\bSolobus(se)?\b/i, "man12"]
+];
+function fahrzeugSymboleImText(behaelter) {
+	if (!behaelter) {
+		return;
+	}
+	// TreeWalker geht alle Textstücke im Behälter der Reihe nach durch.
+	const gehen = document.createTreeWalker(behaelter, NodeFilter.SHOW_TEXT);
+	const treffer = [];
+	let knoten;
+	while ((knoten = gehen.nextNode())) {
+		const eltern = knoten.parentElement;
+		if (!eltern || eltern.closest("script, style, .fahrzeug-im-text, .fahrzeug-karten, figcaption, a.knopf, h1")) {
+			continue;
+		}
+		const block = eltern.closest("p, li, td, th, h2, h3, h4, dd, dt, div") || eltern;
+		if (block.dataset.fahrzeugSymbol) {
+			continue;
+		}
+		for (const [muster, kennung] of FAHRZEUG_MUSTER) {
+			const stelle = knoten.textContent.search(muster);
+			if (stelle >= 0) {
+				treffer.push({ knoten: knoten, stelle: stelle, kennung: kennung });
+				block.dataset.fahrzeugSymbol = kennung;
+				break;
+			}
+		}
+	}
+	treffer.forEach(function (eintrag) {
+		const rest = eintrag.knoten.splitText(eintrag.stelle);
+		const zeichen = document.createElement("span");
+		zeichen.className = "fahrzeug-im-text";
+		zeichen.title = FAHRZEUGE[eintrag.kennung].name;
+		zeichen.innerHTML = symbol(eintrag.kennung);
+		rest.parentNode.insertBefore(zeichen, rest);
+	});
+}
+
+// <div data-fahrzeuge="ngt10d,ngt8d"></div> beim Laden füllen.
+document.addEventListener("DOMContentLoaded", function () {
+	document.querySelectorAll("[data-fahrzeuge]").forEach(function (behaelter) {
+		behaelter.innerHTML = fahrzeugKarten(behaelter.dataset.fahrzeuge.split(","), behaelter.hasAttribute("data-klein"));
+	});
+});

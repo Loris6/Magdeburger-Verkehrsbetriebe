@@ -32,6 +32,9 @@ const EINSTELLUNGEN = {
 	adresseFahrplan: "https://api.transitous.org/api",
 	// Dein Muvit-Dienst: liefert Echtzeit (Verspätungen) der MVB und Verkehrsmeldungen.
 	adresseMuvitDienst: "https://muvit-dienst.lorismziray01.workers.dev",
+	// Dunkler Modus erlaubt? false = die Seite ist immer hell, der Knopf „Dunkler Modus“ ist ausgeblendet.
+	// Zum Wieder-Einschalten einfach auf true setzen.
+	dunklerModusErlaubt: false,
 	// Aussehen der Karte (kostenlos von OpenFreeMap), hell und dunkel.
 	kartenstilHell: "https://tiles.openfreemap.org/styles/positron",
 	kartenstilDunkel: "https://tiles.openfreemap.org/styles/dark",
@@ -588,79 +591,110 @@ function zeigeKurzhinweis(text) {
 
 /* ---------------------------------------------------------------------
    8. SYMBOLE (Icons)
+   Stil: runde, dunkle Umrisslinien mit EINEM Akzent in MVB-Grün
+   (wie moderne Verkehrs-Piktogramme).
    Jedes Symbol ist ein kleiner Pfad („path“) in einem SVG-Bild.
    Die Buchstaben im Pfad sind Zeichenbefehle: M = gehe zu, L/h/v = Linie,
    a = Bogen, z = Form schließen. Man muss sie nicht verstehen, um sie zu benutzen:
    symbol("pfeil") liefert das fertige Bild als HTML-Text.
+
+   Schreibweisen:
+     name: "Pfad"                    → einfarbig (Bedien-Zeichen wie Pfeile, Kreuz, Menü)
+     name: ["Pfad", "Akzent"]        → feine dunkle Linie + ein Teil in MVB-Grün (#018E4A)
+   Die Akzentfarbe kommt aus der CSS-Variable --symbol-akzent (Standard: MVB-Grün).
+   Auf grünen Flächen setzt style.css sie auf die Schriftfarbe.
    --------------------------------------------------------------------- */
 const SYMBOL_PFADE = {
+	// --- Bedien-Zeichen (einfarbig) ---
 	pfeil: "M4 12h15M13 6l6 6-6 6",
 	pfeilLinks: "M20 12H5M11 6l-6 6 6 6",
-	abspielen: "M8 5v14l11-7z",
-	pause: "M7 5h3v14H7zM14 5h3v14h-3z",
-	lautsprecher: "M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11",
-	stumm: "M4 9h4l5-4v14l-5-4H4zM16 9.5l5 5M21 9.5l-5 5",
-	vollbild: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
-	vollbildEnde: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
-	copyright: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.8 9.6a3.5 3.5 0 1 0 0 4.8",
-	senden: "M4 12l16-8-6 16-3-6.5L4 12zM11 13.5L20 4",
-	klammer: "M20.5 11.5l-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.4-8.4a3.5 3.5 0 0 1 5 5l-8.3 8.3a1.8 1.8 0 0 1-2.5-2.5l7.7-7.7",   // Büroklammer (Datei anhängen)
+	pfeilRunter: "M6 9l6 6 6-6",
+	abspielen: "M8 5.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z",
+	pause: "M7.5 5h2v14h-2zM14.5 5h2v14h-2z",
+	vollbild: "M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4",
+	vollbildEnde: "M9 4v4a1 1 0 0 1-1 1H4M15 4v4a1 1 0 0 0 1 1h4M9 20v-4a1 1 0 0 0-1-1H4M15 20v-4a1 1 0 0 1 1-1h4",
 	plus: "M12 5v14M5 12h14",
 	minus: "M5 12h14",
-	funkeln: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7L19 15z",
-	neuLaden: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
-	rollstuhl: "M10 4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 7v6h6l3 6M10 10h5M8 10.2A5.5 5.5 0 1 0 15.3 17",
-	haltestelle: "M12 2a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zM10 4.5v5M14 4.5v5M10 7h4M12 12v10M9 22h6",
-	suche: "M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM16 16l5 5",
 	menue: "M4 7h16M4 12h16M4 17h16",
 	schliessen: "M6 6l12 12M18 6L6 18",
+	haken: "M5 12.5l4.5 4.5L19 7.5",
 	tauschen: "M7 4v15M3 8l4-4 4 4M17 20V5M13 16l4 4 4-4",
-	uhr: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
-	info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5",
-	warnung: "M12 3l10 18H2L12 3zM12 10v5M12 18v.5",
-	ort: "M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
-	strassenbahn: "M8 3h8M12 3v3M6 6h12a1 1 0 0 1 1 1v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a1 1 0 0 1 1-1zM5 12h14M8 16h.5M15.5 16h.5M8 19l-2 2M16 19l2 2",
-	bus: "M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M7 17v3M17 17v3M7.5 14h1M15.5 14h1",
-	fahrkarte: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7zM14 5v14",
-	person: "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21a8 8 0 0 1 16 0",
-	gebaeude: "M4 21V5l8-2v18M12 7h8v14M2 21h20M7 8h2M7 12h2M7 16h2M15 11h2M15 15h2",
-	koffer: "M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18",
-	zeitung: "M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4",
-	telefon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z",
-	brief: "M3 6h18v12H3zM3 7l9 7 9-7",
-	mond: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
-	sonne: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
-	pfeilRunter: "M6 9l6 6 6-6",
-	hochladen: "M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",
-	haken: "M5 12l5 5 9-10",
-	datei: "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6",
-	kalender: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
-	euro: "M18 7a6 6 0 1 0 0 10M4 10h9M4 14h9",
-	route: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a4 4 0 0 1 4-4h6M18 9v6a4 4 0 0 1-4 4H8",
-	karte: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14",
-	haus: "M3 11l9-7 9 7M5 9.5V20h14V9.5",
-	frage: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.5v.5",
-	sprechblase: "M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5",
-	fussgaenger: "M13 4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 22l2-7 3 3v4M7 12l2-4 4-1 2 4 3 1M12 15l-1-5",
-	stern: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z",
-	herz: "M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z",
-	rakete: "M5 15c-1 1-1.5 4-1.5 4s3-.5 4-1.5M9 15l-3-3c1-4 4-8 11-9 0 7-5 10-9 11zM14.5 9.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
-	herunterladen: "M12 4v12M7 11l5 5 5-5M4 20h16",
-	muelleimer: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
-	ebenen: "M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5",
-	welt: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
-	fahrrad: "M6 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15l4-7h5l3 7M14 5h3",
-	barrierefreiheit: "M12 21.5a9.5 9.5 0 1 0 0-19 9.5 9.5 0 0 0 0 19zM12 8.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zM7 9.5l5 1 5-1M12 10.5V14l-2.2 4M12 14l2.2 4",
-	auge: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
-	echtzeit: "M12 13a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7"
+	neuLaden: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
+	klammer: "M20.5 11.5l-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.4-8.4a3.5 3.5 0 0 1 5 5l-8.3 8.3a1.8 1.8 0 0 1-2.5-2.5l7.7-7.7",   // Büroklammer (Datei anhängen)
+
+	// --- Piktogramme: dunkle, feine Linie + ein Teil der Linie in MVB-Grün (#018E4A) ---
+	senden: ["M4.6 11.2L19 4.6a.5.5 0 0 1 .7.6l-6.4 14.6a.5.5 0 0 1-.9-.1l-1.7-5.3a1.2 1.2 0 0 0-.8-.8L4.6 12a.5.5 0 0 1 0-.8z", "M10.9 13.1l8.6-8.3"],
+	lautsprecher: ["M4.5 9.5h2.8l4.3-3.4a.6.6 0 0 1 .9.5v10.8a.6.6 0 0 1-.9.5l-4.3-3.4H4.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z", "M15.8 9.5a3.5 3.5 0 0 1 0 5M18.3 7a7 7 0 0 1 0 10"],
+	stumm: ["M4.5 9.5h2.8l4.3-3.4a.6.6 0 0 1 .9.5v10.8a.6.6 0 0 1-.9.5l-4.3-3.4H4.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z", "M16 10l4 4M20 10l-4 4"],
+	copyright: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M14.7 9.7a3.4 3.4 0 1 0 0 4.6"],
+	funkeln: ["M11 4.5l1.6 4.4a2 2 0 0 0 1.2 1.2l4.4 1.6-4.4 1.6a2 2 0 0 0-1.2 1.2L11 18.9l-1.6-4.4a2 2 0 0 0-1.2-1.2L3.8 11.7l4.4-1.6a2 2 0 0 0 1.2-1.2L11 4.5z", "M18.5 3v3.5M16.75 4.75h3.5"],
+	rollstuhl: ["M10.5 4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10.5 7.5v5h5l2.6 5.7 1.9-.7M10.5 10h4", "M8 10.8a5.3 5.3 0 1 0 7.2 6.8"],
+	haltestelle: ["M12 2.8a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zM12 12v9.2M9.5 21.2h5", "M10.3 5.2v4.4M13.7 5.2v4.4M10.3 7.4h3.4"],
+	suche: ["M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.6 15.6l4.9 4.9", "M7.2 9.3a3.5 3.5 0 0 1 2.6-2.5"],
+	uhr: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7.2V12l3 2"],
+	info: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5", "M12 7.8v.1"],
+	warnung: ["M10.4 4.6L3.1 17.4a1.8 1.8 0 0 0 1.6 2.8h14.6a1.8 1.8 0 0 0 1.6-2.8L13.6 4.6a1.8 1.8 0 0 0-3.2 0z", "M12 9.5v4.3M12 16.9v.1"],
+	ort: ["M12 21.3s6.8-6 6.8-11.8a6.8 6.8 0 1 0-13.6 0c0 5.8 6.8 11.8 6.8 11.8z", "M12 11.8a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z"],
+	fahrkarte: ["M3.5 7.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2.4a2.1 2.1 0 0 0 0 4.2v2.4a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2.4a2.1 2.1 0 0 0 0-4.2V7.5zM15 6v1.5M15 10.25v1.5M15 14.5V16M15 18v.5", "M7 10h4.5"],
+	person: ["M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4.8 20.5a7.2 7.2 0 0 1 14.4 0"],
+	gebaeude: ["M4.5 21V6a1 1 0 0 1 .8-1l6-1.4a.6.6 0 0 1 .7.6V21M12 8.5h6.5a1 1 0 0 1 1 1V21M2.5 21h19M7.5 8.5h1.5M7.5 12h1.5M7.5 15.5h1.5", "M15 12h1.5M15 15.5h1.5"],
+	koffer: ["M5 8h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 8zM9 8V5.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V8", "M7 16.5h4"],
+	zeitung: ["M5.5 5h10a1 1 0 0 1 1 1v13H7A2.5 2.5 0 0 1 4.5 16.5V6a1 1 0 0 1 1-1zM16.5 9.5h2.5a.5.5 0 0 1 .5.5v6.5A2.5 2.5 0 0 1 17 19M7.5 12.5h6M7.5 15.5h4", "M7.5 8.5h6"],
+	telefon: ["M6.4 3.8h2.2a1 1 0 0 1 .9.6l1.2 3.1a1 1 0 0 1-.3 1.1L9 9.8a10 10 0 0 0 5.2 5.2l1.2-1.4a1 1 0 0 1 1.1-.3l3.1 1.2a1 1 0 0 1 .6.9v2.2a1.7 1.7 0 0 1-1.8 1.7A14.5 14.5 0 0 1 4.7 5.6a1.7 1.7 0 0 1 1.7-1.8z", "M14.5 4a5.5 5.5 0 0 1 5.5 5.5M14.5 7a2.5 2.5 0 0 1 2.5 2.5"],
+	// Brief: Umschlag mit herausschauendem Blatt, oberste Zeile grün.
+	brief: ["M3.5 10.5v8A1.5 1.5 0 0 0 5 20h14a1.5 1.5 0 0 0 1.5-1.5v-8M3.8 10.2l8.2 6 8.2-6M6.5 12.2V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v7.2M9 9.5h6M9 12h4", "M9 7h6"],
+	mond: ["M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z", "M17 3.5v3M15.5 5h3"],
+	sonne: ["M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M12 2.8v1.8M12 19.4v1.8M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M2.8 12h1.8M19.4 12h1.8M5.5 18.5l1.3-1.3M17.2 6.8l1.3-1.3"],
+	hochladen: ["M4.5 15.5v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3", "M12 15V4.5M8 8.5l4-4 4 4"],
+	herunterladen: ["M4.5 15.5v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3", "M12 4.5V15M8 11l4 4 4-4"],
+	datei: ["M7.5 3.5h6l4.5 4.5v12a1 1 0 0 1-1 1H7.5a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 1-1zM13.5 3.5V7a1 1 0 0 0 1 1H18M9.5 15.5h5M9.5 18h3", "M9.5 12.5h5"],
+	kalender: ["M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V7a1.5 1.5 0 0 1 1.5-1.5zM8.5 3.5v3.5M15.5 3.5v3.5M8.3 13.5h.2M11.9 13.5h.2M15.5 13.5h.2M8.3 16.8h.2M11.9 16.8h.2", "M4.5 10h15"],
+	euro: ["M17.5 7.3a6 6 0 1 0 0 9.4", "M5 10.3h8M5 13.7h8"],
+	route: ["M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 10.5s3-2.7 3-5a3 3 0 0 0-6 0c0 2.3 3 5 3 5z", "M8 18h7.5a2.5 2.5 0 0 0 0-5h-7a2.5 2.5 0 0 1 0-5H12"],
+	karte: ["M3.5 6.8l5-2.1a1.5 1.5 0 0 1 1.1 0l4.8 2a1.5 1.5 0 0 0 1.1 0l4.3-1.8a.5.5 0 0 1 .7.5v11.8l-5 2.1a1.5 1.5 0 0 1-1.1 0l-4.8-2a1.5 1.5 0 0 0-1.1 0l-4.3 1.8a.5.5 0 0 1-.7-.5V6.8zM9 4.6v12.6M15 6.8v12.6", "M12 14s2-1.8 2-3.6a2 2 0 0 0-4 0c0 1.8 2 3.6 2 3.6z"],
+	haus: ["M4 11l7.4-6.3a1 1 0 0 1 1.2 0L20 11M6 9.5V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5", "M10.3 20v-4.3a1 1 0 0 1 1-1h1.4a1 1 0 0 1 1 1V20"],
+	frage: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.6v.1", "M9.7 9.3a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3"],
+	// Zwei Sprechblasen, eine Zeile grün.
+	sprechblase: ["M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h9a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H8.5l-3.5 2.8v-2.8a1.5 1.5 0 0 1-1.5-1.5V6.5zM18.5 9H19a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5v2.8l-3.5-2.8h-4a1.5 1.5 0 0 1-1.5-1.5v-.5", "M6.5 9.3h6"],
+	fussgaenger: ["M10 21.5l2-7 3 3v4M7.5 12l1.8-3.8 3.7-.9 2 3.7 2.8 1M12 14.5l-1-4.5", "M13 4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"],
+	stern: ["M11.5 3.6a.6.6 0 0 1 1 0l2.2 4.5 4.9.7a.6.6 0 0 1 .3 1l-3.5 3.4.8 4.9a.6.6 0 0 1-.8.6L12 16.4l-4.4 2.3a.6.6 0 0 1-.8-.6l.8-4.9-3.5-3.4a.6.6 0 0 1 .3-1l4.9-.7 2.2-4.5z", "M19.5 2.5v2.8M18.1 3.9h2.8"],
+	// Herz: linke Hälfte des Umrisses grün.
+	herz: ["M12 7.3a4.4 4.4 0 0 1 7.9 2.4c0 5.6-7.9 10.1-7.9 10.1S4.1 15.3 4.1 9.7", "M4.1 9.7A4.4 4.4 0 0 1 12 7.3"],
+	rakete: ["M9 15l-3-3c1-4 4-7.8 10.8-8.8C15.8 10 12 13 9 15zM14.3 9.7a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM6 12l-2.3-.5L6 9.2h2.8M12 18l.5 2.3 2.3-2.3v-2.8", "M5.6 15.4c-1 1-1.4 3.4-1.4 3.4s2.4-.4 3.4-1.4"],
+	muelleimer: ["M10 11v6M14 11v6M6.3 7l.9 12.1a1 1 0 0 0 1 .9h7.6a1 1 0 0 0 1-.9L17.7 7M9.3 7V4.5a.5.5 0 0 1 .5-.5h4.4a.5.5 0 0 1 .5.5V7", "M4.5 7h15"],
+	ebenen: ["M3.5 13l8.5 4.7 8.5-4.7M3.5 16.8l8.5 4.7 8.5-4.7", "M12.4 3.3l7.6 4.1a.5.5 0 0 1 0 .9l-7.6 4.1a.9.9 0 0 1-.8 0L4 8.3a.5.5 0 0 1 0-.9l7.6-4.1a.9.9 0 0 1 .8 0z"],
+	welt: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18M3.6 15h16.8", "M3.6 9h16.8"],
+	// Fahrrad: Schutzblech am Vorderrad grün.
+	fahrrad: ["M6 18.5a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6zM18 18.5a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6zM6 15.2l3.8-6.7h5l3.2 6.7M9.8 8.5l2.5 6.7H6M14 5.5h2.3l-1.5 3", "M2.5 13.7A3.8 3.8 0 0 1 7.6 11.5"],
+	barrierefreiheit: ["M12 21.3a9.3 9.3 0 1 0 0-18.6 9.3 9.3 0 0 0 0 18.6zM7.2 9.5l4.8 1 4.8-1M12 10.5V14l-2.1 3.8M12 14l2.1 3.8", "M12 8a1.2 1.2 0 1 0 0-2.4A1.2 1.2 0 0 0 12 8z"],
+	auge: ["M2.8 12s3.6-6.3 9.2-6.3 9.2 6.3 9.2 6.3-3.6 6.3-9.2 6.3S2.8 12 2.8 12z", "M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z"],
+	// Echtzeit (wie WLAN-Wellen): oberster Bogen grün.
+	echtzeit: ["M12 19.5a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zM8.6 14.6a4.8 4.8 0 0 1 6.8 0M5.6 11.6a9 9 0 0 1 12.8 0", "M2.8 8.6a13.2 13.2 0 0 1 18.4 0"],
+
+	// --- Verkehrsmittel und Fahrzeuge der MVB (von vorn, quadratisch wie alle Symbole) ---
+	// NGT10 D „Flexity Magdeburg“: runde, nach oben schmaler werdende Front, großes Panoramafenster.
+	ngt10d: ["M9.8 2.6h4.4M12 2.6v1.6M8.5 4.2h7c2.6 0 4.7 2.1 4.7 4.7v8.3a2.8 2.8 0 0 1-2.8 2.8H6.6a2.8 2.8 0 0 1-2.8-2.8V8.9c0-2.6 2.1-4.7 4.7-4.7zM6.4 8.8a2 2 0 0 1 2-1.9h7.2a2 2 0 0 1 2 1.9l.2 3.4H6.2l.2-3.4zM7 15.2h1.2M15.8 15.2H17M8.6 20l-1.1 1.6M15.4 20l1.1 1.6", "M5.4 17.6c2 .9 4.2 1.3 6.6 1.3s4.6-.4 6.6-1.3"],
+	// NGT8 D: kantige Front, geteilte Frontscheibe, Farbband.
+	ngt8d: ["M9.8 2.6h4.4M12 2.6v1.6M6.3 4.2h11.4a2 2 0 0 1 2 2v11.6a2 2 0 0 1-2 2H6.3a2 2 0 0 1-2-2V6.2a2 2 0 0 1 2-2zM6.5 7.2h11v5h-11zM12 7.2v5M7 17.2h1.2M15.8 17.2H17M8.6 19.8l-1.1 1.7M15.4 19.8l1.1 1.7", "M4.3 14.6h15.4"],
+	// MAN Lion's City 12: Stadtbus von vorn mit großem Fenster, Spiegeln und Zielanzeige.
+	man12: ["M7.2 3.5h9.6a2.5 2.5 0 0 1 2.5 2.5v12.7a1 1 0 0 1-1 1H5.7a1 1 0 0 1-1-1V6a2.5 2.5 0 0 1 2.5-2.5zM6.6 8.3a1 1 0 0 1 1-1h8.8a1 1 0 0 1 1 1v5.2H6.6V8.3zM4.7 7.5H4a1 1 0 0 0-1 1v2.2M19.3 7.5h.7a1 1 0 0 1 1 1v2.2M7.5 19.7v1.8M16.5 19.7v1.8M7.3 16.6h1.4M15.3 16.6h1.4", "M9.2 5.4h5.6"],
+	// MAN Lion's City 18: Gelenkbus – vorn der Bus, dahinter der zweite Wagen mit Gelenk.
+	man18: ["M5.2 4.5h8.1a2.2 2.2 0 0 1 2.2 2.2v12a.8.8 0 0 1-.8.8H3.8a.8.8 0 0 1-.8-.8v-12a2.2 2.2 0 0 1 2.2-2.2zM4.6 8.6a.8.8 0 0 1 .8-.8h7.7a.8.8 0 0 1 .8.8v4.4H4.6V8.6zM5.8 19.5v1.8M12.7 19.5v1.8M15.5 7.5h4.3a1.2 1.2 0 0 1 1.2 1.2v9.6a1.2 1.2 0 0 1-1.2 1.2h-4.3M18.6 19.5v1.8", "M6.8 6.2h5M17.2 9.5v6"]
 };
+// Straßenbahn und Bus allgemein = die modernen Fahrzeuge der MVB.
+SYMBOL_PFADE.strassenbahn = SYMBOL_PFADE.ngt10d;
+SYMBOL_PFADE.bus = SYMBOL_PFADE.man12;
+SYMBOL_PFADE.flexity = SYMBOL_PFADE.ngt10d;
 
 // Liefert ein Symbol als HTML-Text. zusatzKlasse ist optional (z. B. "kachel-pfeil").
 function symbol(name, zusatzKlasse) {
-	// Pfad heraussuchen; falls es den Namen nicht gibt, das Info-Symbol nehmen.
-	const pfad = SYMBOL_PFADE[name] || SYMBOL_PFADE.info;
+	// Eintrag heraussuchen; falls es den Namen nicht gibt, das Info-Symbol nehmen.
+	const eintrag = SYMBOL_PFADE[name] || SYMBOL_PFADE.info;
+	// Einfarbig: nur ein Pfad. Zweifarbig: [dunkler Pfad, grüner Akzent].
+	const [pfad, akzent] = Array.isArray(eintrag) ? eintrag : [eintrag, ""];
 	// aria-hidden="true": Bildschirmleser überspringen das Bild (es ist nur Schmuck).
-	return '<svg class="symbol' + (zusatzKlasse ? " " + zusatzKlasse : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + pfad + '"/></svg>';
+	return '<svg class="symbol' + (zusatzKlasse ? " " + zusatzKlasse : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+		'<path d="' + pfad + '"/>' + (akzent ? '<path class="symbol-akzent" d="' + akzent + '"/>' : "") + "</svg>";
 }
 
 

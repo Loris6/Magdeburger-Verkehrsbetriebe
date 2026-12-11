@@ -31,9 +31,9 @@ function liniengruppe(linie) {
 }
 
 const LINIENGRUPPEN = [
-	{ kennung: "strassenbahn", name: "Straßenbahn", symbol: "strassenbahn", text: "Das Rückgrat des Netzes – schnell, häufig und an vielen Halten barrierefrei." },
-	{ kennung: "bus", name: "Bus", symbol: "bus", text: "Busse bringen Sie in die Stadtteile und ins Umland." },
-	{ kennung: "nacht", name: "Nachtlinien", symbol: "mond", text: "Die Nachtfalter fahren, wenn die anderen schlafen – jede Nacht." }
+	{ kennung: "strassenbahn", name: "Straßenbahn", symbol: "strassenbahn", text: "Das Rückgrat des Netzes – schnell, häufig und an vielen Halten barrierefrei.", fahrzeuge: ["ngt10d", "ngt8d"] },
+	{ kennung: "bus", name: "Bus", symbol: "bus", text: "Busse bringen Sie in die Stadtteile und ins Umland.", fahrzeuge: ["man12", "man18"] },
+	{ kennung: "nacht", name: "Nachtlinien", symbol: "mond", text: "Die Nachtfalter fahren, wenn die anderen schlafen – jede Nacht.", fahrzeuge: ["ngt8d", "man12"] }
 ];
 
 // Erste und letzte Haltestelle einer Richtung (ohne „(Tram)“ u. Ä.).
@@ -770,7 +770,7 @@ function zeigeUebersicht(bereich) {
 			}
 			return '<section class="abschnitt linien-gruppe linien-gruppe-' + eintrag.kennung + '">' +
 				'<div class="linien-gruppe-kopf"><span class="linien-gruppe-symbol">' + symbol(eintrag.symbol) + "</span>" +
-				"<div><h2>" + eintrag.name + " <small>" + inGruppe.length + "</small></h2><p>" + eintrag.text + "</p></div></div>" +
+				"<div><h2>" + eintrag.name + " <small>" + inGruppe.length + "</small></h2><p>" + eintrag.text + "</p>" + fahrzeugChips(eintrag.fahrzeuge) + "</div></div>" +
 				'<div class="linien-karten">' + inGruppe.map(linienKarte).join("") + "</div></section>";
 		}).join("") || '<p class="leer-hinweis abschnitt">Keine Linie gefunden.</p>';
 	}
@@ -835,6 +835,8 @@ async function zeigeLinie(bereich, linie, seiten) {
 				'<span class="linie-kopf-gruppe">' + symbol(gruppe.symbol) + gruppe.name + "</span>" +
 				"<h2>" + sichererText(von) + ' <span aria-hidden="true">⇄</span> ' + sichererText(nach) + "</h2>" +
 				'<div class="linie-fakten" id="linie-fakten"></div>' +
+				// Fahrzeuge, die auf dieser Art von Linie unterwegs sind (eigene Fahrzeug-Symbole).
+				'<div class="linie-fahrzeuge"><small>' + t("Unterwegs mit", "Vehicles", "Diese Fahrzeuge fahren hier") + "</small>" + fahrzeugChips(gruppe.fahrzeuge) + "</div>" +
 			"</div>" +
 			'<div class="linie-kopf-knoepfe">' +
 				'<a class="knopf knopf-klein" href="karte.html?linie=' + encodeURIComponent(linie.kennung) + '">' + symbol("karte") + "Auf der Karte</a>" +

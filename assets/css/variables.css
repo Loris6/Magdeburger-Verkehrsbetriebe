@@ -41,6 +41,7 @@
 	--farbe-mvb-gruen: #018E4A;              /* Das MVB-Grün für Knöpfe, Markierungen, Symbole. Falls es nicht stimmt: nur hier ändern. */
 	--farbe-mvb-gruen-dunkel: #00703A;       /* Dunkleres Grün: wenn man mit der Maus über einen grünen Knopf fährt. */
 	--farbe-mvb-gruen-hell: #E3F4EA;         /* Sehr helles Grün: Hintergrund beim Überfahren von Kacheln. */
+	--symbol-akzent: var(--farbe-mvb-gruen); /* Zweite Farbe in den Symbolen (Akzent). Auf grünen Flächen setzt style.css sie auf die Schriftfarbe. */
 	--farbe-schrift-auf-gruen: #FFFFFF;      /* Schriftfarbe auf grünem Hintergrund (weiß ist dort gut lesbar). */
 
 	/* ---------- 2. Flächen, Schrift und Rahmen ---------- */

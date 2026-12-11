@@ -198,6 +198,27 @@ button {
 	flex-shrink: 0;                  /* In einer Flex-Reihe soll das Symbol nie zusammengedrückt werden. */
 }
 
+/* Der grüne Akzent im Symbol (z. B. das „V“ im Brief, die Zeiger der Uhr). */
+.symbol .symbol-akzent {
+	stroke: var(--symbol-akzent);    /* MVB-Grün */
+}
+
+
+/* Auf grünen, roten oder dunklen Flächen wäre ein grüner Akzent unsichtbar → dort in Schriftfarbe. */
+.knopf .symbol,
+.knopf-gruen .symbol,
+[aria-selected="true"] .symbol,
+[aria-pressed="true"] .symbol,
+.aktiv .symbol,
+.aktiv > .symbol,
+.otto-senden .symbol,
+.otto-knopf .symbol,
+.fussbereich .symbol,
+.buehne .symbol,
+.hinweis-leiste .symbol {
+	--symbol-akzent: currentColor;   /* einfarbig in der Schriftfarbe */
+}
+
 /* Text nur für Bildschirmleser (für blinde Menschen), unsichtbar für alle anderen. */
 .nur-fuer-bildschirmleser {
 	position: absolute;              /* Aus dem normalen Fluss nehmen … */
@@ -626,10 +647,12 @@ html[data-sprache="einfach"] body {
 .knopf-gruen {
 	background: var(--farbe-mvb-gruen); /* Grün. */
 	color: var(--farbe-schrift-auf-gruen); /* Weiße Schrift. */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .knopf-gruen:hover {
 	background: var(--farbe-mvb-gruen-dunkel); /* Dunkleres Grün beim Überfahren. */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* Knopf nur mit Rahmen (für weniger wichtige Aktionen) */
@@ -670,6 +693,7 @@ html[data-sprache="einfach"] body {
 	height: 600px;                   /* Höhe des Bildbereichs (inklusive Platz für die schwebende Leiste). */
 	background: var(--farbe-mvb-gruen-dunkel); /* Grün, solange das Foto noch lädt. */
 	overflow: hidden;                /* Alles, was übersteht, abschneiden. */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .buehne-bild {
@@ -699,6 +723,7 @@ html[data-sprache="einfach"] body {
 	background: var(--farbe-mvb-gruen); /* Grün. */
 	color: var(--farbe-schrift-auf-gruen); /* Weiße Schrift. */
 	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); /* Großer weicher Schatten → wirkt schwebend. */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .buehne-dachzeile {
@@ -1001,8 +1026,8 @@ textarea.feld-eingabe {
 	width: 52px;                     /* Größe */
 	height: 52px;                    /* (siehe oben) */
 	border-radius: 12px;             /* abgerundet */
-	background: var(--farbe-mvb-gruen); /* grün */
-	color: var(--farbe-schrift-auf-gruen); /* weißes Symbol */
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün – darauf wirkt das zweifarbige Symbol */
+	color: var(--farbe-text);        /* dunkle Linie, grüner Akzent */
 	margin-bottom: 4px;              /* Abstand zum Titel */
 }
 
@@ -1011,11 +1036,19 @@ textarea.feld-eingabe {
 	height: 30px;                    /* (siehe oben) */
 }
 
+/* In der ganz grünen Kachel: weißes Quadrat, Symbol dunkel mit grünem Akzent */
+.kachel-gruen .kachel-symbol {
+	background: #FFFFFF;             /* weiß */
+	color: var(--farbe-text);        /* dunkel */
+	--symbol-akzent: var(--farbe-mvb-gruen); /* Akzent wieder grün */
+}
+
 /* Ganz grüne Kachel (hebt ein Angebot hervor) */
 .kachel-gruen {
 	background: var(--farbe-mvb-gruen); /* grün */
 	border-color: var(--farbe-mvb-gruen); /* Rahmen ebenfalls grün */
 	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .kachel-gruen .kachel-text,
@@ -1155,6 +1188,7 @@ textarea.feld-eingabe {
 	border-radius: 8px;              /* abgerundet */
 	background: var(--farbe-mvb-gruen); /* grün */
 	color: var(--farbe-schrift-auf-gruen); /* weiß */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* Engere Fassung (z. B. in Kacheln) */
@@ -1676,6 +1710,7 @@ textarea.feld-eingabe {
 	background: var(--farbe-mvb-gruen); /* aktiver Reiter grün */
 	border-color: var(--farbe-mvb-gruen); /* Rahmen grün */
 	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .ergebnisse {
@@ -1833,6 +1868,7 @@ textarea.feld-eingabe {
 	padding: 16px 20px;              /* Innenabstand */
 	background: var(--farbe-mvb-gruen); /* grüner Kopf */
 	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* Eine Abfahrt: Linie | Richtung | Zeit */
@@ -2216,6 +2252,7 @@ button.kachel {
 	background: var(--farbe-mvb-gruen); /* grün = ausgewählt */
 	border-color: var(--farbe-mvb-gruen); /* Rahmen grün */
 	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* Ebenen-Schalter direkt auf der Karte (oben links) */
@@ -2257,6 +2294,7 @@ button.kachel {
 .maplibregl-ctrl.karte-ebenen-schalter button.aktiv:hover {
 	background: var(--farbe-mvb-gruen); /* grün = aktive Ebene */
 	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* Ebene 2: grüner Rahmen um die Karte – man sieht sofort, dass man in der Routen-Ebene ist. */
@@ -2389,10 +2427,12 @@ button.kachel {
 	font-weight: 700;                /* fett */
 	white-space: nowrap;             /* nicht umbrechen */
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); /* Schatten */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .karten-beschriftung.ziel {
 	background: #1F2421;             /* Ziel = schwarz */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .karten-beschriftung.umstieg {
@@ -2606,6 +2646,7 @@ button.kachel {
 .schritte li.erledigt span {
 	background: var(--farbe-mvb-gruen); /* aktuelle und erledigte Schritte: grüner Kreis */
 	color: var(--farbe-schrift-auf-gruen); /* weiße Zahl */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* Fortschrittsbalken */
@@ -2621,6 +2662,7 @@ button.kachel {
 	height: 100%;                    /* volle Höhe */
 	background: var(--farbe-mvb-gruen); /* grün */
 	transition: width 0.4s;          /* Balken wächst weich (die Breite setzt bewerbung.js). */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* Felder zum Hochladen von Dateien */
@@ -2839,6 +2881,7 @@ button.kachel {
 	background: #1F2421;             /* dunkel */
 	color: #FFFFFF;                  /* weiße Schrift */
 	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); /* Schatten */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 
@@ -2852,6 +2895,7 @@ button.kachel {
 	background: var(--farbe-fussbereich); /* dunkelgrau */
 	color: var(--farbe-fussbereich-text); /* hellgrau */
 	font-size: 15px;                 /* etwas kleiner */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .fussbereich-spalten {
@@ -2922,6 +2966,7 @@ button.kachel {
 	background: var(--farbe-mvb-gruen); /* grün */
 	color: var(--farbe-schrift-auf-gruen); /* weißes Symbol */
 	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); /* Schatten */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .hilfe-knopf .symbol {
@@ -3411,6 +3456,7 @@ button.kachel {
 
 .bild-copyright:hover {
 	background: var(--farbe-mvb-gruen); /* grün beim Überfahren */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .bild-copyright .symbol {
@@ -3585,6 +3631,7 @@ button.kachel {
 	background: #0E1310;             /* fast schwarz, solange nichts geladen ist */
 	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); /* Schatten */
 	outline-offset: 3px;             /* Fokus-Rahmen etwas außen */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .video-buehne {
@@ -3649,6 +3696,7 @@ button.kachel {
 	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); /* Schatten */
 	transform: translate(-50%, -50%); /* genau mittig (um die halbe eigene Größe zurück) */
 	transition: transform 0.2s, opacity 0.2s, background 0.15s; /* weiche Übergänge */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .video-start .symbol {
@@ -3661,6 +3709,7 @@ button.kachel {
 .video-buehne:hover .video-start {
 	transform: translate(-50%, -50%) scale(1.08); /* beim Überfahren etwas größer */
 	background: var(--farbe-mvb-gruen-dunkel); /* dunkleres Grün */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* Während das Video läuft: Start-Knopf weg. Bei Pause: wieder da. */
@@ -3944,6 +3993,7 @@ button.kachel {
 	color: var(--farbe-schrift-auf-gruen); /* weiß */
 	font-size: 13px;                 /* klein */
 	font-weight: 800;                /* sehr fett */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .otto-text {
@@ -3993,6 +4043,7 @@ button.kachel {
 	line-height: 1.45;               /* Zeilenabstand */
 	overflow-wrap: anywhere;         /* lange Wörter umbrechen */
 	animation: einblenden 0.15s ease-out; /* weich erscheinen */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* „OTTO schreibt …“: drei hüpfende Punkte */
@@ -4285,11 +4336,13 @@ button.kachel {
 .otto-senden {
 	background: var(--farbe-mvb-gruen); /* grün */
 	color: var(--farbe-schrift-auf-gruen); /* weiß */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .otto-senden:hover {
 	background: var(--farbe-mvb-gruen-dunkel); /* etwas dunkler */
 	color: var(--farbe-schrift-auf-gruen); /* weiß */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .otto-senden:disabled,
@@ -4458,6 +4511,7 @@ button.kachel {
 	border-color: var(--farbe-mvb-gruen); /* grüner Rahmen */
 	background: var(--farbe-mvb-gruen); /* grün */
 	color: var(--farbe-schrift-auf-gruen); /* weiße Schrift */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 /* Großes Bild der Übersicht mit Titel unten links */
@@ -4470,6 +4524,7 @@ button.kachel {
 	overflow: hidden;                /* Bild an den Ecken abschneiden */
 	background: var(--farbe-mvb-gruen-dunkel); /* grün, solange das Bild lädt */
 	color: #FFFFFF;                  /* weiße Schrift */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .netzausbau-buehne > img {
@@ -4518,6 +4573,7 @@ button.kachel {
 	background: var(--farbe-mvb-gruen); /* grün */
 	font-weight: 700;                /* fett */
 	font-size: 14px;                 /* klein */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .netzausbau-buehne > .bild-copyright {
@@ -4770,6 +4826,7 @@ button.kachel {
 .netz-schalter button[aria-selected="true"] small {
 	background: var(--farbe-mvb-gruen); /* grüne Zahl */
 	color: #FFFFFF;                  /* weiß */
+	--symbol-akzent: currentColor;   /* grüner Symbol-Akzent wäre hier unsichtbar */
 }
 
 .netz-schalter-strassenbahn[aria-selected="true"] .symbol { color: var(--farbe-zeichen-strassenbahn); } /* rot */
@@ -5333,4 +5390,226 @@ button.kachel {
 	.netzplan-kopf p {
 		display: none;               /* Hinweis „Maus drüber“ auf dem Handy weglassen */
 	}
+}
+
+
+/* =====================================================================
+   UNSERE FAHRZEUGE – Karten mit echtem Foto, kleine Zeilen, Symbole im Text
+   (bausteine.js, Abschnitt 9)
+   ===================================================================== */
+.fahrzeug-karten {
+	display: grid;                   /* Raster */
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); /* so viele Spalten wie passen */
+	gap: 16px;                       /* Abstand */
+	margin-top: 16px;                /* Abstand nach oben */
+}
+
+.fahrzeug-karte {
+	display: flex;                   /* untereinander */
+	flex-direction: column;          /* (siehe oben) */
+	gap: 4px;                        /* Abstand */
+	padding: 0 0 18px;               /* unten Innenabstand, Foto bis an den Rand */
+	border-radius: 16px;             /* abgerundet */
+	background: var(--farbe-kachel); /* weiß */
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 6px 20px rgba(0, 0, 0, 0.05); /* leichter Schatten statt Rahmen */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	overflow: hidden;                /* Foto mit runden Ecken */
+	transition: box-shadow 0.2s, transform 0.2s; /* weich */
+}
+
+.fahrzeug-karte:hover {
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 12px 30px rgba(0, 0, 0, 0.08); /* etwas mehr Schatten */
+	transform: translateY(-2px);     /* hebt sich etwas */
+}
+
+.fahrzeug-karte > :not(.fahrzeug-foto) {
+	margin-left: 18px;               /* Text mit Abstand zum Rand */
+	margin-right: 18px;              /* (siehe oben) */
+}
+
+/* Echtes Foto oben */
+.fahrzeug-foto {
+	position: relative;              /* für © und „Modern“ */
+	display: block;                  /* Block */
+	aspect-ratio: 3 / 2;             /* einheitliches Format */
+	margin-bottom: 10px;             /* Abstand */
+	background: var(--farbe-hintergrund-grau); /* grau, solange das Foto lädt */
+}
+
+.fahrzeug-foto img {
+	width: 100%;                     /* volle Breite */
+	height: 100%;                    /* volle Höhe */
+	object-fit: cover;               /* ausfüllen, nicht verzerren */
+	user-select: none;               /* nicht markieren */
+}
+
+.fahrzeug-foto-recht {
+	position: absolute;              /* über dem Foto */
+	right: 8px;                      /* unten rechts */
+	bottom: 8px;                     /* (siehe oben) */
+	padding: 2px 7px;                /* Innenabstand */
+	border-radius: 6px;              /* abgerundet */
+	background: rgba(0, 0, 0, 0.55); /* dunkel durchscheinend */
+	color: #FFFFFF;                  /* weiß */
+	font-size: 11px;                 /* klein */
+}
+
+/* Schild „Modern“ oben links auf dem Foto */
+.fahrzeug-modern {
+	position: absolute;              /* über dem Foto */
+	top: 10px;                       /* oben */
+	left: 10px;                      /* links */
+	padding: 3px 9px;                /* Innenabstand */
+	border-radius: 999px;            /* Pille */
+	background: var(--farbe-mvb-gruen); /* grün */
+	color: var(--farbe-schrift-auf-gruen); /* weiß */
+	font-size: 12px;                 /* klein */
+	font-weight: 700;                /* fett */
+}
+
+.fahrzeug-art {
+	color: var(--farbe-mvb-gruen);   /* grün */
+	font-size: 13px;                 /* klein */
+	font-weight: 700;                /* fett */
+	text-transform: uppercase;       /* GROSS */
+	letter-spacing: 0.04em;          /* etwas Luft */
+}
+
+/* Name mit dem Fahrzeug-Symbol davor (normale Symbolgröße 24px) */
+.fahrzeug-name {
+	display: flex;                   /* Symbol und Name */
+	align-items: center;             /* mittig */
+	gap: 8px;                        /* Abstand */
+	font-size: 21px;                 /* Name groß */
+	line-height: 1.2;                /* eng */
+}
+
+.fahrzeug-beiname {
+	color: var(--farbe-text-grau);   /* grau */
+	font-size: 15px;                 /* klein */
+}
+
+.fahrzeug-fakten {
+	display: grid;                   /* untereinander */
+	gap: 6px;                        /* Abstand */
+	margin-top: 10px;                /* Abstand */
+	padding: 12px 0 0;               /* Abstand */
+	border-top: 1px solid var(--farbe-rahmen); /* feine Trennlinie */
+	list-style: none;                /* keine Punkte */
+	font-size: 15px;                 /* Schriftgröße */
+}
+
+.fahrzeug-fakten li {
+	display: flex;                   /* Haken + Text */
+	gap: 8px;                        /* Abstand */
+	align-items: flex-start;         /* oben */
+}
+
+.fahrzeug-fakten .symbol {
+	width: 18px;                     /* klein */
+	height: 18px;                    /* klein */
+	margin-top: 2px;                 /* auf Höhe der Schrift */
+	color: var(--farbe-mvb-gruen);   /* grüner Haken */
+}
+
+/* Kleine Variante (bei Otto und oben auf Seiten mit mehreren Fahrzeugen) */
+.fahrzeug-karten.klein {
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); /* schmaler */
+	gap: 12px;                       /* weniger Abstand */
+}
+
+.fahrzeug-karten.klein .fahrzeug-karte {
+	padding-bottom: 12px;            /* weniger Innenabstand */
+	border-radius: 12px;             /* weniger rund */
+}
+
+.fahrzeug-karten.klein .fahrzeug-karte > :not(.fahrzeug-foto) {
+	margin-left: 12px;               /* weniger Abstand */
+	margin-right: 12px;              /* (siehe oben) */
+}
+
+.fahrzeug-karten.klein .fahrzeug-name {
+	font-size: 16px;                 /* kleiner */
+}
+
+.fahrzeug-karten.klein .fahrzeug-name .symbol {
+	width: 20px;                     /* kleiner */
+	height: 20px;                    /* kleiner */
+}
+
+.fahrzeug-karten.klein .fahrzeug-art {
+	font-size: 11px;                 /* kleiner */
+}
+
+.fahrzeug-karten.klein .fahrzeug-beiname {
+	font-size: 13px;                 /* kleiner */
+}
+
+.fahrzeug-karten.klein .fahrzeug-modern {
+	padding: 2px 7px;                /* kleiner */
+	font-size: 10px;                 /* kleiner */
+}
+
+/* Oben auf Fahrzeug-Seiten */
+.fahrzeug-leiste {
+	margin: 0 0 28px;                /* Abstand nach unten */
+}
+
+/* Kleine Zeile „Symbol + Name“ – ohne Rahmen, nur heller Grund */
+.fahrzeug-chips {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	gap: 8px;                        /* Abstand */
+	margin-top: 10px;                /* Abstand */
+}
+
+.fahrzeug-chip {
+	display: inline-flex;            /* Symbol und Text */
+	align-items: center;             /* mittig */
+	gap: 6px;                        /* Abstand */
+	padding: 4px 10px 4px 6px;       /* Innenabstand */
+	border-radius: 8px;              /* leicht abgerundet */
+	background: var(--farbe-hintergrund-grau); /* hellgrau */
+	color: var(--farbe-text);        /* Schriftfarbe */
+	font-size: 14px;                 /* klein */
+	font-weight: 600;                /* halbfett */
+}
+
+.fahrzeug-chip:hover {
+	background: var(--farbe-mvb-gruen-hell); /* hellgrün beim Überfahren */
+}
+
+.fahrzeug-chip .symbol {
+	width: 20px;                     /* normale kleine Symbolgröße */
+	height: 20px;                    /* (siehe oben) */
+}
+
+/* Linienseite: „Unterwegs mit …“ */
+.linie-fahrzeuge {
+	display: flex;                   /* nebeneinander */
+	flex-wrap: wrap;                 /* umbrechen */
+	align-items: center;             /* mittig */
+	gap: 4px 10px;                   /* Abstand */
+	margin-top: 12px;                /* Abstand */
+}
+
+.linie-fahrzeuge small {
+	color: var(--farbe-text-grau);   /* grau */
+	font-size: 14px;                 /* klein */
+}
+
+.linie-fahrzeuge .fahrzeug-chips {
+	margin-top: 0;                   /* kein Abstand */
+}
+
+/* Fahrzeug-Symbol mitten im Text (vor „NGT 8D“, „Flexity“, „Gelenkbus“ …) */
+.fahrzeug-im-text {
+	display: inline-flex;            /* im Textfluss */
+	vertical-align: -0.2em;          /* auf Höhe der Schrift */
+	margin-right: 0.25em;            /* Abstand zum Wort */
+}
+
+.fahrzeug-im-text .symbol {
+	width: 1.15em;                   /* so groß wie die Schrift */
+	height: 1.15em;                  /* (siehe oben) */
 }

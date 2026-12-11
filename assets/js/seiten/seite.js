@@ -66,6 +66,18 @@ document.addEventListener("DOMContentLoaded", async function () {
 		'<div class="uebernommener-text">' + bereinigtesHtml(seite.html) + "</div>";
 	// Bilder (© unten rechts, Klick = groß) und Videos (eigener Player) – bausteine.js Abschnitt 8.
 	bereiteMedienVor(bereich, { vergroessern: true });
+	// Seiten über Fahrzeuge: oben die passenden Fahrzeug-Karten mit Fotos (bausteine.js, Abschnitt 9).
+	const FAHRZEUG_SEITEN = {
+		flexity: ["ngt10d"],
+		"zahlen-fakten": ["ngt10d", "ngt8d", "man12", "man18"],
+		fahrzeugvermietung: ["ngt10d", "ngt8d"],
+		pressefotos: ["ngt10d", "ngt8d", "man12", "man18"],
+		verkehrsmittelwerbung: ["ngt10d", "ngt8d", "man12", "man18"]
+	};
+	if (FAHRZEUG_SEITEN[seite.kurzname]) {
+		bereich.querySelector(".artikel-titel").insertAdjacentHTML("afterend",
+			'<section class="fahrzeug-leiste" aria-label="' + t("Fahrzeuge", "Vehicles") + '">' + fahrzeugKarten(FAHRZEUG_SEITEN[seite.kurzname], FAHRZEUG_SEITEN[seite.kurzname].length > 2) + "</section>");
+	}
 
 	// „Mehr zum Thema“: andere Seiten mit derselben Elternseite (bzw. andere Zukunftsprojekte).
 	const alle = await ladeAlleSeiten();
