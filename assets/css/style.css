@@ -928,7 +928,6 @@ textarea.feld-eingabe {
 .hinweis-kasten {
 	padding: 24px;                   /* Innenabstand */
 	border: 1px solid var(--farbe-rahmen); /* feiner Rahmen */
-	border-left: 6px solid var(--farbe-mvb-gruen); /* Dicker grüner Streifen links fällt auf. */
 	border-radius: 12px;             /* abgerundet */
 	background: var(--farbe-kachel); /* weiß */
 }
@@ -1286,7 +1285,7 @@ textarea.feld-eingabe {
 .stoerungs-kasten {
 	padding: 28px;                   /* Innenabstand */
 	border: 1px solid var(--farbe-rahmen); /* Rahmen */
-	border-radius: 16px;             /* abgerundet */
+	border-radius: 12px;             /* abgerundet */
 	background: var(--farbe-kachel); /* weiß */
 }
 
