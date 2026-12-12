@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+	SYMBOLE.HTML – Übersicht aller Icons (nur zum Nachschlagen, nicht im Menü verlinkt)
+	Aufruf: symbole.html im Browser öffnen.
+	Klick auf ein Icon kopiert den passenden HTML-Code, z. B. <span data-symbol="uhr"></span>
+	Die Icons selbst stehen in assets/js/grundlagen.js, Abschnitt 8 (SYMBOL_PFADE).
+-->
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Alle Symbole – MVB</title>
+	<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="assets/css/variables.css">
+	<link rel="stylesheet" href="assets/css/style.css">
+	<style>
+		/* Nur für diese Seite: einfaches Raster mit Kärtchen */
+		body { background: var(--farbe-hintergrund, #F3F5F4); padding: 24px 16px 48px !important; margin: 0; }
+		.symbol-seite { max-width: 1200px; margin: 0 auto; }
+		.symbol-seite h1 { margin: 0 0 8px; }
+		.symbol-seite > p { margin: 0 0 20px; max-width: 70ch; }
+		.symbol-suche { width: 100%; max-width: 420px; padding: 12px 14px; border: 1px solid #D5DAD7; border-radius: 12px; font: inherit; margin-bottom: 20px; }
+		.symbol-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+		.symbol-kaertchen { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 8px 12px; background: #fff; border: 0; border-radius: 14px; cursor: pointer; font: inherit; color: var(--farbe-text); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+		.symbol-kaertchen:hover { box-shadow: 0 4px 14px rgba(0,0,0,.1); }
+		.symbol-kaertchen .symbol { width: 40px; height: 40px; }
+		.symbol-kaertchen code { font-size: 13px; }
+		.symbol-kaertchen small { font-size: 11px; color: var(--farbe-mvb-gruen); min-height: 1em; }
+	</style>
+</head>
+<body>
+	<main class="symbol-seite">
+		<h1>Alle Symbole</h1>
+		<p>Klicke auf ein Symbol, um den HTML-Code zu kopieren. Einfügen im HTML: <code>&lt;span data-symbol="name"&gt;&lt;/span&gt;</code> – in JavaScript: <code>symbol("name")</code>. Die Symbole stehen in <code>assets/js/grundlagen.js</code>, Abschnitt 8.</p>
+		<input class="symbol-suche" type="search" placeholder="Symbol suchen, z. B. pfeil" aria-label="Symbol suchen">
+		<div class="symbol-raster"></div>
+	</main>
+
+	<script src="assets/js/grundlagen.js"></script>
+	<script>
+		// Alle Namen aus SYMBOL_PFADE als Kärtchen zeigen.
+		const raster = document.querySelector(".symbol-raster");
+		raster.innerHTML = Object.keys(SYMBOL_PFADE).map(function (name) {
+			return '<button class="symbol-kaertchen" type="button" data-name="' + name + '">' + symbol(name) + "<code>" + name + "</code><small></small></button>";
+		}).join("");
+
+		// Klick: HTML-Code in die Zwischenablage kopieren.
+		raster.addEventListener("click", function (ereignis) {
+			const kaertchen = ereignis.target.closest(".symbol-kaertchen");
+			if (!kaertchen) return;
+			const code = '<span data-symbol="' + kaertchen.dataset.name + '"></span>';
+			const hinweis = kaertchen.querySelector("small");
+			navigator.clipboard.writeText(code).then(function () { hinweis.textContent = "kopiert ✓"; }, function () { hinweis.textContent = code; });
+			setTimeout(function () { hinweis.textContent = ""; }, 2000);
+		});
+
+		// Suchfeld: nur passende Namen zeigen.
+		document.querySelector(".symbol-suche").addEventListener("input", function () {
+			const suche = this.value.trim().toLowerCase();
+			raster.querySelectorAll(".symbol-kaertchen").forEach(function (kaertchen) {
+				kaertchen.hidden = suche !== "" && !kaertchen.dataset.name.toLowerCase().includes(suche);
+			});
+		});
+	</script>
+</body>
+</html>

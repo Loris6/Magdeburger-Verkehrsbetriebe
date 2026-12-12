@@ -54,7 +54,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 						'<span class="stoerung-titel">' + linienGruppen(stoerung.linien) + " " + sichererText(stoerung.titel) + "</span>" +
 						'<span class="stoerung-schilder">' + schilderHtml(stoerung.schilder) + "</span>" +
 						'<span class="datum-zeile">Von ' + datumKurz(stoerung.gueltigAb || stoerung.datum) + (stoerung.gueltigBis ? " bis " + datumKurz(stoerung.gueltigBis) : " · bis auf Weiteres") + "</span>" +
-						"</span>" + symbol("pfeilRunter") + "</button>" +
+						"</span>" + symbol("winkelRunter") + "</button>" +
 						'<div class="aufklapp-inhalt" hidden></div></div>';
 				}).join("") + "</section>";
 		}).join("") || '<p class="leer-hinweis">Keine Meldungen für diese Auswahl.</p>';
